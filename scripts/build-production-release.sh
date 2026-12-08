@@ -33,7 +33,7 @@ env -i \
   QWEN_API_KEY="build-only-not-a-real-key" \
   QWEN_BASE_URL="http://127.0.0.1:1/v1" \
   NEXT_PUBLIC_APP_URL="https://etiverify.com" \
-  npm run build
+  npm run build -- --webpack
 
 CACHE_PATH="$RELEASE_DIR/.next/cache"
 if [ -d "$CACHE_PATH" ]; then
