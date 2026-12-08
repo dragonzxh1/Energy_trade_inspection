@@ -148,6 +148,17 @@ try {
   assert.equal(activeSessions, 1)
   await assertSession(sessionCookie)
 
+  const paidAccount = await request('/account')
+  assert.match(await paidAccount.text(), /<h1[^>]*>Account<\/h1>.*Manage billing/s)
+  await database.query("UPDATE users SET plan='free' WHERE id=$1", [userId])
+  try {
+    const freeAccount = await request('/account')
+    assert.match(await freeAccount.text(), /<h1[^>]*>Account<\/h1>.*Upgrade plan/s)
+  } finally {
+    await database.query("UPDATE users SET plan='starter' WHERE id=$1", [userId])
+  }
+  console.log('Account page renders the paid and free plan actions')
+
   const oldToken = randomUUID()
   await database.query(`INSERT INTO sessions ("sessionToken","userId",expires) VALUES ($1,$2,NOW() + interval '2 hours')`,
     [oldToken, userId])

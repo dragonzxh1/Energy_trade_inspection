@@ -145,23 +145,14 @@ export default async function AccountPage() {
               <form action={openBillingPortal}>
                 <button
                   type="submit"
+                  className="btn-primary"
                   style={{
                     padding: '8px 16px',
-                    background: 'var(--brand-600)',
-                    color: 'var(--text-on-accent)',
-                    border: '1px solid rgba(14, 165, 233, 0.4)',
                     borderRadius: '7px',
                     fontSize: '13px',
                     fontWeight: 500,
                     fontFamily: 'inherit',
                     cursor: 'pointer',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background = 'var(--brand-500)'
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background = 'var(--brand-600)'
                   }}
                 >
                   Manage billing
@@ -170,23 +161,14 @@ export default async function AccountPage() {
             ) : (
               <Link
                 href="/pricing"
+                className="btn-primary"
                 style={{
                   display: 'inline-block',
                   padding: '8px 16px',
-                  background: 'var(--brand-600)',
-                  color: 'var(--text-on-accent)',
-                  border: '1px solid rgba(14, 165, 233, 0.4)',
                   borderRadius: '7px',
                   fontSize: '13px',
                   fontWeight: 500,
                   textDecoration: 'none',
-                  transition: 'background 0.12s ease',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = 'var(--brand-500)'
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = 'var(--brand-600)'
                 }}
               >
                 Upgrade plan
