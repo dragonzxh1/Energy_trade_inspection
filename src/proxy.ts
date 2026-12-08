@@ -1,5 +1,5 @@
 /**
- * Node.js middleware — centralized auth guard + IP-based sliding window rate limiting
+ * Node.js proxy — centralized auth guard + IP-based sliding window rate limiting
  * for all API routes.
  *
  * Auth enforcement (before rate limiting):
@@ -15,10 +15,8 @@
  * Works for single-process PM2 deployments (global Map persists in-process).
  */
 
-export const runtime = 'nodejs'
-
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from './src/auth'
+import { auth } from '@/auth'
 
 const store = new Map<string, number[]>()
 const CLEANUP_WINDOW_MS = 2 * 60_000
@@ -35,18 +33,21 @@ type RateLimit = { requests: number; windowMs: number }
  *   /api/flags        — anonymous risk flag submission
  *   /api/stripe/**    — Stripe webhook (signature-verified)
  *   /api/auth/**      — NextAuth callbacks (must remain public)
- *   /api/cron/**      — cron cleanup (Bearer token auth)
+ *   /api/cron/**      — scheduled jobs (Bearer token auth)
+ *   /api/admin/**     — admin route authentication, including server jobs
+ *   /api/ais/**       — public vessel data
+ *   /api/intelligence/domain/** — public domain data and optional plan checks
  */
 function isProtectedRoute(pathname: string): boolean {
   return (
     pathname.startsWith('/api/screen') ||
     pathname.startsWith('/api/trade') ||
-    pathname.startsWith('/api/intelligence/') ||
-    pathname.startsWith('/api/ais/') ||
+    pathname.startsWith('/api/intelligence/company/') ||
+    pathname.startsWith('/api/intelligence/vessel/') ||
+    pathname.startsWith('/api/intelligence/terminal/') ||
     pathname.startsWith('/api/watchlist') ||
     pathname === '/api/quota' ||
-    pathname.startsWith('/api/report/') ||
-    pathname.startsWith('/api/admin/')
+    pathname.startsWith('/api/report/')
   )
 }
 
@@ -99,14 +100,14 @@ function checkRateLimit(
   return { limited, remaining: Math.max(0, limit.requests - timestamps.length) }
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // Auth guard: check session before rate limiting for protected routes.
   // Unauthenticated requests are rejected immediately (no rate limit consumed).
   if (isProtectedRoute(pathname)) {
     const session = await auth()
-    if (!session?.user) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required.' },
         { status: 401 }

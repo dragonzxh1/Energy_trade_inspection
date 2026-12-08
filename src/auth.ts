@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Credentials from 'next-auth/providers/credentials'
@@ -5,9 +6,12 @@ import PostgresAdapter from '@auth/pg-adapter'
 import { db } from '@/lib/server/db'
 import { verifyPassword } from '@/lib/server/password'
 
+const adapter = PostgresAdapter(db)
+const sessionMaxAge = 30 * 24 * 60 * 60
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  adapter: PostgresAdapter(db),
+  adapter,
 
   providers: [
     Google({
@@ -58,6 +62,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   session: {
     strategy: 'database',
+    maxAge: sessionMaxAge,
+  },
+
+  jwt: {
+    // Auth.js calls this hook for Credentials even with database sessions.
+    // Return an opaque token backed by the same adapter as OAuth sessions.
+    async encode({ token }) {
+      if (!token?.sub || !adapter.createSession) {
+        throw new Error('Cannot create a credentials session')
+      }
+
+      const sessionToken = randomUUID()
+      await adapter.createSession({
+        sessionToken,
+        userId: token.sub,
+        expires: new Date(Date.now() + sessionMaxAge * 1000),
+      })
+      return sessionToken
+    },
   },
 
   callbacks: {

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdtemp, rm, rmdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import bcrypt from 'bcryptjs'
 import pg from 'pg'
 import { PDFParse } from 'pdf-parse'
 
@@ -16,7 +17,10 @@ if (!loopback(databaseUrl.hostname) || !loopback(baseUrl.hostname) || !databaseU
 
 const database = new pg.Client({ connectionString: databaseUrl.href })
 const work = await mkdtemp(path.join(tmpdir(), 'eti-acceptance-'))
-const token = randomUUID()
+const userId = 'eti-acceptance'
+const email = 'acceptance@example.test'
+const password = randomBytes(24).toString('hex')
+let sessionCookie = ''
 const seller = 'Fixture Maritime Petroleum'
 const party = 'Fixture Adrian Morales'
 const aliases = {
@@ -56,10 +60,46 @@ async function sync(rows, expected, version = '20260101000000-test') {
   return result.stdout + result.stderr
 }
 
+function responseCookies(response) {
+  return response.headers.getSetCookie().map(cookie => cookie.split(';', 1)[0])
+}
+
+async function submitAuth(route, fields, cookie = '') {
+  const csrf = await fetch(new URL('/api/auth/csrf', baseUrl), {
+    headers: { cookie },
+  })
+  assert.equal(csrf.status, 200)
+  const { csrfToken } = await csrf.json()
+  assert.ok(csrfToken)
+  return fetch(new URL(route, baseUrl), {
+    method: 'POST',
+    redirect: 'manual',
+    headers: {
+      cookie: [cookie, ...responseCookies(csrf)].filter(Boolean).join('; '),
+      'content-type': 'application/x-www-form-urlencoded',
+      'x-auth-return-redirect': '1',
+    },
+    body: new URLSearchParams({ csrfToken, ...fields }),
+  })
+}
+
+async function assertSession(cookie) {
+  const response = await fetch(new URL('/api/auth/session', baseUrl), { headers: { cookie } })
+  assert.equal(response.status, 200)
+  const session = await response.json()
+  assert.equal(session?.user?.id, userId)
+  assert.equal(session.user.plan, 'starter')
+}
+
+async function assertUnauthorized(cookie = '') {
+  const response = await fetch(new URL('/api/watchlist/trades', baseUrl), { headers: { cookie } })
+  assert.equal(response.status, 401)
+}
+
 async function request(route, data) {
   const response = await fetch(new URL(route, baseUrl), {
     method: data ? 'POST' : 'GET',
-    headers: { cookie: `authjs.session-token=${token}`, 'content-type': 'application/json' },
+    headers: { cookie: sessionCookie, 'content-type': 'application/json' },
     body: data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(90_000),
   })
@@ -82,8 +122,37 @@ async function assertReport(id, expected) {
 
 try {
   await database.connect()
-  await database.query(`INSERT INTO users (id,email,plan) VALUES ('eti-acceptance','acceptance@example.test','starter')`)
-  await database.query(`INSERT INTO sessions ("sessionToken","userId",expires) VALUES ($1,'eti-acceptance',NOW() + interval '2 hours')`, [token])
+  await database.query('INSERT INTO users (id,email,plan,password_hash) VALUES ($1,$2,$3,$4)',
+    [userId, email, 'starter', await bcrypt.hash(password, 12)])
+  await assertUnauthorized()
+  const providers = await fetch(new URL('/api/auth/providers', baseUrl))
+  assert.equal(providers.status, 200)
+  assert.equal(providers.headers.get('x-ratelimit-limit'), '10')
+  const { credentials, google } = await providers.json()
+  assert.ok(credentials && google)
+
+  const callbackUrl = new URL('/trade', baseUrl).href
+  const invalid = await submitAuth('/api/auth/callback/credentials', { email, password: password + '-wrong', callbackUrl })
+  assert.equal(invalid.status, 200)
+  assert.equal(new URL((await invalid.json()).url).searchParams.get('error'), 'CredentialsSignin')
+  assert.ok(!responseCookies(invalid).some(cookie => /^authjs\.session-token=.+/.test(cookie)))
+
+  const login = await submitAuth('/api/auth/callback/credentials', { email, password, callbackUrl })
+  assert.equal(login.status, 200)
+  assert.equal(new URL((await login.json()).url).searchParams.get('error'), null)
+  sessionCookie = responseCookies(login).find(cookie => cookie.startsWith('authjs.session-token='))
+  assert.ok(sessionCookie, 'Password login did not issue a session cookie')
+  const { rowCount: activeSessions } = await database.query(
+    'SELECT 1 FROM sessions WHERE "sessionToken"=$1 AND "userId"=$2 AND expires>NOW()',
+    [sessionCookie.slice('authjs.session-token='.length), userId])
+  assert.equal(activeSessions, 1)
+  await assertSession(sessionCookie)
+
+  const oldToken = randomUUID()
+  await database.query(`INSERT INTO sessions ("sessionToken","userId",expires) VALUES ($1,$2,NOW() + interval '2 hours')`,
+    [oldToken, userId])
+  await assertSession(`authjs.session-token=${oldToken}`)
+  console.log('Password login, existing database sessions and anonymous watchlist rejection passed')
   await database.query(`INSERT INTO entities
      (id,entity_type,name,normalized_name,slug,country,jurisdiction_flag,sanction_status,authenticity_score,risk_level,score_breakdown_json,metadata_json,last_verified)
      VALUES ('eti-acceptance-seller','company',$1,lower($1),'fixture-maritime','sg','sg','not_listed',90,'low','{}',$2,NOW())`,
@@ -136,6 +205,21 @@ try {
   } finally {
     await database.query(`UPDATE sanctions_sync_log SET source_exported_at = $1 WHERE status='success'`, [active.source_exported_at])
   }
+  const adminSecret = process.env.ADMIN_SECRET ?? process.env.SYNC_SECRET
+  if (adminSecret) {
+    const syncStatus = new URL('/api/admin/sync', baseUrl)
+    assert.equal((await fetch(syncStatus)).status, 401)
+    assert.equal((await fetch(syncStatus, { headers: { authorization: `Bearer ${adminSecret}` } })).status, 200)
+    console.log('Admin sync status still accepts its configured service credential')
+  }
+
+  const logout = await submitAuth('/api/auth/signout', { callbackUrl }, sessionCookie)
+  assert.equal(logout.status, 200)
+  const { rowCount: remainingSessions } = await database.query(
+    'SELECT 1 FROM sessions WHERE "sessionToken"=$1', [sessionCookie.slice('authjs.session-token='.length)])
+  assert.equal(remainingSessions, 0)
+  await assertUnauthorized(sessionCookie)
+  console.log('Sign-out revoked the database session')
   console.log('Sync quality, IMO matching, related-party, legacy PDF and watchlist acceptance passed')
 } finally {
   await database.end()
