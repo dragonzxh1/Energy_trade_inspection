@@ -91,6 +91,7 @@ export interface VesselRef {
 }
 
 export interface Vessel extends BaseEntity {
+  portStateControlSource?: string
   type: 'vessel'
   imo: string   // IMO number — unique vessel identifier
   mmsi?: string

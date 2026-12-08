@@ -6,7 +6,7 @@
 --
 -- Slug strategy: 'os-' + name_slug + '-' + last 8 chars of id (guaranteed unique)
 -- IMO strategy:  first occurrence per IMO number wins
--- All imported entities are sanction_status='listed', risk_level='critical'
+-- Port State Control records retain their evidence and require separate sanctions verification.
 --
 -- Safe to run multiple times (ON CONFLICT (id) DO NOTHING).
 
@@ -47,7 +47,7 @@ SELECT
       AND s.identifiers ~ 'IMO[0-9]+'
       AND ROW_NUMBER() OVER (
             PARTITION BY regexp_replace(s.identifiers, '.*IMO([0-9]+).*', '\1')
-            ORDER BY s.id
+            ORDER BY psc.only_psc, s.id
           ) = 1
     THEN regexp_replace(s.identifiers, '.*IMO([0-9]+).*', '\1')
     ELSE NULL
@@ -57,22 +57,24 @@ SELECT
   COALESCE(NULLIF(split_part(s.countries, ';', 1), ''), 'xx') AS country,
   COALESCE(NULLIF(split_part(s.countries, ';', 1), ''), 'xx') AS jurisdiction_flag,
 
-  'listed'                                                   AS sanction_status,
+  CASE WHEN psc.only_psc THEN 'unknown' ELSE 'listed' END     AS sanction_status,
   65                                                         AS authenticity_score,
-  'critical'                                                 AS risk_level,
+  CASE WHEN psc.only_psc THEN 'medium' ELSE 'critical' END    AS risk_level,
 
   jsonb_build_object(
     'sanctions',       100,
     'financial_crime',  80,
     'regulatory',       75
-  )                                                          AS score_breakdown_json,
+  ) - CASE WHEN psc.only_psc THEN ARRAY['sanctions'] ELSE ARRAY[]::TEXT[] END
+                                                             AS score_breakdown_json,
 
   jsonb_build_object(
     'dataset',      s.dataset,
     'schema',       s.schema,
     'identifiers',  s.identifiers,
     'sanctions',    s.sanctions
-  )                                                          AS metadata_json,
+  ) || CASE WHEN psc.only_psc THEN jsonb_build_object('portStateControlSource', s.dataset)
+            ELSE '{}'::JSONB END                             AS metadata_json,
 
   jsonb_build_array(
     jsonb_build_object(
@@ -84,6 +86,7 @@ SELECT
   COALESCE(s.last_change, NOW())                             AS last_verified
 
 FROM sanctions_entries s
+CROSS JOIN LATERAL (SELECT opensanctions_is_psc_only(s.dataset) AS only_psc) psc
 WHERE
   s.schema IN ('Company', 'LegalEntity', 'Organization', 'Vessel')
   AND s.name IS NOT NULL

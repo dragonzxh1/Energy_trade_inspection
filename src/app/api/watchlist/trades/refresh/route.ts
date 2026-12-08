@@ -15,11 +15,15 @@ import { auth } from '@/auth'
 import { db } from '@/lib/server/db'
 import { checkSanctions } from '@/lib/server/sync/sanctions'
 import { getPscSummary } from '@/lib/server/repository'
+import { refreshRelatedPartyScreening } from '@/lib/server/related-party-screening'
+import type { TradeScreeningAttempt } from '@/lib/trade-check-status'
+import { finishSanctionsSnapshot, getSanctionsSnapshot } from '@/lib/server/sanctions-snapshot'
 
 export const runtime = 'nodejs'
 
 export async function POST() {
-  const session = (await auth())!
+  const session = await auth()
+  if (!session?.user?.id) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
 
   const plan = session.user.plan ?? 'free'
   if (plan === 'free') {
@@ -35,10 +39,11 @@ export async function POST() {
     last_vessel_sanctioned: boolean
     last_psc_detentions: number | null
     last_overall_risk: string
+    last_screening_attempt: TradeScreeningAttempt | null
   }>(
     `SELECT id, seller_name, vessel_name, vessel_imo,
             last_seller_sanctioned, last_vessel_sanctioned, last_psc_detentions,
-            last_overall_risk
+            last_overall_risk, last_screening_attempt
      FROM watched_trades
      WHERE user_id = $1`,
     [session.user.id]
@@ -48,12 +53,26 @@ export async function POST() {
 
   for (const trade of trades) {
     const alerts: Array<{ alert_type: string; detail: string }> = []
+    const initialSnapshot = await getSanctionsSnapshot()
 
     // 鈹€鈹€ Sanctions re-check 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-    const [sellerSanction, vesselSanction] = await Promise.all([
-      checkSanctions(trade.seller_name).catch(() => ({ listed: false, sources: [] as string[] })),
-      checkSanctions(trade.vessel_name).catch(() => ({ listed: false, sources: [] as string[] })),
+    const [sellerSanction, vesselSanction, related] = await Promise.all([
+      checkSanctions(trade.seller_name),
+      checkSanctions(trade.vessel_name, trade.vessel_imo),
+      refreshRelatedPartyScreening(trade.seller_name),
     ])
+    const sanctionsSnapshot = await finishSanctionsSnapshot(initialSnapshot)
+    if (sanctionsSnapshot.status !== 'current') {
+      related.check.status = 'incomplete'
+      related.check.issues.push(`Required sanctions snapshot is ${sanctionsSnapshot.status}.`)
+    }
+    const issues = [...related.check.issues]
+    if (sellerSanction.status === 'degraded') issues.push('Seller sanctions check incomplete.')
+    if (vesselSanction.status === 'degraded') issues.push('Vessel sanctions check incomplete.')
+    const priorMatches = trade.last_screening_attempt?.relatedPartyCheck.potentialMatches ?? []
+    for (const detail of related.check.potentialMatches.filter(match => !priorMatches.includes(match))) {
+      alerts.push({ alert_type: 'related_party_risk', detail })
+    }
 
     if (sellerSanction.listed && !trade.last_seller_sanctioned) {
       alerts.push({
@@ -74,6 +93,7 @@ export async function POST() {
     if (trade.vessel_imo) {
       const psc = await getPscSummary(trade.vessel_imo).catch(() => null)
       livePscDetentions = psc?.detentions ?? null
+      if (livePscDetentions == null) issues.push('PSC detention check incomplete.')
 
       if (
         livePscDetentions != null &&
@@ -93,7 +113,7 @@ export async function POST() {
     let newRisk = trade.last_overall_risk
     if (sellerSanction.listed || vesselSanction.listed) {
       newRisk = 'critical'
-    } else if (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0)) {
+    } else if (related.flags.length || (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0))) {
       // PSC detention escalates to at least high
       if ((RISK_ORDER[newRisk] ?? 3) > RISK_ORDER['high']) newRisk = 'high'
     }
@@ -108,33 +128,31 @@ export async function POST() {
       })
     }
 
-    // 鈹€鈹€ Persist alerts 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-    for (const alert of alerts) {
-      await db.query(
-        `INSERT INTO watched_trade_alerts (user_id, watched_trade_id, alert_type, detail)
-         VALUES ($1, $2, $3, $4)`,
-        [session.user.id, trade.id, alert.alert_type, alert.detail]
-      )
-      alertsCreated++
+    const hasSanctionMatch = sellerSanction.listed || vesselSanction.listed
+    const attempt: TradeScreeningAttempt = {
+      checkedAt: new Date().toISOString(), relatedPartyCheck: related.check, issues, sanctionsSnapshot,
+      verdict: hasSanctionMatch ? 'block' : issues.length || related.flags.length ? 'review' : 'safe',
     }
-
-    // 鈹€鈹€ Update snapshot 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-    await db.query(
-      `UPDATE watched_trades
-          SET last_seller_sanctioned = $1,
-              last_vessel_sanctioned = $2,
-              last_psc_detentions    = COALESCE($3, last_psc_detentions),
-              last_overall_risk      = $4,
-              last_checked_at        = NOW()
-        WHERE id = $5`,
-      [
-        sellerSanction.listed,
-        vesselSanction.listed,
-        livePscDetentions,
-        newRisk,
-        trade.id,
-      ]
+    const { rowCount } = await db.query(
+      `WITH updated AS (
+         UPDATE watched_trades SET
+           last_seller_sanctioned = CASE WHEN $1 THEN $2 ELSE last_seller_sanctioned END,
+           last_vessel_sanctioned = CASE WHEN $1 THEN $3 ELSE last_vessel_sanctioned END,
+           last_psc_detentions = CASE WHEN $1 THEN COALESCE($4, last_psc_detentions) ELSE last_psc_detentions END,
+           last_overall_risk = CASE WHEN $1 THEN $5 ELSE last_overall_risk END,
+           last_checked_at = CASE WHEN $1 THEN NOW() ELSE last_checked_at END,
+           last_screening_attempt = $6,
+           last_complete_screening = CASE WHEN $1 THEN $6 ELSE last_complete_screening END
+         WHERE id = $7 AND user_id = $8 AND last_screening_attempt IS NOT DISTINCT FROM $9::JSONB
+         RETURNING id
+       )
+       INSERT INTO watched_trade_alerts (user_id, watched_trade_id, alert_type, detail)
+       SELECT $8, updated.id, alert.alert_type, alert.detail
+       FROM updated CROSS JOIN jsonb_to_recordset($10::JSONB) AS alert(alert_type TEXT, detail TEXT)`,
+      [issues.length === 0, sellerSanction.listed, vesselSanction.listed, livePscDetentions,
+        newRisk, attempt, trade.id, session.user.id, trade.last_screening_attempt, JSON.stringify(alerts)],
     )
+    alertsCreated += rowCount ?? 0
   }
 
   return NextResponse.json({ checked: trades.length, alertsCreated })

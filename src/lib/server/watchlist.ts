@@ -1,5 +1,7 @@
 ﻿import { db } from './db'
 
+import type { TradeScreeningAttempt } from '@/lib/trade-check-status'
+
 export interface WatchlistItemRow {
   id: string
   entity_id: string
@@ -35,6 +37,8 @@ export interface WatchedTradeRow {
   last_checked_at: string | null
   created_at: string
   unread_alerts: string
+  last_screening_attempt: TradeScreeningAttempt | null
+  last_complete_screening: TradeScreeningAttempt | null
 }
 
 export async function getEntityWatchState(userId: string, entityId: string): Promise<boolean> {
@@ -66,6 +70,7 @@ export async function getWatchlistPageData(userId: string) {
     db.query<WatchedTradeRow>(
       `SELECT wt.id, wt.seller_name, wt.vessel_name, wt.vessel_imo, wt.loading_port,
               wt.last_overall_risk, wt.last_flag_count, wt.last_checked_at, wt.created_at,
+              wt.last_screening_attempt, wt.last_complete_screening,
               COALESCE(a.alert_count, '0') AS unread_alerts
        FROM watched_trades wt
        LEFT JOIN (

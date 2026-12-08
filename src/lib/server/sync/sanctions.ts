@@ -17,6 +17,7 @@ interface LocalHit {
   schema: string
   dataset: string | null
   sanctions: string | null
+  synced_at: Date | string | null
 }
 
 /**
@@ -32,27 +33,22 @@ function normalizeQuery(name: string): string {
     .trim()
 }
 
-async function checkLocalSanctions(
-  name: string
-): Promise<{ listed: boolean; sources: string[] }> {
-  const query = normalizeQuery(name)
-  if (!query || query.length < 2) return { listed: false, sources: [] }
+export async function findLocalSanctions(name: string, options: { imo?: string | null; relatedParty?: boolean } = {}) {
+  const query = options.relatedParty ? name.trim().toLowerCase() : normalizeQuery(name)
+  const imo = /^\d{7}$/.test(options.imo ?? '') ? options.imo : null
+  if (!imo && query.length < 2) return []
 
   const { rows } = await db.query<LocalHit>(
-    // 阈值从 0.35 提高到 0.72，避免仅净通用词（energy/hong kong/petroleum）被匹配
-    `SELECT id, name, schema, dataset, sanctions
+    `SELECT id, name, schema, dataset, sanctions, synced_at
      FROM sanctions_entries
-     WHERE word_similarity($1, search_text) > 0.72
-     ORDER BY word_similarity($1, search_text) DESC
-     LIMIT 5`,
-    [query]
+     WHERE sanctions IS NOT NULL
+       AND NOT opensanctions_is_psc_only(dataset)
+       AND ${imo
+         ? `schema = 'Vessel' AND opensanctions_imo_tokens(identifiers) @> ARRAY[$1::TEXT]`
+         : `$1 <% search_text AND word_similarity($1, search_text) >= $2`}
+     ORDER BY ${imo ? 'id' : 'word_similarity($1, search_text) DESC, id'}`,
+    imo ? [`IMO${imo}`] : [query, options.relatedParty ? 0.60 : 0.72]
   )
-
-  if (rows.length === 0) return { listed: false, sources: [] }
-
-  // Keep only rows with actual sanctions measures. `sanctions = null` is often a PEP hit.
-  const sanctionedRows = rows.filter((r) => r.sanctions != null)
-  if (sanctionedRows.length === 0) return { listed: false, sources: [] }
 
   // Exclude regulatory enforcement datasets such as banking orders and procurement blacklists.
   // These rows may have non-null `sanctions` fields but are not trade sanctions in our model.
@@ -84,55 +80,26 @@ async function checkLocalSanctions(
     'OFAC Specially Designated',   // US OFAC SDN List
     'OFAC Consolidated',           // US OFAC Non-SDN Consolidated
     'EU Council Official Journal', // EU 理事会制裁令
-    'EU FSF',                      // EU Financial Sanctions Files
+    'EU FSF', 'EU Financial Sanctions Files',
     'UN Security Council',         // 联合国安理会制裁
     'UK FCDO Sanctions',
     'UK HMT/OFSI',
     'SECO Sanctions',              // 瑞士 SECO
     'Australian Sanctions',        // 澳大利亚
     'Canadian Consolidated Autonomous Sanctions',
-    'Ukraine War and Sanctions',
+    'Ukraine War and Sanctions', 'Ukraine NSDC State Register of Sanctions',
     'US Trade Consolidated Screening List',
   ]
 
-  const tradeRows = sanctionedRows.filter((r) => {
+  return rows.flatMap((r) => {
+    const datasets = (r.dataset ?? '').split(';').map((d) => d.trim()).filter(Boolean)
+    const tradeSources = datasets.filter((ds) => TRADE_SANCTION_DATASET_KEYWORDS.some((kw) => ds.includes(kw)))
+    if (tradeSources.length > 0) return [{ ...r, sources: tradeSources }]
     // Exclude regulatory enforcement datasets first.
-    if (r.dataset) {
-      const isRegulatory = EXCLUDED_REGULATORY_DATASETS.some((ds) =>
-        r.dataset!.includes(ds)
-      )
-      if (isRegulatory) return false
-    }
-    // Path 1: authoritative dataset name match.
-    if (r.dataset) {
-      const isAuthoritativeSource = TRADE_SANCTION_DATASET_KEYWORDS.some((kw) =>
-        r.dataset!.includes(kw)
-      )
-      if (isAuthoritativeSource) return true
-    }
-    // Path 2: sanctions text contains a trade-sanctions keyword.
-    return TRADE_SANCTION_KEYWORDS.some((kw) => r.sanctions?.includes(kw))
+    if (datasets.some((ds) => EXCLUDED_REGULATORY_DATASETS.some((name) => ds.includes(name)))) return []
+    if (options.relatedParty || !TRADE_SANCTION_KEYWORDS.some((kw) => r.sanctions?.includes(kw))) return []
+    return [{ ...r, sources: datasets.length ? datasets : ['OpenSanctions'] }]
   })
-  if (tradeRows.length === 0) return { listed: false, sources: [] }
-
-  // Extract sources only from the filtered trade-relevant rows.
-  const relevantRows = tradeRows
-
-  // Split dataset names on semicolons and keep a short source list.
-  const sources = [
-    ...new Set(
-      relevantRows.flatMap((r) => {
-        if (!r.dataset) return ['OpenSanctions']
-        return r.dataset
-          .split(';')
-          .map((d) => d.trim())
-          .filter(Boolean)
-          .slice(0, 3)
-      })
-    ),
-  ]
-
-  return { listed: true, sources }
 }
 
 // ─── 外部 API 回退 ────────────────────────────────────────────────────────────────
@@ -236,21 +203,23 @@ async function callApiSanctionsWithBreaker(
   * Fall back to the external `sanctions.network` API when local data is empty.
   */
 export async function checkSanctions(
-  name: string
+  name: string,
+  imo?: string | null,
 ): Promise<{ status: 'ok' | 'degraded'; listed: boolean; sources: string[]; reason?: string }> {
-  if (!name || name.trim().length < 2) return { status: 'ok', listed: false, sources: [] }
+  if ((!name || name.trim().length < 2) && !imo) return { status: 'ok', listed: false, sources: [] }
 
   try {
     // Check whether the local mirror has any data.
-    const { rows: cnt } = await db.query<{ n: string }>(
-      `SELECT COUNT(*)::text AS n FROM sanctions_entries LIMIT 1`
+    const { rows: [mirror] } = await db.query<{ available: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM sanctions_entries) AS available`
     )
-    const hasLocalData = parseInt(cnt[0]?.n ?? '0', 10) > 0
 
-    if (hasLocalData) {
-      const result = await checkLocalSanctions(name)
-      return { status: 'ok', ...result }
+    if (mirror.available) {
+      const matches = await findLocalSanctions(name, { imo })
+      return { status: 'ok', listed: matches.length > 0, sources: [...new Set(matches.flatMap((match) => match.sources))] }
     }
+
+    if (imo) return { status: 'degraded', listed: false, sources: [], reason: 'imo_lookup_unavailable' }
 
     // Fall back to the external API via circuit breaker
     const apiResult = await callApiSanctionsWithBreaker(name)

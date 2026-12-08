@@ -678,6 +678,16 @@ export default async function VesselPage({ params }: PageProps) {
             />
             <div style={{ marginTop: 'var(--space-4)' }}>
               <SanctionBadge status={vessel.sanctionStatus} sources={vessel.sanctionSources} />
+              {vessel.portStateControlSource && (
+                <p style={{ marginTop: 'var(--space-2)', fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {/detention list/i.test(vessel.portStateControlSource)
+                    ? 'Port State Control detention'
+                    : 'Port State Control inspection'}{' · '}
+                  <a href={`https://www.opensanctions.org/entities/${encodeURIComponent(vessel.id.slice(3))}/`}>
+                    View original record
+                  </a>
+                </p>
+              )}
             </div>
             <div style={{ marginTop: 'var(--space-3)' }}>
               <RiskBadge level={vessel.riskLevel} />

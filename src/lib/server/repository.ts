@@ -197,7 +197,9 @@ function attachEvidence(
   } else if (row.sanction_status === 'listed') {
     repEvidence.push('Appears on one or more trade sanctions lists')
   }
-  if (breakdown.communityReputation.score >= 7) {
+  if (typeof metadata.portStateControlSource === 'string') {
+    repEvidence.push(`Port State Control record: ${metadata.portStateControlSource}`)
+  } else if (breakdown.communityReputation.score >= 7) {
     repEvidence.push('No significant adverse findings in public databases')
   } else if (breakdown.communityReputation.score === 0) {
     repEvidence.push('Adverse findings detected in public databases')
@@ -303,6 +305,7 @@ function parseEntity(row: EntityRow): Company | Vessel | Terminal {
     return {
       id: row.id,
       type: 'vessel',
+      ...(typeof metadata.portStateControlSource === 'string' && { portStateControlSource: metadata.portStateControlSource }),
       name: row.name,
       imo: row.imo ?? '',
       mmsi: typeof metadata.mmsi === 'string' ? metadata.mmsi : undefined,
@@ -368,6 +371,9 @@ function parseEntity(row: EntityRow): Company | Vessel | Terminal {
       typeof metadata.website === 'string' ? metadata.website : undefined,
     directors: Array.isArray(metadata.directors)
       ? (metadata.directors as Company['directors'])
+      : undefined,
+    beneficialOwners: Array.isArray(metadata.beneficial_owners)
+      ? (metadata.beneficial_owners as Company['beneficialOwners'])
       : undefined,
     vessels: Array.isArray(metadata.vessels)
       ? (metadata.vessels as Company['vessels'])
@@ -1246,7 +1252,9 @@ export async function getEntityByKey(idOrSlugOrImo: string): Promise<Company | V
     return null
   }
 
-  const entity = parseEntity(rows[0])
+  const row = rows[0]
+  const entity = parseEntity(row)
+  const metadata = row.metadata_json as Record<string, unknown>
 
   // 鑾峰彇宸插鏍哥殑椋庨櫓鏍囪
   const { rows: flags } = await db.query<RiskFlag & { submitted_at: string }>(
@@ -1363,7 +1371,7 @@ export async function getEntityByKey(idOrSlugOrImo: string): Promise<Company | V
   }
 
   // 鑻ュ埗瑁佺姸鎬佷负 unknown锛屽疄鏃跺仛涓€娆＄瓫鏌ュ苟鏇存柊
-  if (entity.sanctionStatus === 'unknown') {
+  if (entity.sanctionStatus === 'unknown' && typeof metadata.portStateControlSource !== 'string') {
     const status = await screenSanctions(entity.name).catch(() => 'unknown' as SanctionStatus)
     if (status !== 'unknown') {
       entity.sanctionStatus = status
@@ -2252,6 +2260,7 @@ export async function searchSanctionsEntries(query: string): Promise<SanctionHit
     `SELECT id, schema, name, countries, sanctions, dataset
        FROM sanctions_entries
       WHERE similarity(lower(name), $1) > 0.6
+        AND NOT opensanctions_is_psc_only(dataset)
       ORDER BY similarity(lower(name), $1) DESC
       LIMIT 5`,
     [q]

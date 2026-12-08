@@ -14,6 +14,7 @@ import {
 } from '@react-pdf/renderer'
 import type { TradeCheckResult, TradePartyResult, TradeVesselResult, TradePortResult } from '@/app/api/trade/route'
 import type { TradeFlag, TradeVerdict } from '@/lib/server/trade-rules'
+import { relatedPartyStatusLabel, sanctionsSnapshotLabel } from '@/lib/trade-check-status'
 import type { RiskLevel } from '@/lib/types'
 
 // ── Palette (same as entity report) ──────────────────────────────────────────
@@ -491,6 +492,11 @@ export function TradeReportDocument({ result }: { result: TradeCheckResult }) {
         )}
         <InfoRow label="Check reference"       value={result.id} />
         <InfoRow label="Checked at"            value={fmtDateTime(result.checkedAt)} />
+        <InfoRow label="Related parties" value={relatedPartyStatusLabel(result.relatedPartyCheck)} />
+        <InfoRow label="Sanctions snapshot" value={sanctionsSnapshotLabel(result.sanctionsSnapshot)} />
+        {result.relatedPartyCheck?.issues.map(issue => (
+          <InfoRow key={issue} label="Incomplete check" value={issue} />
+        ))}
 
         {/* Score summary boxes */}
         <View style={[s.scoreRow, { marginTop: 20 }]}>

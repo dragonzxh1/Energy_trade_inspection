@@ -1,6 +1,9 @@
 ﻿import { randomUUID } from 'node:crypto'
 import { db } from './db'
 import { checkSanctions } from './sync/sanctions'
+import { resolveScreeningCompany, screenRelatedParties } from './related-party-screening'
+import type { RelatedPartyCheck, SanctionsSnapshot } from '@/lib/trade-check-status'
+import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
 import { checkFraudAlerts, type FraudAlert } from './fraud-check'
 import {
   searchEntities,
@@ -21,7 +24,7 @@ import {
   type TradeVerdict,
   type TradeRuleInput,
 } from './trade-rules'
-import type { SearchResult, RiskLevel, SanctionStatus, Company, BeneficialOwner } from '@/lib/types'
+import type { SearchResult, RiskLevel, SanctionStatus } from '@/lib/types'
 import type { VesselAisData } from '@/lib/ais-types'
 import type { DraftRiskResult } from './repository'
 import { getVesselAis } from './ais'
@@ -82,6 +85,8 @@ export interface TradeCheckResult {
   summary: string
   /** True when either the seller or vessel sanction check returned status: 'degraded' (circuit breaker open). (ARCH-02) */
   sanctionDegraded?: boolean
+  relatedPartyCheck?: RelatedPartyCheck
+  sanctionsSnapshot?: SanctionsSnapshot
 }
 
 export interface TradeCheckInput {
@@ -172,110 +177,17 @@ function vesselRisk(
   return 'medium'
 }
 
-/**
- * 1-hop director and beneficial owner sanction pre-check (DECISION-05).
- * Queries sanctions_entries and regulatory_warnings via pg_trgm similarity.
- * Returns RELATED_PARTY_RISK flags (0 or 1) -- never more than one per seller.
- * Null-guards for missing director data (GLEIF/OC entities lack directors).
- */
-async function checkRelatedPartyRisk(
-  directors: Array<{ name: string; role?: string; nationality?: string }>,
-  beneficialOwners: BeneficialOwner[] | null,
-): Promise<TradeFlag[]> {
-  const people: Array<{ name: string; role: string }> = [
-    ...directors.map(d => ({ name: d.name, role: d.role ?? 'Director' })),
-    ...(beneficialOwners ?? []).map(b => ({ name: b.name, role: 'PSC / Beneficial Owner' })),
-  ]
-  if (people.length === 0) return []
-
-  const HIGH_CONFIDENCE_THRESHOLD = 0.75
-  const MEDIUM_CONFIDENCE_THRESHOLD = 0.60
-
-  for (const person of people) {
-    if (!person.name || person.name.length < 3) continue
-    // Normalize: lowercase, strip non-alphanumeric except spaces
-    const normalized = person.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim()
-    if (!normalized || normalized.length < 3) continue
-
-    // Check sanctions_entries (OFAC SDN / EU FSF / UN)
-    const { rows: sanctionMatches } = await db.query<{
-      entity_name: string
-      source: string
-      sim: number
-      last_updated: string | null
-    }>(
-      `SELECT entity_name, source, similarity(normalized_name, $1) AS sim, last_updated
-       FROM sanctions_entries
-       WHERE similarity(normalized_name, $1) >= $2
-       ORDER BY sim DESC LIMIT 3`,
-      [normalized, MEDIUM_CONFIDENCE_THRESHOLD]
-    )
-
-    // Check regulatory_warnings (FCA / MAS / DFSA / SCA / CMA Oman / FINMA / SFC)
-    const { rows: warningMatches } = await db.query<{
-      entity_name: string
-      source_name: string
-      sim: number
-      synced_at: string | null
-    }>(
-      `SELECT entity_name, source_name, similarity(normalized_name, $1) AS sim, synced_at
-       FROM regulatory_warnings
-       WHERE similarity(normalized_name, $1) >= $2
-       ORDER BY sim DESC LIMIT 3`,
-      [normalized, MEDIUM_CONFIDENCE_THRESHOLD]
-    )
-
-    if (sanctionMatches.length === 0 && warningMatches.length === 0) continue
-
-    // Combine and find best match
-    type SanctionRow = { entity_name: string; source: string; sim: number; last_updated: string | null }
-    type WarningRow = { entity_name: string; source_name: string; sim: number; synced_at: string | null }
-    const allMatches: Array<{ entity_name: string; listName: string; sim: number; syncedAt: string | null }> = [
-      ...sanctionMatches.map((r: SanctionRow) => ({
-        entity_name: r.entity_name,
-        listName: `${r.source.toUpperCase()} Sanctions`,
-        sim: r.sim,
-        syncedAt: r.last_updated,
-      })),
-      ...warningMatches.map((r: WarningRow) => ({
-        entity_name: r.entity_name,
-        listName: r.source_name,
-        sim: r.sim,
-        syncedAt: r.synced_at,
-      })),
-    ]
-    allMatches.sort((a, b) => b.sim - a.sim)
-    const best = allMatches[0]
-    if (!best) continue
-
-    const confidence = best.sim >= HIGH_CONFIDENCE_THRESHOLD ? 'high' : 'medium'
-
-    return [{
-      code: 'RELATED_PARTY_RISK',
-      severity: 'high',
-      target: 'seller',
-      reason: `A director or beneficial owner of the counterparty company appears to match a sanctions or regulatory warning list entry. Manual verification by a compliance officer is required.`,
-      evidence: [
-        `${person.role} ${person.name} matches ${best.listName} entry '${best.entity_name}' (confidence: ${confidence})`,
-      ],
-      dataSource: best.listName,
-      dataSourceSyncedAt: best.syncedAt ?? null,
-    }]
-  }
-
-  return []
-}
-
 export async function runTradeCheck(userId: string, input: TradeCheckInput): Promise<TradeCheckResult> {
   const { seller, vessel, date, loadingPort, commodity, imoField } = input
   const hasVessel = vessel.trim().length >= 2
   const vesselImo = hasVessel ? extractImo(vessel, imoField) : null
+  const initialSnapshot = await getSanctionsSnapshot()
 
   const [sellerSanction, sellerDbResults, vesselSanction, vesselDbMatch, portData, vesselAis, gleifRecord, sellerFraudCheck] = await Promise.all([
     checkSanctions(seller).catch(() => ({ status: 'degraded' as const, listed: false, sources: [] as string[] })),
     searchEntities(seller, 'company').catch(() => [] as SearchResult[]),
     hasVessel
-      ? checkSanctions(vessel).catch(() => ({ status: 'degraded' as const, listed: false, sources: [] as string[] }))
+      ? checkSanctions(vessel, vesselImo).catch(() => ({ status: 'degraded' as const, listed: false, sources: [] as string[] }))
       : Promise.resolve({ status: 'ok' as const, listed: false, sources: [] as string[] }),
     hasVessel
       ? (vesselImo
@@ -308,19 +220,17 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       : Promise.resolve(null),
     resolvedImo ? getPscSummary(resolvedImo).catch(() => null) : Promise.resolve(null),
     loadingPort ? checkDraftRisk(loadingPort, vesselDraftM).catch(() => null) : Promise.resolve(null),
-    sellerDbMatch?.registrationNumber
-      ? getEntityByKey(sellerDbMatch.registrationNumber).catch(() => null)
-      : Promise.resolve(null),
+    resolveScreeningCompany(seller, sellerDbResults).catch(() => null),
   ])
 
   const sellerUltimateParentJurisdiction = gleifOwnershipChain?.ultimateParentJurisdiction ?? null
   const sellerIncorporationDate = sellerDbIncDate ?? gleifRecord?.initialRegistrationDate ?? null
-  const sellerBeneficialOwners: BeneficialOwner[] | null = (sellerFullEntity as Company | null)?.beneficialOwners ?? null
+  const sellerBeneficialOwners = sellerFullEntity?.beneficialOwners ?? null
 
   // GAP-1: Domain fraud check (DECISION-03, D-01 to D-05)
   // Must run AFTER second batch — needs sellerFullEntity.website for fallback (D-01)
   const rawDomain = input.sellerDomain
-    ?? (sellerFullEntity as Company | null)?.website
+    ?? sellerFullEntity?.website
     ?? null
   const resolvedDomain = rawDomain ? extractDomain(rawDomain) : null
 
@@ -344,19 +254,16 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     }
   }
 
-  const sellerSanctionStatus: SanctionStatus = sellerSanction.listed ? 'listed' : 'not_listed'
-  const vesselSanctionStatus: SanctionStatus = vesselSanction.listed ? 'listed' : 'not_listed'
-  const sanctionDegraded = sellerSanction.status === 'degraded' || (hasVessel && vesselSanction.status === 'degraded')
-
-  // 1-hop director/PSC sanction pre-check (DECISION-05)
-  function isCompany(e: unknown): e is Company {
-    return typeof e === 'object' && e !== null && 'directors' in e
+  const { check: relatedPartyCheck, flags: relatedPartyFlags } = await screenRelatedParties(sellerFullEntity)
+  const sanctionsSnapshot = await finishSanctionsSnapshot(initialSnapshot)
+  const listsIncomplete = sanctionsSnapshot.status !== 'current'
+  if (listsIncomplete) {
+    relatedPartyCheck.status = 'incomplete'
+    relatedPartyCheck.issues.push(`Required sanctions snapshot is ${sanctionsSnapshot.status}.`)
   }
-  const sellerDirectors: Array<{ name: string; role?: string }> =
-    isCompany(sellerFullEntity) ? (sellerFullEntity.directors ?? []) : []
-  const relatedPartyFlags = (sellerDirectors.length > 0 || (sellerBeneficialOwners?.length ?? 0) > 0)
-    ? await checkRelatedPartyRisk(sellerDirectors, sellerBeneficialOwners).catch(() => [])
-    : []
+  const sellerSanctionStatus: SanctionStatus = sellerSanction.listed ? 'listed' : listsIncomplete || sellerSanction.status === 'degraded' ? 'unknown' : 'not_listed'
+  const vesselSanctionStatus: SanctionStatus = vesselSanction.listed ? 'listed' : listsIncomplete || vesselSanction.status === 'degraded' ? 'unknown' : 'not_listed'
+  const sanctionDegraded = listsIncomplete || sellerSanction.status === 'degraded' || (hasVessel && vesselSanction.status === 'degraded')
 
   const ruleFlags = runTradeRules({
     sellerName: seller,
@@ -396,9 +303,13 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
   const vesselLevel = hasVessel
     ? vesselRisk(vesselSanction.listed, vesselDbResult, vesselAis, pscSummary)
     : 'low'
-  const overallRisk = worstRisk(flagRisk, sellerLevel, vesselLevel)
-  const verdict = deriveVerdict(flags)
-  const summary = generateSummary(flags, overallRisk, seller, vessel)
+  const screeningIncomplete = sanctionDegraded || relatedPartyCheck.status === 'incomplete'
+  const overallRisk = worstRisk(flagRisk, sellerLevel, vesselLevel, screeningIncomplete ? 'medium' : 'low')
+  const flagVerdict = deriveVerdict(flags)
+  const verdict = screeningIncomplete && flagVerdict === 'safe' ? 'review' : flagVerdict
+  const summary = screeningIncomplete && flags.length === 0
+    ? 'Screening is incomplete. Review the missing checks before proceeding.'
+    : generateSummary(flags, overallRisk, seller, vessel)
 
   const id = randomUUID()
   const checkedAt = new Date().toISOString()
@@ -446,6 +357,8 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     verdict,
     summary,
     sanctionDegraded: sanctionDegraded || undefined,
+    relatedPartyCheck,
+    sanctionsSnapshot,
   }
 
   await db.query(

@@ -375,6 +375,14 @@ curl http://etiverify.com         # 确认 80 端口可访问
 
 ---
 
+## 交易筛查发布验收
+
+在隔离的候选数据库完成迁移后，显式设置该库的 `DATABASE_URL`，运行 `npm run db:validate-release`。命令以只读事务执行 `db/validation` 下的 SQL。出现查询错误或异常记录时退出码为 1，发布流程应中止。
+
+端到端验收使用一次性 `eti_acceptance*` 数据库和连接该库的本机 ETI 实例。设置 `ETI_TEST_BASE_URL` 为实例地址，再运行 `npm run test:trade-screening`。该命令会写入测试样本，并短暂模拟监管告警查询不可用。
+
+制裁同步计划为每 6 小时运行一次。交易筛查将超过 36 小时的必需名单快照视为过期。OpenSanctions 同步默认抽查两个 OFAC SDN 船舶 IMO。若官方正式移除其中一个抽查对象，复核原始公告后用 `OPENSANCTIONS_SDN_CONTROL_IMOS` 更新仍有效的样本，再重试同步。
+
 ## Stripe 支付接入（后续）
 
 功能验证稳定后再配置：

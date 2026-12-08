@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import type { TradeCheckResult, TradePartyResult, TradeVesselResult, TradePortResult } from '@/app/api/trade/route'
 import type { TradeFlag, TradeVerdict } from '@/lib/server/trade-rules'
+import { relatedPartyStatusLabel, sanctionsSnapshotLabel } from '@/lib/trade-check-status'
 import { FLAG_EXPLANATIONS } from '@/lib/server/trade-rules'
 import type { RiskLevel } from '@/lib/types'
 // GlowLoader import retained (not deleted), LoadingView uses inline progress bar instead
@@ -702,6 +703,7 @@ function SaveTradeWatchButton({ result }: { result: TradeCheckResult }) {
           lastSellerSanctioned:  result.seller.sanctionStatus === 'listed',
           lastVesselSanctioned:  result.vessel.sanctionStatus === 'listed',
           lastPscDetentions:     result.vessel.psc?.detentions ?? null,
+          tradeSessionId:        result.id,
         }),
       })
       if (!res.ok) {
@@ -740,6 +742,9 @@ function ResultsView({ result, onReset }: { result: TradeCheckResult; onReset: (
   return (
     <>
       <ResultBanner result={result} />
+      <p>Related parties · {relatedPartyStatusLabel(result.relatedPartyCheck)}</p>
+      <p>Sanctions snapshot · {sanctionsSnapshotLabel(result.sanctionsSnapshot)}</p>
+      {result.relatedPartyCheck?.issues.map(issue => <p key={issue}>{issue}</p>)}
 
       {result.sanctionDegraded && (
         <div style={{
@@ -753,8 +758,7 @@ function ResultsView({ result, onReset }: { result: TradeCheckResult; onReset: (
             Sanction data may be incomplete
           </p>
           <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>
-            The OpenSanctions API was unavailable during this check. Cached data was used where available.
-            Manual verification against OFAC, EU FSF, and UN consolidated lists is recommended.
+            One or more sanctions checks could not be completed. Review the affected checks before proceeding.
           </p>
         </div>
       )}

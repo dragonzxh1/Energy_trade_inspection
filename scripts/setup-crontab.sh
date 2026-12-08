@@ -43,7 +43,7 @@ END_MARKER="# END ETI MANAGED TASKS"
 declare -A TASKS
 TASK_KEYS=(cleanup sync-sanctions sync-fraud gleif-delta cleanup-telegram-files daily-intelligence telegram-collect-morning telegram-collect-midday telegram-collect-afternoon fuelsight-prices-morning fuelsight-prices-afternoon fuelsight-prices-evening price-reconcile summary-publish digit-publish)
 TASKS["cleanup"]="20 2 * * 0 $RUNNER cleanup # ETI_TASK:cleanup"
-TASKS["sync-sanctions"]="30 1 * * 1 $RUNNER sync-sanctions # ETI_TASK:sync-sanctions"
+TASKS["sync-sanctions"]="30 */6 * * * $RUNNER sync-sanctions # ETI_TASK:sync-sanctions"
 TASKS["sync-fraud"]="15 4 * * * $RUNNER sync-fraud # ETI_TASK:sync-fraud"
 TASKS["gleif-delta"]="0 2 * * * $RUNNER gleif-delta # ETI_TASK:gleif-delta"
 TASKS["cleanup-telegram-files"]="30 2 * * * $RUNNER cleanup-telegram-files # ETI_TASK:cleanup-telegram-files"
