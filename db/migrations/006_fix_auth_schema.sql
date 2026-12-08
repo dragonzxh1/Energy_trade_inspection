@@ -44,7 +44,7 @@ CREATE TABLE sessions (
 );
 
 -- Verification tokens (singular table name, as adapter expects)
-CREATE TABLE verification_token (
+CREATE TABLE IF NOT EXISTS verification_token (
   identifier TEXT NOT NULL,
   token      TEXT NOT NULL,
   expires    TIMESTAMPTZ NOT NULL,

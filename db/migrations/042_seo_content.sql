@@ -1,5 +1,5 @@
 CREATE TABLE seo_content (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   content_type TEXT NOT NULL CHECK (content_type IN ('case_study', 'risk_topic', 'country_profile')),
   slug TEXT UNIQUE NOT NULL,
   title TEXT NOT NULL,
