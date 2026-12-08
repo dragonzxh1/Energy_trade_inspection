@@ -58,6 +58,7 @@ class DigitPublicationSchedulerTests(unittest.TestCase):
             "publication.updated_at >= candidate.latest_fact_at",
             connection.fake_cursor.query,
         )
+        self.assertIn("ORDER BY candidate.market_date DESC", connection.fake_cursor.query)
         self.assertEqual(
             connection.fake_cursor.parameters,
             (

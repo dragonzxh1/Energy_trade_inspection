@@ -16,6 +16,8 @@ export const db =
   new Pool({
     connectionString,
     max: 10,
+    // Prevent an abandoned web request from monopolizing a pool slot and CPU.
+    statement_timeout: 30_000,
   })
 
 if (process.env.NODE_ENV !== 'production') {

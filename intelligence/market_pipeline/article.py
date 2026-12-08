@@ -141,14 +141,15 @@ BROAD_MARKET_TITLE_MARKERS = (
 )
 
 
-WRITER_TASK = """仅使用输入证据撰写自然、完整的中文微信公众号新闻稿，返回 JSON：title、summary、report_markdown。
-以 story_brief 为唯一任务：回答 reader_question，贯彻 one_sentence_takeaway，遵守 story_form、must_use_excerpt_ids 和 prohibited_claims。无论文章模式为何，正文必须采用能源新闻编辑口吻，而不是翻译导读口吻：导语先交代谁、何时、做了什么以及为何重要，随后按新闻价值组织已确认事实、背景、各方说法和市场关联，不照搬英文段落顺序或句法。
-除“参考资料”外不套固定栏目；问题稿围绕一个问题，时间线稿按事件变化，多来源稿区分各方观点，数据稿只使用已验证数字。faithful_translation 仍应形成 1800–3000 个中文字符，并保留原文的论证推进、转折和保留意见，但正文要重组为可独立阅读的新闻特稿；event_brief 目标 900–1800 字符；market_analysis 目标 1200–2500 字符。
-完整出版级译文由本地统一插入“原文摘选”，正文不得复制完整译文、生成“原文/译文”清单，或连续使用“原文指出”“作者认为”“该文提到”串联段落。每个正文段落的首句应提供新的新闻信息，来源观点必须写成“某刊物报道／某机构表示”等明确归因。
-段落之间解释事件、证据和背景如何连接，不得把相邻事实改写成同义反复。event_brief 陈述事件而不强制预测；market_analysis 才解释证据绑定的传导链。
-严格保留主体、数字、单位、日期、条件、否定和不确定语气；事实、来源观点、外部确认和编辑推演必须清楚分开。段首使用 [source_fact]、[source_view]、[background_context] 或 [editorial_inference] 内部标记，发布前删除。
-不得增加事实、原因或预测；不得换算、舍入或重算数字（never convert, round or calculate）。不得输出内部字段、ID、文件名、路径、评分、模型或 AI 措辞。参考资料只列刊物或产品标题。
-禁止没有具体主体和对象的“可能产生影响”“值得关注”“尚待观察”及通用航运、保险、绕行套话。只写 primary_event；无关事实省略，证据不足时改写成较短原文精读，不得填充。"""
+WRITER_TASK = """仅用输入证据撰写中文微信新闻稿，返回 JSON：title、summary、report_markdown。
+以 story_brief 为唯一任务，回答 reader_question，贯彻 one_sentence_takeaway，遵守 story_form、must_use_excerpt_ids 和 prohibited_claims。用能源新闻口吻：导语交代谁、何时、做了什么、为何重要，再按新闻价值组织事实、背景、归因观点和市场关联，不照搬原文顺序。
+以 time_context.information_date 为信息基准日。相对时间必须改写为绝对日期或明确以该日为参照；证据无事件发生日时，写“截至信息基准日，来源称……”，不得推测或将基准日冒充事件日。
+除“参考资料”外不套固定栏目。问题稿聚焦一个问题，时间线稿按变化组织，多来源稿区分观点，数据稿只用已验证数字。faithful_translation 1800–3000 中文字符，event_brief 900–1800，market_analysis 1200–2500。
+本地会插入“原文摘选”；正文不复制完整译文、不列“原文/译文”清单，不用“原文指出”等串联段落。每段首句提供新信息，观点写明来源。
+解释事件、证据和背景的连接，不同义反复。event_brief 只陈述事件；market_analysis 才解释证据绑定的传导链。
+严格保留主体、数字、单位、日期、条件、否定和不确定语气；分开事实、来源观点、外部确认和编辑推演。段首用 [source_fact]、[source_view]、[background_context] 或 [editorial_inference] 内部标记。
+不得增加事实、原因或预测；不得换算、舍入或重算数字（never convert, round or calculate）。不输出内部字段、ID、文件名、路径、评分、模型或 AI 措辞。参考资料只列刊物或产品标题。
+禁止空泛影响、关注、观察及通用航运、保险、绕行套话。只写 primary_event；省略无关事实，证据不足则缩短，不得填充。"""
 ROLE_MARKER_PATTERN = re.compile(
     r"(?m)^\s*\[(?:source_fact|source_view|translated_excerpt|background_context|editorial_inference)\]\s*"
 )
@@ -563,8 +564,21 @@ def build_writer_payload(
             str(getattr(fact, "source_id", "")), "Market publication",
         )
         serialized_facts.append(serialized)
+    information_date = getattr(view, "market_date", None)
+    if information_date is None and selected_facts:
+        information_date = getattr(selected_facts[0], "market_date", None)
+    information_date_text = (
+        information_date.isoformat()
+        if hasattr(information_date, "isoformat")
+        else str(information_date or "")
+    )
     payload = {
         "editorial_view": editorial_view,
+        "time_context": {
+            "information_date": information_date_text,
+            "date_meaning": "original source issue or market date; not automatically the event occurrence date",
+            "missing_event_date_policy": "attribute relative timing to the source date and do not infer a missing date",
+        },
         "verified_facts": serialized_facts,
         "verified_signals": serialized_signals,
         "metrics": [metric.model_dump(mode="json") if hasattr(metric, "model_dump") else vars(metric) for metric in selected_metrics],
@@ -621,6 +635,13 @@ def reader_safe_writer_payload(payload: dict[str, Any]) -> dict[str, Any]:
     original_excerpt_limit = 2400 if article_mode == ArticleMode.FAITHFUL_TRANSLATION.value else 900
     return {
         "article_mode": article_mode,
+        "time_context": {
+            "information_date": (payload.get("time_context") or {}).get("information_date"),
+            "date_meaning": (payload.get("time_context") or {}).get("date_meaning"),
+            "missing_event_date_policy": (
+                payload.get("time_context") or {}
+            ).get("missing_event_date_policy"),
+        },
         "publication_voice": {
             "body": "Chinese energy newsroom report",
             "lead": "news peg and 5W1H first",

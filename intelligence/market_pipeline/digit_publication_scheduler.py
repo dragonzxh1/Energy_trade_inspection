@@ -79,7 +79,7 @@ def ready_market_dates(
                   AND publication.publication_status = %s
                   AND publication.updated_at >= candidate.latest_fact_at
               )
-            ORDER BY candidate.market_date
+            ORDER BY candidate.market_date DESC
             LIMIT %s
             """,
             (

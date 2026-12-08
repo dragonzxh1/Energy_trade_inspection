@@ -75,6 +75,38 @@ class ArticleTopicPlanningTest(unittest.TestCase):
         self.assertIn("## 已确认细节\n细节。", normalized)
         self.assertNotIn("### 发生了什么", normalized)
 
+    def test_information_date_is_visible_and_idempotent(self) -> None:
+        from intelligence.market_pipeline.article_topics import normalize_digit_article_markdown
+
+        first = normalize_digit_article_markdown(
+            "# 标题\n\n截至资料日，来源称事件正在发展。",
+            "标题",
+            date(2026, 9, 3),
+        )
+        second = normalize_digit_article_markdown(first, None, date(2026, 9, 3))
+
+        expected = (
+            "> **信息基准日：** 2026年9月3日（原始资料日期）。"
+            "事件发生日以正文明确日期为准；信源未说明具体日期时，不作推断。"
+        )
+        self.assertEqual(first.splitlines()[2], expected)
+        self.assertEqual(second.count("信息基准日："), 1)
+
+    def test_reader_payload_exposes_time_context_without_internal_ids(self) -> None:
+        from intelligence.market_pipeline.article import reader_safe_writer_payload
+
+        payload = reader_safe_writer_payload({
+            "time_context": {
+                "information_date": "2026-09-03",
+                "date_meaning": "source date",
+                "missing_event_date_policy": "do not infer",
+            },
+            "verified_facts": [],
+        })
+
+        self.assertEqual(payload["time_context"]["information_date"], "2026-09-03")
+        self.assertEqual(payload["time_context"]["missing_event_date_policy"], "do not infer")
+
     def assert_one_canonical_h1(self, markdown: str, expected_title: str):
         canonical_h1 = f"# {expected_title}"
         tokens = MarkdownIt("commonmark").parse(markdown)

@@ -21,6 +21,9 @@ SPLIT_SIGNAL_STATUSES = {"top_signal", "secondary_signal"}
 MARKET_DATE_SUFFIX_PATTERN = re.compile(
     r"(?:\s*[｜|]\s*\d{4}-\d{2}-\d{2})+\s*$",
 )
+INFORMATION_TIME_LINE_PATTERN = re.compile(
+    r"^\s*>\s*(?:\*\*)?信息基准日：(?:\*\*)?.*$",
+)
 
 
 @dataclass(frozen=True)
@@ -165,9 +168,20 @@ def normalize_digit_article_markdown(
         if line.startswith("## ") else line
         for line in normalized
     ]
+    normalized = [
+        line for line in normalized
+        if not INFORMATION_TIME_LINE_PATTERN.match(line)
+    ]
 
     canonical_h1 = f"# {topic_title}｜{market_date.isoformat()}"
-    result = "\n".join([canonical_h1, "", *normalized]).strip() + "\n"
+    information_date = f"{market_date.year}年{market_date.month}月{market_date.day}日"
+    information_time_line = (
+        f"> **信息基准日：** {information_date}（原始资料日期）。"
+        "事件发生日以正文明确日期为准；信源未说明具体日期时，不作推断。"
+    )
+    result = "\n".join([
+        canonical_h1, "", information_time_line, "", *normalized,
+    ]).strip() + "\n"
     result_h1_spans = _commonmark_h1_spans(result)
     if (
         len(result_h1_spans) != 1
