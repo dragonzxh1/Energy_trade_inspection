@@ -66,6 +66,23 @@ before(async () => { await db.connect() })
 beforeEach(async () => { await db.query('TRUNCATE sanctions_entries, sanctions_sync_log') })
 after(async () => { await db.end(); await rm(dir, { force: true, recursive: true }) })
 
+test('accepted source change clears a previously listed PSC-only entity', async () => {
+  const id = 'snapshot-psc-change'
+  const entityId = 'os-' + id
+  const former = row(id, titles.us_ofac_sdn, 'IMO9678771')
+  expectStatus(await sync([...initial, former]), 0)
+  await db.query(`INSERT INTO entities(id,entity_type,name,normalized_name,slug,imo,country,jurisdiction_flag,
+    sanction_status,authenticity_score,risk_level,score_breakdown_json,metadata_json,last_verified)
+    VALUES ($1,'vessel',$1,$1,$1,'9678771','xx','xx','listed',64,'critical','{"sanctions":1}','{}',NOW())`, [entityId])
+  try {
+    expectStatus(await sync([...initial, { ...former, dataset: 'Tokyo MOU Port State Control Inspections' }], secondVersion), 0)
+    const { rows: [entity] } = await db.query('SELECT sanction_status,risk_level,score_breakdown_json FROM entities WHERE id=$1', [entityId])
+    assert.deepEqual(entity, { sanction_status: 'unknown', risk_level: 'medium', score_breakdown_json: {} })
+  } finally {
+    await db.query('DELETE FROM entities WHERE id=$1', [entityId])
+  }
+})
+
 test('legacy first upgrade rejects 100 to 6 and preserves rows and acceptance', async () => {
   await db.query("INSERT INTO sanctions_entries(id,schema,name,search_text,dataset) SELECT i::text,'Company','Legacy','legacy',$1 FROM generate_series(1,100) i", [titles.eu_fsf])
   await db.query("INSERT INTO sanctions_sync_log(source,status,record_count,version) VALUES('opensanctions','success',100,'20261101000000-legacy')")

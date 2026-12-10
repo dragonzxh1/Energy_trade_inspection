@@ -225,12 +225,15 @@ async function run() {
       WHERE candidate.id IS NULL OR live.id IS NULL OR (${tuple('live')}) IS DISTINCT FROM (${tuple('candidate')})
       LIMIT 1`)
     if (differences.length) throw new Error(`Live snapshot differs from candidate at ${differences[0].id}`)
+    // A new export can turn a previously listed entity into a PSC-only entry.
+    const correctPscLabels = new URL('../db/migrations/066_correct_opensanctions_psc_labels.sql', import.meta.url)
+    const { rowCount: corrected } = await client.query(await fs.promises.readFile(correctPscLabels, 'utf8'))
     await client.query(`
       INSERT INTO sanctions_sync_log (source, record_count, status, duration_ms, version, source_exported_at, source_checks, export_checksum)
       VALUES ('opensanctions', $1, 'success', $2, $3, $4, $5, $6)
     `, [totalRows, Date.now() - startMs, snapshot.version, snapshot.exportedAt, snapshot.sources, resource.checksum.toLowerCase()])
     await client.query('COMMIT')
-    console.log(`[sync] Accepted ${snapshot.version}: ${totalRows} rows, ${upserted} upserts, ${deleted} removals`)
+    console.log(`[sync] Accepted ${snapshot.version}: ${totalRows} rows, ${upserted} upserts, ${deleted} removals, ${corrected} PSC label corrections`)
 
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})

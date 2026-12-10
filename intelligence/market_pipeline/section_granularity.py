@@ -11,6 +11,7 @@ from typing import Any
 from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from .section_triage import TRIAGE_VERSION, triage_section
 
 
 MERGE_VERSION="section-merge.v1"
@@ -57,11 +58,24 @@ def plan_section_merges(rows: list[dict[str,Any]], *, short_below: int=180, maxi
     return groups
 
 
+def update_merged_anchor(cursor, anchor_id, title, text, section_type) -> bool:
+    triage = triage_section(title, text, section_type)
+    cursor.execute("""UPDATE document_sections SET section_text=%s, section_priority=%s,
+        triage_version=%s, triage_category=%s, triage_score=%s, triage_reasons=%s,
+        dify_eligible=%s, triaged_at=now(), fact_extraction_status=%s,
+        fact_extraction_reason_code=%s, updated_at=now() WHERE id=%s""",
+        (text, triage.score, TRIAGE_VERSION, triage.category, triage.score,
+         Jsonb(list(triage.reasons)), triage.dify_eligible,
+         "pending" if triage.dify_eligible else "skipped", triage.reason_code, anchor_id))
+    return triage.dify_eligible
+
+
 def merge_pending_sections(connection: Connection[Any], market_date_from: date, market_date_to: date) -> int:
-    with connection.cursor(row_factory=dict_row) as cursor:
+    merged = 0
+    with connection.transaction(), connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute("""
           SELECT section.id,section.source_document_id,section.section_index,section.section_title,
-                 section.page_start,section.section_text
+                 section.page_start,section.section_text,section.section_type
           FROM document_sections section JOIN source_documents document ON document.id=section.source_document_id
           LEFT JOIN section_merge_records record ON record.anchor_section_id=section.id AND record.active
           WHERE document.market_date BETWEEN %s AND %s AND document.source_verified
@@ -70,9 +84,11 @@ def merge_pending_sections(connection: Connection[Any], market_date_from: date, 
             AND (section.fact_extraction_status='pending' OR
                  (section.fact_extraction_status='skipped' AND section.fact_extraction_reason_code='SKIPPED_TOO_SHORT'))
           ORDER BY section.source_document_id,section.section_index
+          FOR UPDATE OF section SKIP LOCKED
         """,(market_date_from,market_date_to))
-        groups=plan_section_merges(list(cursor.fetchall()))
-    with connection.transaction(),connection.cursor() as cursor:
+        rows = cursor.fetchall()
+        anchors = {str(row["id"]): row for row in rows}
+        groups = plan_section_merges(rows)
         for group in groups:
             digest=hashlib.sha256(group.merged_text.encode("utf-8")).hexdigest()
             merge_id=f"MERGE-{uuid.uuid5(MERGE_NAMESPACE,':'.join(group.member_ids))}"
@@ -83,9 +99,10 @@ def merge_pending_sections(connection: Connection[Any], market_date_from: date, 
             """,(merge_id,MERGE_VERSION,group.source_document_id,group.anchor_id,Jsonb(group.member_ids),
                   group.original_anchor_text,group.merged_text,digest))
             if cursor.rowcount!=1: continue
-            cursor.execute("""UPDATE document_sections SET section_text=%s,fact_extraction_status='pending',
-              fact_extraction_reason_code=NULL,updated_at=now() WHERE id=%s""",(group.merged_text,group.anchor_id))
+            anchor = anchors[group.anchor_id]
+            update_merged_anchor(cursor, group.anchor_id, anchor["section_title"], group.merged_text, anchor["section_type"])
+            merged += 1
             cursor.execute("""UPDATE document_sections SET fact_extraction_status='skipped',
               fact_extraction_reason_code='SKIPPED_MERGED',dify_eligible=false,updated_at=now()
               WHERE id=ANY(%s::uuid[]) AND id<>%s""",(group.member_ids,group.anchor_id))
-    return len(groups)
+    return merged
