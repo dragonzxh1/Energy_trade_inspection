@@ -205,8 +205,9 @@ SELECT
 ## 第八步：用 PM2 启动应用
 
 ```bash
-cd /var/www/eti
-pm2 start npm --name "eti" -- start
+# 进入已准备并挂载运行时环境的候选 release 目录。
+# 首次切流前已完成授权的迁移和名单同步。
+bash scripts/deploy.sh --activate pm2 start npm --name "eti" -- start
 pm2 save
 
 # 设置开机自启（按输出提示执行对应命令）
@@ -377,7 +378,20 @@ curl http://etiverify.com         # 确认 80 端口可访问
 
 ## 交易筛查发布验收
 
-在隔离的候选数据库完成迁移后，显式设置该库的 `DATABASE_URL`，运行 `npm run db:validate-release`。命令以只读事务执行 `db/validation` 下的 SQL。出现查询错误或异常记录时退出码为 1，发布流程应中止。
+从候选检出运行以下命令，使用显式设置的隔离数据库连接。迁移 CLI 和启动钩子共用事务锁。迁移失败时启动钩子抛出错误。
+
+```bash
+node scripts/migrate.mjs
+npm run db:validate-release
+# 装入通过同步校验的数据后运行
+npm run db:validate-release -- --ready
+```
+
+结构模式允许空名单。就绪模式在同一个只读快照中检查迁移账本、全部发布 SQL、四个来源的实际记录数与已接受快照的时效。SQL 错误、关键计数异常、迁移缺失或名单无法验证，均以非零退出码结束。
+
+运行 `bash scripts/deploy.sh` 仅准备候选。获准切换时，从同一候选目录执行 `bash scripts/deploy.sh --activate COMMAND [ARG ...]`，把该环境实际使用的切换命令及参数传给脚本。它从已挂载的 `.env.local` 取得目标库，先验证资源与数据，再执行切换命令并返回其退出码。多个切换动作应由同一个已审核的操作脚本执行。首次启动示例见第八步。已上线进程的普通 PM2 重启仍执行 `npm start`，运行中的名单失效由交易入口标记需复核。
+
+隔离的 PostgreSQL 发布门槛回归入口为 `node scripts/test-release-gates.mjs`。连接本地 `eti_acceptance*` 数据库，测试账户须能创建和删除这项测试自己的临时库。
 
 端到端验收使用一次性 `eti_acceptance*` 数据库和连接该库的本机 ETI 实例。设置 `ETI_TEST_BASE_URL` 为实例地址，再运行 `npm run test:trade-screening`。该命令会写入测试样本，并短暂模拟监管告警查询不可用。
 

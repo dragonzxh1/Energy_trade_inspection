@@ -65,7 +65,7 @@ bash scripts/deploy.sh
 ```
 
 Run this only from a fresh clone under `/var/www/eti/releases`. The script
-prepares and verifies a candidate but never switches the production symlink.
+in its default mode prepares and verifies a candidate without activating it. For an approved cutover, pass the environment’s activation command and arguments to `bash scripts/deploy.sh --activate COMMAND [ARG ...]`. It validates database readiness before invoking that command.
 It refuses to run against the active release. Internally it installs and builds
 the main application and pinned Web Agent before mounting the runtime resources,
 then runs the leakage gate.

@@ -39,11 +39,12 @@ export async function POST() {
     last_vessel_sanctioned: boolean
     last_psc_detentions: number | null
     last_overall_risk: string
+    last_complete_screening: TradeScreeningAttempt | null
     last_screening_attempt: TradeScreeningAttempt | null
   }>(
     `SELECT id, seller_name, vessel_name, vessel_imo,
             last_seller_sanctioned, last_vessel_sanctioned, last_psc_detentions,
-            last_overall_risk, last_screening_attempt
+            last_overall_risk, last_screening_attempt, last_complete_screening
      FROM watched_trades
      WHERE user_id = $1`,
     [session.user.id]
@@ -58,7 +59,7 @@ export async function POST() {
     // 鈹€鈹€ Sanctions re-check 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     const [sellerSanction, vesselSanction, related] = await Promise.all([
       checkSanctions(trade.seller_name),
-      checkSanctions(trade.vessel_name, trade.vessel_imo),
+      checkSanctions(trade.vessel_name, trade.vessel_imo, 'vessel'),
       refreshRelatedPartyScreening(trade.seller_name),
     ])
     const sanctionsSnapshot = await finishSanctionsSnapshot(initialSnapshot)
@@ -69,7 +70,7 @@ export async function POST() {
     const issues = [...related.check.issues]
     if (sellerSanction.status === 'degraded') issues.push('Seller sanctions check incomplete.')
     if (vesselSanction.status === 'degraded') issues.push('Vessel sanctions check incomplete.')
-    const priorMatches = trade.last_screening_attempt?.relatedPartyCheck.potentialMatches ?? []
+    const priorMatches = trade.last_screening_attempt?.relatedPartyCheck?.potentialMatches ?? []
     for (const detail of related.check.potentialMatches.filter(match => !priorMatches.includes(match))) {
       alerts.push({ alert_type: 'related_party_risk', detail })
     }
@@ -113,7 +114,7 @@ export async function POST() {
     let newRisk = trade.last_overall_risk
     if (sellerSanction.listed || vesselSanction.listed) {
       newRisk = 'critical'
-    } else if (related.flags.length || (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0))) {
+    } else if (sellerSanction.potentialMatch || vesselSanction.potentialMatch || related.flags.length || (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0))) {
       // PSC detention escalates to at least high
       if ((RISK_ORDER[newRisk] ?? 3) > RISK_ORDER['high']) newRisk = 'high'
     }
@@ -129,9 +130,22 @@ export async function POST() {
     }
 
     const hasSanctionMatch = sellerSanction.listed || vesselSanction.listed
+    // A refresh only reassesses sanctions, related parties and PSC.
+    const previous = trade.last_complete_screening ?? trade.last_screening_attempt
+    const retainedAssessment = previous?.retainedAssessment ?? {
+      verdict: previous?.verdict === 'block' ? 'block' as const : 'review' as const,
+      reasons: ['Original risk evidence is not recorded. Run a full trade check to reassess.'],
+    }
+    const nameMatchSources = [
+      ...(sellerSanction.potentialMatch ? sellerSanction.sources.map(source => `Seller name resembles an entry in ${source}.`) : []),
+      ...(vesselSanction.potentialMatch ? vesselSanction.sources.map(source => `Vessel name resembles an entry in ${source}.`) : []),
+    ]
+    const review = issues.length > 0 || related.flags.length > 0 || nameMatchSources.length > 0
+      || retainedAssessment.verdict === 'review' || (livePscDetentions ?? 0) > 0
     const attempt: TradeScreeningAttempt = {
       checkedAt: new Date().toISOString(), relatedPartyCheck: related.check, issues, sanctionsSnapshot,
-      verdict: hasSanctionMatch ? 'block' : issues.length || related.flags.length ? 'review' : 'safe',
+      retainedAssessment, nameMatchSources,
+      verdict: hasSanctionMatch || retainedAssessment.verdict === 'block' ? 'block' : review ? 'review' : 'safe',
     }
     const { rowCount } = await db.query(
       `WITH updated AS (

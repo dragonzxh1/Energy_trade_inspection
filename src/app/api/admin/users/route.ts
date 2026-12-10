@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
   const session = await auth()
-  const authResult = isAdminAuthorized(req, session?.user?.email)
+  const authResult = isAdminAuthorized(req, session?.user)
   if (!authResult.authorized) {
     const status = authResult.reason === 'no_session' ? 401 : 403
     return NextResponse.json(

@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { db } from '@/lib/server/db'
 import type { TradeScreeningAttempt } from '@/lib/trade-check-status'
+import { deriveVerdict } from '@/lib/server/trade-rules'
 import type { TradeCheckResult } from '@/lib/server/trade-service'
 
 export const runtime = 'nodejs'
@@ -105,10 +106,12 @@ export async function POST(req: NextRequest) {
       `SELECT result_json FROM trade_sessions WHERE id = $1 AND user_id = $2`, [body.tradeSessionId, session.user.id],
     )
     const result = row?.result_json
-    if (result?.relatedPartyCheck && result.input.seller === sellerName && result.input.vessel === vesselName) {
-      const issues = [...result.relatedPartyCheck.issues]
+    if (result?.relatedPartyCheck?.status && result.input.seller === sellerName && result.input.vessel === vesselName && (result.vessel.imo ?? null) === vesselImo) {
+      const issues = [...(result.relatedPartyCheck.issues ?? [])]
       if (result.sanctionDegraded && issues.length === 0) issues.push('Sanctions check incomplete.')
-      attempt = { checkedAt: result.checkedAt, relatedPartyCheck: result.relatedPartyCheck, issues,
+      const retained = result.flags.filter(flag => !['SANCTION_EXPOSURE', 'SANCTION_NAME_MATCH', 'RELATED_PARTY_RISK'].includes(flag.code))
+      attempt = { retainedAssessment: { verdict: deriveVerdict(retained), reasons: retained.filter(flag => ['critical', 'high'].includes(flag.severity)).map(flag => flag.reason) },
+        checkedAt: result.checkedAt, relatedPartyCheck: result.relatedPartyCheck, issues,
         verdict: result.verdict, sanctionsSnapshot: result.sanctionsSnapshot }
     }
   }

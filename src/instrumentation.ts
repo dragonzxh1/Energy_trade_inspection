@@ -2,14 +2,9 @@
 // https://nextjs.org/docs/app/building-your-application/optimizing/instrumentation
 
 export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    try {
-      const { applyMigrations } = await import('./lib/server/migrations')
-      await applyMigrations()
-    } catch (err) {
-      // Keep the server booting, but surface the migration failure clearly.
-      console.error('[instrumentation] migration startup failed:', err)
-    }
+  if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.NEXT_PHASE !== 'phase-production-build') {
+    const { applyMigrations } = await import('./lib/server/migrations')
+    await applyMigrations()
 
     // Sync legitimate domains on every startup so MANUAL_SEED changes
     // take effect automatically after each deployment.

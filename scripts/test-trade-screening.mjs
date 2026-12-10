@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { verifyTradeIdentity, verifyEntityChecks, verifyDocumentChecks, verifyMonitorVerdicts } from './lib/trade-screening-regressions.mjs'
 import { spawnSync } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdtemp, rm, rmdir, writeFile } from 'node:fs/promises'
@@ -36,8 +37,9 @@ const psc = vessel('abuja-mou-det-d543eab95918ac94fed48cdf082aef3c9d13bc1c', 'TO
 const initial = [
   vessel('enola', 'MS ENOLA', '9251951', sdn), vessel('dino', 'DINO I', '9569671', sdn), psc,
   person('party', party, sdn), person('withdrawn', 'Withdrawn Fixture', sdn),
-  person('non-sdn', 'Consolidated Fixture', aliases.us_ofac_cons),
-  person('eu', 'European Fixture', aliases.eu_fsf), person('un', 'United Nations Fixture', aliases.un_sc_sanctions),
+  person('NK-28ZcFDmHBF9L3WkDBBwH6H', 'Consolidated Fixture', aliases.us_ofac_cons),
+  person('NK-226GXBdQ5p6NjgrTpTQNVW', 'European Fixture', aliases.eu_fsf),
+  person('NK-2Qo8ydZ5zPR5Se5GidfVsG', 'United Nations Fixture', aliases.un_sc_sanctions),
   ...Array.from({ length: 8 }, (_, index) => person(`other-${index}`, `Unrelated Fixture ${index}`, 'Unrelated source')),
 ]
 
@@ -96,14 +98,14 @@ async function assertUnauthorized(cookie = '') {
   assert.equal(response.status, 401)
 }
 
-async function request(route, data) {
+async function request(route, data, expectedStatus = 200) {
   const response = await fetch(new URL(route, baseUrl), {
     method: data ? 'POST' : 'GET',
-    headers: { cookie: sessionCookie, 'content-type': 'application/json' },
-    body: data ? JSON.stringify(data) : undefined,
+    headers: data instanceof FormData ? { cookie: sessionCookie } : { cookie: sessionCookie, 'content-type': 'application/json' },
+    body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(90_000),
   })
-  assert.equal(response.status, 200, `${route}: ${response.status} ${response.ok ? '' : await response.text()}`)
+  assert.equal(response.status, expectedStatus, `${route}: ${response.status}`)
   return response
 }
 
@@ -168,19 +170,25 @@ try {
      (id,entity_type,name,normalized_name,slug,country,jurisdiction_flag,sanction_status,authenticity_score,risk_level,score_breakdown_json,metadata_json,last_verified)
      VALUES ('eti-acceptance-seller','company',$1,lower($1),'fixture-maritime','sg','sg','not_listed',90,'low','{}',$2,NOW())`,
     [seller, { directors: [{ name: party }], beneficial_owners: [] }])
-  await sync(initial, 0)
+  await sync(initial, 0, '20251231000000-test')
   await sync(initial.filter(row => row[0] !== 'withdrawn'), 0)
-  assert.match(await sync(initial.filter(row => row[0] !== 'un'), 1, '20260102000000-test'), /un_sc_sanctions/)
+  assert.match(await sync(initial.filter(row => row[0] !== 'NK-2Qo8ydZ5zPR5Se5GidfVsG'), 1, '20260102000000-test'), /un_sc_sanctions/)
   assert.match(await sync(initial.filter(row => row[0] !== 'dino'), 1, '20260102000000-test'), /control IMO9569671/)
   assert.match(await sync(initial.filter(row => !row[0].startsWith('other-')), 1, '20260102000000-test'), /Abnormal total removals/)
   const { rows: [active] } = await database.query(`SELECT version, source_exported_at FROM sanctions_sync_log WHERE status='success' ORDER BY synced_at DESC LIMIT 1`)
   assert.equal(active.version, '20260101000000-test')
-  const query = { seller, vessel: 'Renamed vessel', imo: '9569671' }
+  const invalidImo = await request('/api/trade', { seller, vessel: '', imo: '95696' }, 400)
+  assert.match((await invalidImo.json()).error, /seven-digit/i)
+  const query = { seller, vessel: 'Renamed vessel', imo: 'IMO 9569671' }
   const block = await (await request('/api/trade', query)).json()
   assert.equal(block.verdict, 'block')
   assert.equal(block.vessel.sanctionStatus, 'listed')
   assert.equal(block.relatedPartyCheck.status, 'potential_match')
   await database.query(`UPDATE entities SET metadata_json=jsonb_set(metadata_json,'{directors}',$1) WHERE id='eti-acceptance-seller'`, [JSON.stringify([{ name: 'Unlisted Roe Fixture' }])])
+  await verifyTradeIdentity(database, request, seller)
+  await verifyEntityChecks(database, request, seller)
+  await verifyMonitorVerdicts(database, request, seller)
+  if (process.env.ETI_TEST_EXTRACTOR_URL) await verifyDocumentChecks(database, request)
   const clear = await (await request('/api/trade', { seller, vessel: '' })).json()
   assert.equal(clear.relatedPartyCheck.status, 'clear')
   await database.query(`UPDATE entities SET metadata_json=jsonb_set(metadata_json,'{directors}',$1) WHERE id='eti-acceptance-seller'`, [JSON.stringify([{ name: party }])])
@@ -205,6 +213,8 @@ try {
     await assertReport(partial.id, /Check incomplete.*potential match found/i)
     await database.query(`UPDATE trade_sessions SET result_json = result_json - 'relatedPartyCheck' - 'sanctionsSnapshot' WHERE id=$1`, [partial.id])
     await assertReport(partial.id, /Not recorded/i)
+    await database.query(`UPDATE trade_sessions SET result_json=jsonb_set(result_json,'{relatedPartyCheck}','{}') WHERE id=$1`, [partial.id])
+    await assertReport(partial.id, /Not recorded/i)
   } finally {
     await database.query('ALTER TABLE eti_acceptance_hidden_warnings RENAME TO regulatory_warnings')
   }
@@ -213,6 +223,7 @@ try {
     const stale = await (await request('/api/trade', { seller, vessel: '' })).json()
     assert.equal(stale.sanctionsSnapshot.status, 'stale')
     assert.equal(stale.verdict, 'review')
+    await assertReport(stale.id, /STATUS UNKNOWN/)
   } finally {
     await database.query(`UPDATE sanctions_sync_log SET source_exported_at = $1 WHERE status='success'`, [active.source_exported_at])
   }

@@ -13,7 +13,7 @@ const DIFY_KEY_B = process.env.DIFY_WORKFLOW_API_KEY_QUOTES
 
 export async function POST(req: NextRequest) {
   const session = await auth()
-  if (!isAdminAuthorized(req, session?.user?.email ?? null).authorized) {
+  if (!isAdminAuthorized(req, session?.user).authorized) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   try {

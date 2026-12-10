@@ -531,12 +531,18 @@ export default async function WatchlistPage() {
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       {t.last_flag_count} flag{t.last_flag_count !== 1 ? 's' : ''}
                       <br />{relatedPartyStatusLabel(t.last_screening_attempt?.relatedPartyCheck)}
-                      {t.last_screening_attempt && <><br />{sanctionsSnapshotLabel(t.last_screening_attempt.sanctionsSnapshot)}</>}
-                      {t.last_screening_attempt?.issues.length ? (
+                      {t.last_screening_attempt && <>
+                        <br />{t.last_screening_attempt.verdict?.toUpperCase() ?? 'Not recorded'}{t.last_screening_attempt.checkedAt && ` · ${new Date(t.last_screening_attempt.checkedAt).toLocaleString()}`}
+                        <br />{sanctionsSnapshotLabel(t.last_screening_attempt.sanctionsSnapshot)}
+                        {t.last_screening_attempt.nameMatchSources?.map(source => <span key={source}><br />{source}</span>)}
+                        {t.last_screening_attempt.relatedPartyCheck?.potentialMatches?.map(match => <span key={match}><br />{match}</span>)}
+                        {t.last_screening_attempt.retainedAssessment?.reasons?.map(reason => <span key={reason}><br />{reason}</span>)}
+                      </>}
+                      {t.last_screening_attempt?.issues?.length ? (
                         <><br />{t.last_screening_attempt.verdict === 'block' ? 'Block' : 'Review required'}
                         <br />{t.last_screening_attempt.issues.join(' ')}
                         {t.last_complete_screening ? (
-                          <><br />Last complete {new Date(t.last_complete_screening.checkedAt).toLocaleString()}</>
+                          <><br />Last complete {t.last_complete_screening.verdict?.toUpperCase() ?? 'Not recorded'}{t.last_complete_screening.checkedAt && ` · ${new Date(t.last_complete_screening.checkedAt).toLocaleString()}`}</>
                         ) : t.last_checked_at && (
                           <><br />Last saved check {new Date(t.last_checked_at).toLocaleString()}</>
                         )}

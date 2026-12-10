@@ -34,6 +34,7 @@ const RISK_BORDER: Record<RiskLevel, string> = {
 
 const FLAG_LABEL: Record<string, string> = {
   NO_REGISTRY_MATCH:          'No Registry Match',
+  SANCTION_NAME_MATCH:        'Potential sanctions name match',
   SANCTION_EXPOSURE:          'Sanction Exposure',
   LIMITED_BUSINESS_FOOTPRINT: 'Limited Business Footprint',
   GEO_MISMATCH:               'Geographic Mismatch',
@@ -271,8 +272,8 @@ function TradeForm({ values, setValues, onSubmit }: TradeFormProps) {
       {/* Single-column layout, field order per CONTEXT.md § Form 布局调整 */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {field('Seller / Counterparty', 'seller', 'e.g. ZHENFU ENERGY (HAINAN) CO., LTD', undefined, true)}
-        {field('Vessel Name', 'vessel', 'e.g. MV START', 'Optional — leave blank to screen seller only')}
-        {field('IMO Number', 'imo', '7-digit number', 'Optional — improves vessel lookup accuracy')}
+        {field('Vessel Name', 'vessel', 'e.g. MV START', 'Enter a vessel name or its IMO number to include a vessel in the check.')}
+        {field('IMO Number', 'imo', '7-digit number', 'An IMO number identifies the vessel even if its name has changed.')}
         {field('Trade Date', 'date', '', 'Used to correlate AIS dark periods', false, 'date')}
         {field('Loading Port (LOCODE)', 'loadingPort', 'e.g. CNHAK, SGSIN, AEDXB', 'UN/LOCODE — enables draft risk and geo checks')}
         {field('Commodity', 'commodity', 'e.g. Fuel Oil, Crude Oil, LNG', 'Optional context')}
@@ -744,7 +745,7 @@ function ResultsView({ result, onReset }: { result: TradeCheckResult; onReset: (
       <ResultBanner result={result} />
       <p>Related parties · {relatedPartyStatusLabel(result.relatedPartyCheck)}</p>
       <p>Sanctions snapshot · {sanctionsSnapshotLabel(result.sanctionsSnapshot)}</p>
-      {result.relatedPartyCheck?.issues.map(issue => <p key={issue}>{issue}</p>)}
+      {result.relatedPartyCheck?.issues?.map(issue => <p key={issue}>{issue}</p>)}
 
       {result.sanctionDegraded && (
         <div style={{

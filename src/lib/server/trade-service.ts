@@ -1,6 +1,6 @@
 ﻿import { randomUUID } from 'node:crypto'
 import { db } from './db'
-import { checkSanctions } from './sync/sanctions'
+import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
 import { resolveScreeningCompany, screenRelatedParties } from './related-party-screening'
 import type { RelatedPartyCheck, SanctionsSnapshot } from '@/lib/trade-check-status'
 import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
@@ -179,16 +179,17 @@ function vesselRisk(
 
 export async function runTradeCheck(userId: string, input: TradeCheckInput): Promise<TradeCheckResult> {
   const { seller, vessel, date, loadingPort, commodity, imoField } = input
-  const hasVessel = vessel.trim().length >= 2
-  const vesselImo = hasVessel ? extractImo(vessel, imoField) : null
+  const vesselImo = extractImo(vessel, imoField)
+  const hasVessel = !!vesselImo || vessel.trim().length >= 2
+  const vesselLabel = vessel || (vesselImo ? `IMO ${vesselImo}` : '')
   const initialSnapshot = await getSanctionsSnapshot()
 
   const [sellerSanction, sellerDbResults, vesselSanction, vesselDbMatch, portData, vesselAis, gleifRecord, sellerFraudCheck] = await Promise.all([
-    checkSanctions(seller).catch(() => ({ status: 'degraded' as const, listed: false, sources: [] as string[] })),
+    checkSanctions(seller),
     searchEntities(seller, 'company').catch(() => [] as SearchResult[]),
     hasVessel
-      ? checkSanctions(vessel, vesselImo).catch(() => ({ status: 'degraded' as const, listed: false, sources: [] as string[] }))
-      : Promise.resolve({ status: 'ok' as const, listed: false, sources: [] as string[] }),
+      ? checkSanctions(vessel, vesselImo, 'vessel')
+      : Promise.resolve({ status: 'ok' as const, listed: false, potentialMatch: false, sources: [] as string[] }),
     hasVessel
       ? (vesselImo
           ? getEntityByKey(vesselImo).catch(() => null)
@@ -202,7 +203,6 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
 
   const sellerDbMatch = sellerDbResults[0] ?? null
   const vesselDbResult = vesselDbMatch as SearchResult | null
-  const resolvedImo = vesselImo ?? vesselDbResult?.imo ?? null
   const vesselDraftM = vesselAis?.position?.draught ?? null
 
   const [sellerIcijCount, sellerDbIncDate, gleifOwnershipChain, pscSummary, draftRisk, sellerFullEntity] = await Promise.all([
@@ -218,7 +218,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     gleifRecord?.lei
       ? getGleifOwnershipChain(gleifRecord.lei).catch(() => null)
       : Promise.resolve(null),
-    resolvedImo ? getPscSummary(resolvedImo).catch(() => null) : Promise.resolve(null),
+    vesselImo ? getPscSummary(vesselImo).catch(() => null) : Promise.resolve(null),
     loadingPort ? checkDraftRisk(loadingPort, vesselDraftM).catch(() => null) : Promise.resolve(null),
     resolveScreeningCompany(seller, sellerDbResults).catch(() => null),
   ])
@@ -261,8 +261,8 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     relatedPartyCheck.status = 'incomplete'
     relatedPartyCheck.issues.push(`Required sanctions snapshot is ${sanctionsSnapshot.status}.`)
   }
-  const sellerSanctionStatus: SanctionStatus = sellerSanction.listed ? 'listed' : listsIncomplete || sellerSanction.status === 'degraded' ? 'unknown' : 'not_listed'
-  const vesselSanctionStatus: SanctionStatus = vesselSanction.listed ? 'listed' : listsIncomplete || vesselSanction.status === 'degraded' ? 'unknown' : 'not_listed'
+  const sellerSanctionStatus: SanctionStatus = sanctionStatusFor(sellerSanction, !listsIncomplete)
+  const vesselSanctionStatus: SanctionStatus = sanctionStatusFor(vesselSanction, !listsIncomplete)
   const sanctionDegraded = listsIncomplete || sellerSanction.status === 'degraded' || (hasVessel && vesselSanction.status === 'degraded')
 
   const ruleFlags = runTradeRules({
@@ -270,17 +270,19 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     sellerDbMatch,
     sellerSanctioned: sellerSanction.listed,
     sellerSanctionSources: sellerSanction.sources,
+    sellerNameMatch: sellerSanction.potentialMatch,
     sellerIncorporationDate,
     sellerUltimateParentJurisdiction,
     sellerOwnershipChain: gleifOwnershipChain,
     sellerBeneficialOwners,
     sellerRegistrySource: deriveRegistrySource(sellerDbMatch?.id),
     sellerDomainCheck,        // GAP-1 (DECISION-03) — undefined when no domain resolved (D-04)
-    vesselName: vessel,
-    vesselImo: resolvedImo,
+    vesselName: vesselLabel,
+    vesselImo: vesselImo,
     vesselDbMatch: vesselDbResult,
     vesselSanctioned: vesselSanction.listed,
     vesselSanctionSources: vesselSanction.sources,
+    vesselNameMatch: vesselSanction.potentialMatch,
     vesselAis,
     skipAisRules: !hasVessel,
     vesselOperatorChanges: null,
@@ -320,7 +322,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
   const result: TradeCheckResult = {
     id,
     checkedAt,
-    input: { seller, vessel, date, loadingPort, commodity },
+    input: { seller, vessel: vesselLabel, date, loadingPort, commodity },
     seller: {
       name: seller,
       sanctionStatus: sellerSanctionStatus,
@@ -336,8 +338,8 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       whitelisted: sellerFraudCheck.whitelisted || undefined,
     },
     vessel: {
-      name: vessel,
-      imo: resolvedImo,
+      name: vesselLabel,
+      imo: vesselImo,
       sanctionStatus: vesselSanctionStatus,
       sanctionSources: vesselSanction.sources,
       dbMatch: vesselDbResult,
@@ -375,7 +377,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       `INSERT INTO trade_events
          (entity_id, counterparty_name, counterparty_id, vessel_imo, event_date, commodity, port_locode)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [sellerDbMatch.id, vessel, vesselDbResult?.id ?? null, resolvedImo, date, commodity, loadingPort]
+      [sellerDbMatch.id, vessel, vesselDbResult?.id ?? null, vesselImo, date, commodity, loadingPort]
     ).catch((err) => console.error('[trade] Failed to write seller trade event:', err))
   }
 
@@ -384,7 +386,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       `INSERT INTO trade_events
          (entity_id, counterparty_name, counterparty_id, vessel_imo, event_date, commodity, port_locode)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [vesselDbResult.id, seller, sellerDbMatch?.id ?? null, resolvedImo, date, commodity, loadingPort]
+      [vesselDbResult.id, seller, sellerDbMatch?.id ?? null, vesselImo, date, commodity, loadingPort]
     ).catch((err) => console.error('[trade] Failed to write vessel trade event:', err))
   }
 

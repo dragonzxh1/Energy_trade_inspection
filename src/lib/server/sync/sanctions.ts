@@ -8,6 +8,24 @@
  */
 
 import { db } from '../db'
+import type { SanctionStatus } from '@/lib/types'
+
+import { SCREENING_SUBJECT_SCHEMAS as subjectSchemas } from '../../../../scripts/lib/sanctions-source-policy.mjs'
+
+type Subject = keyof typeof subjectSchemas
+
+interface SanctionsCheck {
+  status: 'ok' | 'degraded'
+  listed: boolean
+  potentialMatch?: boolean
+  sources: string[]
+  reason?: string
+}
+
+export function sanctionStatusFor(result: SanctionsCheck, current: boolean): SanctionStatus {
+  if (result.listed) return 'listed'
+  return current && result.status === 'ok' && !result.potentialMatch ? 'not_listed' : 'unknown'
+}
 
 // ─── 本地 DB 查询 ────────────────────────────────────────────────────────────────
 
@@ -33,21 +51,25 @@ function normalizeQuery(name: string): string {
     .trim()
 }
 
-export async function findLocalSanctions(name: string, options: { imo?: string | null; relatedParty?: boolean } = {}) {
+export async function findLocalSanctions(name: string, options: { imo?: string | null; relatedParty?: boolean; subject?: Subject; entryId?: string } = {}) {
   const query = options.relatedParty ? name.trim().toLowerCase() : normalizeQuery(name)
   const imo = /^\d{7}$/.test(options.imo ?? '') ? options.imo : null
-  if (!imo && query.length < 2) return []
+  if (!imo && !options.entryId && query.length < 2) return []
 
+  const subject = imo ? 'vessel' : options.subject
+  const schemas = subject ? subjectSchemas[subject] : [...subjectSchemas.person, ...subjectSchemas.company]
+  const identity = options.entryId || imo
   const { rows } = await db.query<LocalHit>(
     `SELECT id, name, schema, dataset, sanctions, synced_at
      FROM sanctions_entries
-     WHERE sanctions IS NOT NULL
+     WHERE sanctions ~ '[^[:space:]]'
        AND NOT opensanctions_is_psc_only(dataset)
-       AND ${imo
-         ? `schema = 'Vessel' AND opensanctions_imo_tokens(identifiers) @> ARRAY[$1::TEXT]`
-         : `$1 <% search_text AND word_similarity($1, search_text) >= $2`}
-     ORDER BY ${imo ? 'id' : 'word_similarity($1, search_text) DESC, id'}`,
-    imo ? [`IMO${imo}`] : [query, options.relatedParty ? 0.60 : 0.72]
+       AND schema = ANY($2::text[])
+       AND ${options.entryId ? `id = $1` : imo
+         ? `opensanctions_imo_tokens(identifiers) @> ARRAY[$1::TEXT]`
+         : `$1 <% search_text AND word_similarity($1, search_text) >= $3`}
+     ORDER BY ${identity ? 'id' : 'word_similarity($1, search_text) DESC, id'}`,
+    identity ? [options.entryId ?? `IMO${imo}`, schemas] : [query, schemas, options.relatedParty ? 0.60 : 0.72]
   )
 
   // Exclude regulatory enforcement datasets such as banking orders and procurement blacklists.
@@ -205,8 +227,10 @@ async function callApiSanctionsWithBreaker(
 export async function checkSanctions(
   name: string,
   imo?: string | null,
-): Promise<{ status: 'ok' | 'degraded'; listed: boolean; sources: string[]; reason?: string }> {
-  if ((!name || name.trim().length < 2) && !imo) return { status: 'ok', listed: false, sources: [] }
+  subject: Subject = 'company',
+  entryId?: string,
+): Promise<SanctionsCheck> {
+  if ((!name || name.trim().length < 2) && !imo && !entryId) return { status: 'ok', listed: false, sources: [] }
 
   try {
     // Check whether the local mirror has any data.
@@ -215,11 +239,13 @@ export async function checkSanctions(
     )
 
     if (mirror.available) {
-      const matches = await findLocalSanctions(name, { imo })
-      return { status: 'ok', listed: matches.length > 0, sources: [...new Set(matches.flatMap((match) => match.sources))] }
+      const matches = await findLocalSanctions(name, { imo, subject, entryId })
+      const confirmedIdentity = !!entryId || /^\d{7}$/.test(imo ?? '')
+      return { status: 'ok', listed: confirmedIdentity && matches.length > 0,
+        potentialMatch: !confirmedIdentity && matches.length > 0, sources: [...new Set(matches.flatMap((match) => match.sources))] }
     }
 
-    if (imo) return { status: 'degraded', listed: false, sources: [], reason: 'imo_lookup_unavailable' }
+    if (imo || entryId) return { status: 'degraded', listed: false, sources: [], reason: 'imo_lookup_unavailable' }
 
     // Fall back to the external API via circuit breaker
     const apiResult = await callApiSanctionsWithBreaker(name)
@@ -231,7 +257,7 @@ export async function checkSanctions(
         reason: 'opensanctions_api_unavailable',
       }
     }
-    return { status: 'ok', listed: apiResult.listed, sources: apiResult.sources }
+    return { status: 'degraded', listed: false, potentialMatch: apiResult.listed, sources: apiResult.sources, reason: 'local_mirror_unavailable' }
   } catch {
     // Never block the main flow on sanctions lookup failures.
     return { status: 'degraded', listed: false, sources: [], reason: 'opensanctions_api_unavailable' }

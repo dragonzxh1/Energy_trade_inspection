@@ -1,3 +1,4 @@
+import { isHumanAdmin } from '@/lib/server/admin-auth'
 import type { Metadata } from 'next'
 import Header from '@/components/layout/Header'
 import { auth } from '@/auth'
@@ -19,13 +20,7 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const session = await auth()
 
-  const adminEmails = (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((e) => e.trim())
-    .filter(Boolean)
-  const isAdmin = !!(session?.user?.email && adminEmails.includes(session.user.email))
-
-  if (!isAdmin) {
+  if (!isHumanAdmin(session?.user)) {
     return (
       <>
         <Header />

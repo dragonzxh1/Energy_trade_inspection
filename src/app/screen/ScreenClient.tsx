@@ -260,6 +260,8 @@ function EntityCard({ result }: { result: EntityScreeningResult }) {
         <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '6px', alignItems: 'flex-end', flexShrink: 0 }}>
           <RiskBadge level={riskLevel} />
           <SanctionBadge status={sanctionStatus} />
+          {result.sanctionNameMatch && <span>Potential sanctions name match · verify identity</span>}
+          {result.sanctionCheckDegraded && <span>Sanctions check incomplete</span>}
         </div>
       </div>
 

@@ -13,7 +13,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
-  const authResult = isAdminAuthorized(req, session?.user?.email)
+  const authResult = isAdminAuthorized(req, session?.user)
   if (!authResult.authorized) {
     const status = authResult.reason === 'no_session' ? 401 : 403
     return NextResponse.json(

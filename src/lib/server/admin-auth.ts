@@ -1,39 +1,29 @@
-import { NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
 
-export interface AuthResult {
-  authorized: boolean
-  reason: 'no_session' | 'bearer_valid' | 'admin_email' | 'not_admin'
+interface AdminUser {
+  id?: string | null
+  email?: string | null
+  emailVerified?: Date | null
 }
 
-export function isAdminAuthorized(req: NextRequest, userEmail?: string | null): AuthResult {
-  const adminSecret = process.env.ADMIN_SECRET ?? process.env.SYNC_SECRET
-  if (adminSecret) {
-    const authHeader = req.headers.get('authorization') ?? ''
-    if (authHeader === `Bearer ${adminSecret}`) {
-      return { authorized: true, reason: 'bearer_valid' }
-    }
+function allowlist(value?: string): string[] {
+  return (value ?? '').split(',').map(entry => entry.trim()).filter(Boolean)
+}
+
+export function isHumanAdmin(user?: AdminUser | null): boolean {
+  if (!user?.id || !user.emailVerified) return false
+  const ids = allowlist(process.env.ADMIN_USER_IDS)
+  if (ids.length) return ids.includes(user.id)
+  const email = user.email?.trim().toLowerCase()
+  return Boolean(email && allowlist(process.env.ADMIN_EMAILS).some(entry => entry.toLowerCase() === email))
+}
+
+export function isAdminAuthorized(req: Pick<NextRequest, 'headers'>, user?: AdminUser | null, scope: 'admin' | 'sync' = 'admin') {
+  const bearer = req.headers.get('authorization')
+  const secrets = scope === 'sync' ? [process.env.ADMIN_SECRET, process.env.SYNC_SECRET] : [process.env.ADMIN_SECRET]
+  if (secrets.some(secret => secret && bearer === `Bearer ${secret}`)) {
+    return { authorized: true, reason: 'bearer_valid' } as const
   }
-
-  // No ADMIN_SECRET set — localhost bypass (dev only)
-  if (!adminSecret) {
-    const host = req.headers.get('host') ?? ''
-    if (host.startsWith('localhost') || host.startsWith('127.')) {
-      return { authorized: true, reason: 'bearer_valid' }
-    }
-  }
-
-  const adminEmails = (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((email) => email.trim())
-    .filter(Boolean)
-
-  if (!userEmail) {
-    return { authorized: false, reason: 'no_session' }
-  }
-
-  if (adminEmails.includes(userEmail)) {
-    return { authorized: true, reason: 'admin_email' }
-  }
-
-  return { authorized: false, reason: 'not_admin' }
+  if (isHumanAdmin(user)) return { authorized: true, reason: 'admin_user' } as const
+  return { authorized: false, reason: user?.id ? 'not_admin' : 'no_session' } as const
 }

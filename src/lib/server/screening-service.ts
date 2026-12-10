@@ -17,7 +17,9 @@ import {
   getIcijPersonEntities,
   type IcijOfficerLink,
 } from './repository'
-import { checkSanctions } from './sync/sanctions'
+import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
+import type { SanctionsSnapshot } from '@/lib/trade-check-status'
+import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
 import { checkFraudAlerts, type FraudAlert } from './fraud-check'
 import { checkDomain, extractDomain } from './domain-check'
 import {
@@ -42,6 +44,8 @@ export interface EntityScreeningResult {
   whitelisted?: boolean
   /** True when the sanctions check returned degraded status (API unavailable). */
   sanctionCheckDegraded?: boolean
+  sanctionNameMatch?: boolean
+  sanctionSources?: string[]
 }
 
 export interface TradeAssessmentResult {
@@ -60,6 +64,7 @@ export interface ScreeningReport {
   tradeAssessment: TradeAssessmentResult | null
   /** Entity names whose sanctions check was degraded (API unavailable during screening). */
   degraded_sources?: string[]
+  sanctionsSnapshot?: SanctionsSnapshot
 }
 
 export const ALLOWED_SCREENING_TYPES = new Set([
@@ -106,11 +111,11 @@ function entityRiskLevel(
   if (dbRiskLevel === 'critical' || dbRiskLevel === 'high') return 'high'
   if ((icijConnections?.length ?? 0) > 0) return 'medium'
   if (dbRiskLevel === 'medium' || (pscDeficiencyRate ?? 0) > 0.2) return 'medium'
-  return 'low'
+  return sanctionStatus === 'unknown' ? 'medium' : 'low'
 }
 
 function overallRisk(entities: EntityScreeningResult[]): RiskLevel {
-  if (entities.some((e) => e.sanctionStatus === 'listed')) return 'critical'
+  if (entities.some((e) => e.riskLevel === 'critical')) return 'critical'
   if (entities.some((e) => e.riskLevel === 'high')) return 'high'
   if (entities.some((e) => e.riskLevel === 'medium')) return 'medium'
   return 'low'
@@ -123,15 +128,10 @@ const RISK_ORDER: Record<RiskLevel, number> = {
   low: 3,
 }
 
-async function screenEntity(entity: ExtractedEntity): Promise<EntityScreeningResult> {
-  const sanctionResult = await checkSanctions(entity.name).catch(() => ({
-    status: 'degraded' as const,
-    listed: false,
-    sources: [],
-    reason: 'opensanctions_api_unavailable',
-  }))
-  const sanctionStatus: SanctionStatus = sanctionResult.listed ? 'listed' : 'not_listed'
-  const sanctionCheckDegraded = sanctionResult.status === 'degraded'
+async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot): Promise<EntityScreeningResult> {
+  const sanctionResult = await checkSanctions(entity.name, entity.type === 'vessel' ? entity.imo : null, entity.type)
+  const sanctionStatus = sanctionStatusFor(sanctionResult, snapshot.status === 'current')
+  const sanctionCheckDegraded = sanctionResult.status === 'degraded' || snapshot.status !== 'current'
 
   let dbEntity: SearchResult | undefined
   let icijConnections: IcijOfficerLink[] | undefined
@@ -180,7 +180,7 @@ async function screenEntity(entity: ExtractedEntity): Promise<EntityScreeningRes
       }
       const psc = await getPscSummary(byImo.imo).catch(() => null)
       pscDeficiencyRate = psc?.deficiencyRate
-    } else {
+    } else if (!entity.imo) {
       const results = await searchEntities(entity.name, 'vessel').catch(() => [])
       dbEntity = results[0]
       if (dbEntity?.imo) {
@@ -194,11 +194,13 @@ async function screenEntity(entity: ExtractedEntity): Promise<EntityScreeningRes
     extracted: entity.passport ? { ...entity, passport: maskPassport(entity.passport) } : entity,
     sanctionStatus,
     sanctionCheckDegraded: sanctionCheckDegraded || undefined,
+    sanctionNameMatch: sanctionResult.potentialMatch || undefined,
+    sanctionSources: sanctionResult.sources,
     dbEntity,
     icijConnections,
     pscDeficiencyRate,
     riskLevel: entityRiskLevel(sanctionStatus, icijConnections, dbEntity?.riskLevel, pscDeficiencyRate, !!fraudAlerts?.length),
-    needsManualReview: (icijConnections?.length ?? 0) > 0,
+    needsManualReview: sanctionStatus === 'unknown' || (icijConnections?.length ?? 0) > 0,
     fraudAlerts: fraudAlerts?.length ? fraudAlerts : undefined,
     whitelisted,
   }
@@ -226,14 +228,25 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
     throw new Error('NO_ENTITIES_FOUND')
   }
 
+  const before = await getSanctionsSnapshot()
   const results: EntityScreeningResult[] = []
   const batchSize = 4
   for (let i = 0; i < entities.length; i += batchSize) {
     const batch = entities.slice(i, i + batchSize)
-    const batchResults = await Promise.all(batch.map(screenEntity))
+    const batchResults = await Promise.all(batch.map(entity => screenEntity(entity, before)))
     results.push(...batchResults)
   }
 
+  const sanctionsSnapshot = await finishSanctionsSnapshot(before)
+  if (sanctionsSnapshot.status !== 'current') {
+    for (const result of results) {
+      result.sanctionCheckDegraded = true
+      if (result.sanctionStatus === 'listed') continue
+      result.sanctionStatus = 'unknown'
+      result.needsManualReview = true
+      if (result.riskLevel === 'low') result.riskLevel = 'medium'
+    }
+  }
   results.sort((a, b) => RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel])
 
   let tradeAssessment: TradeAssessmentResult | null = null
@@ -241,13 +254,12 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
     const params = await extractTradeParams(text)
     if (params && params.seller && params.vessel) {
       const sellerMatch = results.find(
-        (r) => r.extracted.type === 'company' && r.extracted.name.toLowerCase().includes(params.seller!.toLowerCase().slice(0, 8))
+        (r) => r.extracted.type === 'company' && r.extracted.name.toLowerCase() === params.seller!.toLowerCase()
       )
       const vesselMatch = results.find(
         (r) =>
           r.extracted.type === 'vessel' &&
-          (r.extracted.name.toLowerCase().includes(params.vessel!.toLowerCase().slice(0, 6)) ||
-            (params.imo && r.extracted.imo === params.imo))
+          (params.imo ? r.extracted.imo === params.imo : r.extracted.name.toLowerCase() === params.vessel!.toLowerCase())
       )
 
       const loadingPortCC =
@@ -274,12 +286,14 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
         sellerName: params.seller,
         sellerDbMatch: sellerMatch?.dbEntity ?? null,
         sellerSanctioned: sellerMatch?.sanctionStatus === 'listed',
-        sellerSanctionSources: [],
+        sellerSanctionSources: sellerMatch?.sanctionSources ?? [],
+        sellerNameMatch: sellerMatch?.sanctionNameMatch,
         vesselName: params.vessel,
         vesselImo: params.imo ?? vesselMatch?.extracted.imo ?? null,
         vesselDbMatch: vesselMatch?.dbEntity ?? null,
         vesselSanctioned: vesselMatch?.sanctionStatus === 'listed',
-        vesselSanctionSources: [],
+        vesselSanctionSources: vesselMatch?.sanctionSources ?? [],
+        vesselNameMatch: vesselMatch?.sanctionNameMatch,
         vesselAis: null,
         loadingPortLocode: params.loadingPort ?? null,
         loadingPortCountry: loadingPortCC,
@@ -323,6 +337,7 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
     id: sessionId,
     filename: file.name,
     screenedAt,
+    sanctionsSnapshot,
     overallRisk: overallRisk(results),
     entities: results,
     tradeAssessment,

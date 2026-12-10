@@ -3,7 +3,8 @@ import type { Company, RiskFlag, SearchResult, SanctionStatus, Terminal, Vessel 
 import { riskLevel } from './scoring'
 import { db } from './db'
 import { normalizeEntityName } from './normalize'
-import { checkSanctions } from './sync/sanctions'
+import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
+import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
 import { searchACRA, getACRAByUEN, acraToSearchResult, computeACRAScore } from './sync/acra'
 import {
   searchCompaniesHouse,
@@ -393,8 +394,9 @@ function parseEntity(row: EntityRow): Company | Vessel | Terminal {
 /**
  * 瀵瑰疄浣撳悕绉拌繘琛屽埗瑁佺瓫鏌ワ紙OFAC + EU + UN锛屼竴娆?API 璋冪敤瑕嗙洊鍏ㄩ儴鏉ユ簮锛? */
 async function screenSanctions(name: string): Promise<SanctionStatus> {
-  const { listed } = await checkSanctions(name).catch(() => ({ listed: false, sources: [] }))
-  return listed ? 'listed' : 'not_listed'
+  const before = await getSanctionsSnapshot()
+  const result = await checkSanctions(name)
+  return sanctionStatusFor(result, (await finishSanctionsSnapshot(before)).status === 'current')
 }
 
 export async function searchEntities(query: string, entityType?: string): Promise<SearchResult[]> {
@@ -891,7 +893,11 @@ async function resolveGleifRecord(record: Awaited<ReturnType<typeof getGleifReco
 
   // Cache-first: return cached Company if available (avoids repeated national registry HTTP calls)
   const cached = await getRegistryEnrichmentCache(record.lei)
-  if (cached) return cached
+  if (cached) {
+    cached.sanctionStatus = await screenSanctions(cached.name)
+    cached.riskLevel = riskLevel(cached.authenticityScore, cached.sanctionStatus)
+    return cached
+  }
 
   const raId   = record.registrationAuthorityId?.toUpperCase()
   const regNum = record.registrationAuthorityEntityId
@@ -1253,7 +1259,20 @@ export async function getEntityByKey(idOrSlugOrImo: string): Promise<Company | V
   }
 
   const row = rows[0]
+  // Read OpenSanctions-derived and previous negative statuses against the active mirror.
+  // A lookup failure must never become a durable negative on the registry record.
+  let sources: string[] = []
+  if (row.id.startsWith('os-') || row.sanction_status !== 'listed') {
+    const before = await getSanctionsSnapshot()
+    const entryId = row.id.startsWith('os-') && !row.imo ? row.id.slice(3) : undefined
+    const match = await checkSanctions(row.name, row.imo, row.entity_type === 'vessel' ? 'vessel' : 'company', entryId)
+    const status = sanctionStatusFor(match, (await finishSanctionsSnapshot(before)).status === 'current')
+    if (status !== row.sanction_status) row.risk_level = riskLevel(row.authenticity_score, status)
+    row.sanction_status = status
+    sources = match.sources
+  }
   const entity = parseEntity(row)
+  entity.sanctionSources = sources
   const metadata = row.metadata_json as Record<string, unknown>
 
   // 鑾峰彇宸插鏍哥殑椋庨櫓鏍囪
@@ -1368,27 +1387,6 @@ export async function getEntityByKey(idOrSlugOrImo: string): Promise<Company | V
       )
     )
     entity.riskLevel = riskLevel(entity.authenticityScore, entity.sanctionStatus)
-  }
-
-  // 鑻ュ埗瑁佺姸鎬佷负 unknown锛屽疄鏃跺仛涓€娆＄瓫鏌ュ苟鏇存柊
-  if (entity.sanctionStatus === 'unknown' && typeof metadata.portStateControlSource !== 'string') {
-    const status = await screenSanctions(entity.name).catch(() => 'unknown' as SanctionStatus)
-    if (status !== 'unknown') {
-      entity.sanctionStatus = status
-      // 寮傛鏇存柊 DB锛屼笉闃诲鍝嶅簲
-      db.query(
-        "UPDATE entities SET sanction_status = $1 WHERE id = $2",
-        [status, entity.id]
-      ).catch(console.error)
-    }
-  }
-
-  // Fetch sanction list sources for listed entities so the UI can show tooltip details.
-  if (entity.sanctionStatus === 'listed') {
-    const result = await checkSanctions(entity.name).catch(() => ({ listed: true, sources: [] as string[] }))
-    if (result.sources.length > 0) {
-      entity.sanctionSources = result.sources
-    }
   }
 
   return entity

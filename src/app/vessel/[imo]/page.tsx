@@ -27,7 +27,7 @@ interface PageProps {
   params: Promise<{ imo: string }>
 }
 
-export const revalidate = 86400
+export const revalidate = 0
 
 async function getVessel(imo: string): Promise<Vessel | null> {
   const entity = await getEntityByKey(imo)

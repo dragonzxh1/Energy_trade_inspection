@@ -167,6 +167,7 @@ function fmtDateTime(iso: string) {
 
 const FLAG_LABEL: Record<string, string> = {
   NO_REGISTRY_MATCH:          'No Registry Match',
+  SANCTION_NAME_MATCH:        'Potential sanctions name match',
   SANCTION_EXPOSURE:          'Sanction Exposure',
   LIMITED_BUSINESS_FOOTPRINT: 'Limited Business Footprint',
   GEO_MISMATCH:               'Geographic Mismatch',
@@ -324,15 +325,21 @@ function FlagSection({ flags }: { flags: TradeFlag[] }) {
   )
 }
 
+function sanctionDisplay(status: TradePartyResult['sanctionStatus']) {
+  if (status === 'listed') return { label: 'SANCTIONED', color: C.listed }
+  if (status === 'not_listed') return { label: 'NOT LISTED', color: C.clear }
+  return { label: 'STATUS UNKNOWN', color: C.warn }
+}
+
 function SellerSection({ seller }: { seller: TradePartyResult }) {
-  const sanctionColor = seller.sanctionStatus === 'listed' ? C.listed : C.clear
+  const sanctionColor = sanctionDisplay(seller.sanctionStatus).color
   return (
     <>
       <Text style={s.sectionTitle}>Counterparty (Seller)</Text>
       <View style={s.partyCard}>
         <Text style={s.partyName}>{seller.name}</Text>
         <Text style={[s.partySub, { color: sanctionColor }]}>
-          {seller.sanctionStatus === 'listed' ? 'SANCTIONED' : 'Not sanctioned'}
+          {sanctionDisplay(seller.sanctionStatus).label}
           {seller.sanctionSources.length > 0 ? ` — ${seller.sanctionSources.slice(0, 2).join(', ')}` : ''}
         </Text>
         <InfoRow label="Risk level"        value={seller.riskLevel.toUpperCase()} />
@@ -350,7 +357,7 @@ function SellerSection({ seller }: { seller: TradePartyResult }) {
 }
 
 function VesselSection({ vessel }: { vessel: TradeVesselResult }) {
-  const sanctionColor = vessel.sanctionStatus === 'listed' ? C.listed : C.clear
+  const sanctionColor = sanctionDisplay(vessel.sanctionStatus).color
   const aisAgeOk = vessel.hasRecentAis
   return (
     <>
@@ -360,7 +367,7 @@ function VesselSection({ vessel }: { vessel: TradeVesselResult }) {
           {vessel.name}{vessel.imo ? ` (IMO ${vessel.imo})` : ''}
         </Text>
         <Text style={[s.partySub, { color: sanctionColor }]}>
-          {vessel.sanctionStatus === 'listed' ? 'SANCTIONED' : 'Not sanctioned'}
+          {sanctionDisplay(vessel.sanctionStatus).label}
           {vessel.sanctionSources.length > 0 ? ` — ${vessel.sanctionSources.slice(0, 2).join(', ')}` : ''}
         </Text>
         <InfoRow label="Risk level"      value={vessel.riskLevel.toUpperCase()} />
@@ -494,7 +501,7 @@ export function TradeReportDocument({ result }: { result: TradeCheckResult }) {
         <InfoRow label="Checked at"            value={fmtDateTime(result.checkedAt)} />
         <InfoRow label="Related parties" value={relatedPartyStatusLabel(result.relatedPartyCheck)} />
         <InfoRow label="Sanctions snapshot" value={sanctionsSnapshotLabel(result.sanctionsSnapshot)} />
-        {result.relatedPartyCheck?.issues.map(issue => (
+        {result.relatedPartyCheck?.issues?.map(issue => (
           <InfoRow key={issue} label="Incomplete check" value={issue} />
         ))}
 
@@ -520,15 +527,15 @@ export function TradeReportDocument({ result }: { result: TradeCheckResult }) {
           </View>
           <View style={s.scoreBox}>
             <Text style={s.scoreLabel}>Seller Status</Text>
-            <Text style={[s.scoreValue, { color: result.seller.sanctionStatus === 'listed' ? C.listed : C.clear, fontSize: 12 }]}>
-              {result.seller.sanctionStatus === 'listed' ? 'SANCTIONED' : 'NOT LISTED'}
+            <Text style={[s.scoreValue, { color: sanctionDisplay(result.seller.sanctionStatus).color, fontSize: 12 }]}>
+              {sanctionDisplay(result.seller.sanctionStatus).label}
             </Text>
             <Text style={s.scoreNote}>OFAC · EU FSF · UN</Text>
           </View>
           <View style={s.scoreBox}>
             <Text style={s.scoreLabel}>Vessel Status</Text>
-            <Text style={[s.scoreValue, { color: result.vessel.sanctionStatus === 'listed' ? C.listed : C.clear, fontSize: 12 }]}>
-              {result.vessel.sanctionStatus === 'listed' ? 'SANCTIONED' : 'NOT LISTED'}
+            <Text style={[s.scoreValue, { color: sanctionDisplay(result.vessel.sanctionStatus).color, fontSize: 12 }]}>
+              {sanctionDisplay(result.vessel.sanctionStatus).label}
             </Text>
             <Text style={s.scoreNote}>OFAC · EU FSF · UN</Text>
           </View>

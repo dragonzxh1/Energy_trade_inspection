@@ -35,6 +35,7 @@ import type { DraftRiskResult } from '@/lib/server/repository'
 export type FlagCode =
   | 'NO_REGISTRY_MATCH'
   | 'SANCTION_EXPOSURE'
+  | 'SANCTION_NAME_MATCH'
   | 'LIMITED_BUSINESS_FOOTPRINT'
   | 'GEO_MISMATCH'
   | 'NO_RECENT_ACTIVITY'
@@ -69,6 +70,7 @@ export interface TradeRuleInput {
   sellerName: string
   sellerDbMatch: SearchResult | null
   sellerSanctioned: boolean
+  sellerNameMatch?: boolean
   sellerSanctionSources: string[]
   /** ISO date string from entity metadata_json.incorporationDate or GLEIF LEI registration. Null if unknown. */
   sellerIncorporationDate?: string | null
@@ -94,6 +96,7 @@ export interface TradeRuleInput {
   vesselImo: string | null
   vesselDbMatch: SearchResult | null
   vesselSanctioned: boolean
+  vesselNameMatch?: boolean
   vesselSanctionSources: string[]
   vesselAis: VesselAisData | null
   /** Count of operator/registered-owner changes in the past 18 months. Null if unknown. */
@@ -203,6 +206,16 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
   const flags: TradeFlag[] = []
 
   // ── Rule 1: SANCTION_EXPOSURE ────────────────────────────────────────────────
+  for (const target of ['seller', 'vessel'] as const) {
+    const potential = target === 'seller' ? input.sellerNameMatch : input.vesselNameMatch
+    if (potential) flags.push({
+      code: 'SANCTION_NAME_MATCH', target, severity: 'high',
+      reason: 'A name resembles a sanctions list entry. Verify the identity before proceeding.',
+      evidence: target === 'seller' ? input.sellerSanctionSources : input.vesselSanctionSources,
+      dataSource: 'Sanctions list name match', dataSourceSyncedAt: null,
+    })
+  }
+
   if (input.sellerSanctioned) {
     flags.push({
       code: 'SANCTION_EXPOSURE',
@@ -761,6 +774,10 @@ export function deriveVerdict(flags: TradeFlag[]): TradeVerdict {
 // ── Flag explanations (human-readable, used by UI and PDF) ────────────────────
 
 export const FLAG_EXPLANATIONS: Record<FlagCode, { title: string; description: string; sourceHint: string }> = {
+  SANCTION_NAME_MATCH: {
+    title: 'Potential sanctions name match', description: 'Verify the identity of the named party against the list entry.',
+    sourceHint: 'Sanctions list name match',
+  },
   SANCTION_EXPOSURE: {
     title: 'Sanctions Exposure',
     description: 'The counterparty or vessel appears on an official trade sanctions list. Proceeding with a sanctioned entity may violate OFAC, EU, or UN regulations and expose your organization to severe penalties.',

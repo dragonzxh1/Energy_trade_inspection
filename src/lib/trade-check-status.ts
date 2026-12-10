@@ -11,6 +11,8 @@ export interface TradeScreeningAttempt {
   issues: string[]
   verdict: 'safe' | 'review' | 'block'
   sanctionsSnapshot?: SanctionsSnapshot
+  retainedAssessment?: { verdict: 'safe' | 'review' | 'block'; reasons: string[] }
+  nameMatchSources?: string[]
 }
 
 export interface SanctionsSnapshot {
@@ -22,15 +24,15 @@ export interface SanctionsSnapshot {
 }
 
 export function sanctionsSnapshotLabel(snapshot?: SanctionsSnapshot): string {
-  if (!snapshot) return 'Not recorded'
+  if (!snapshot?.status) return 'Not recorded'
   return [snapshot.status, snapshot.version, snapshot.exportedAt, snapshot.oldestSourceAt && `oldest source ${snapshot.oldestSourceAt}`]
     .filter(Boolean).join(' · ')
 }
 
 export function relatedPartyStatusLabel(check?: RelatedPartyCheck | null): string {
-  if (!check) return 'Not recorded'
+  if (!check?.status) return 'Not recorded'
   if (check.status === 'incomplete') {
-    return check.potentialMatches.length ? 'Check incomplete · potential match found' : 'Check incomplete'
+    return check.potentialMatches?.length ? 'Check incomplete · potential match found' : 'Check incomplete'
   }
   return check.status === 'potential_match' ? 'Potential match · manual review' : 'Checked · no match found'
 }

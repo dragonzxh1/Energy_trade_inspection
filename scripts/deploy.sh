@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a fresh production candidate; activation remains an explicit operation.
+# Prepare a candidate, or validate it immediately before an explicitly supplied activation command.
 
 set -euo pipefail
 
@@ -25,6 +25,24 @@ fi
 cd "$RELEASE_DIR"
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "Refusing to prepare a candidate with tracked working-tree changes" >&2
+  exit 2
+fi
+
+if [ "${1:-}" = "--activate" ]; then
+  shift
+  if [ "$#" -eq 0 ]; then
+    echo "Usage: bash scripts/deploy.sh --activate COMMAND [ARG ...]" >&2
+    exit 2
+  fi
+  if [ ! -f .next/BUILD_ID ] || [ ! -f .env.local ]; then
+    echo "Build the candidate and mount its runtime environment before activation" >&2
+    exit 1
+  fi
+  python3 scripts/verify-runtime-resources.py
+  exec env -u DATABASE_URL node --env-file=.env.local scripts/activate-verified-release.mjs "$@"
+fi
+if [ "$#" -gt 0 ]; then
+  echo "Usage: bash scripts/deploy.sh [--activate COMMAND [ARG ...]]" >&2
   exit 2
 fi
 

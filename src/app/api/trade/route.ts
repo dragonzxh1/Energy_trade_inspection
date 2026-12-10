@@ -50,7 +50,11 @@ export async function POST(req: NextRequest) {
   const date = body.date ? String(body.date).trim() : null
   const loadingPort = body.loadingPort ? String(body.loadingPort).trim().toUpperCase() : null
   const commodity = body.commodity ? String(body.commodity).trim() : null
-  const imoField = body.imo ? String(body.imo).trim() : undefined
+  const rawImo = String(body.imo ?? '').trim()
+  const imoField = rawImo.replace(/^IMO\s*/i, '') || undefined
+  if (rawImo && !/^\d{7}$/.test(imoField ?? '')) {
+    return NextResponse.json({ error: 'Enter a seven-digit vessel IMO number.' }, { status: 400 })
+  }
   // CR-02 fix: validate domain format before passing to RDAP/WHOIS (blocks SSRF)
   const sellerDomain = parseSellerDomain(body.sellerDomain)
 

@@ -27,7 +27,7 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 86400
+export const revalidate = 0
 
 async function getCompany(slug: string): Promise<Company | null> {
   const entity = await getEntityByKey(slug)

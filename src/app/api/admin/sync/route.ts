@@ -2,58 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { auth } from '@/auth'
+import { isAdminAuthorized } from '@/lib/server/admin-auth'
 import { db } from '@/lib/server/db'
 import { runSync, runFraudSourceSync, getSyncStatus, type SyncSource } from '@/lib/server/sync'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
 
-// Warn if ADMIN_SECRET is not set in production — localhost bypass is insecure
-if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_SECRET && !process.env.SYNC_SECRET) {
-  console.warn('[admin/sync] WARNING: ADMIN_SECRET is not set in production. Localhost bypass is active — this is insecure.')
-}
-
-interface AuthResult {
-  authorized: boolean
-  reason: 'no_session' | 'bearer_valid' | 'admin_email' | 'not_admin'
-}
-
-function isAuthorized(req: NextRequest, userEmail?: string | null): AuthResult {
-  const adminSecret = process.env.ADMIN_SECRET ?? process.env.SYNC_SECRET
-  if (adminSecret) {
-    const authHeader = req.headers.get('authorization') ?? ''
-    if (authHeader === `Bearer ${adminSecret}`) {
-      return { authorized: true, reason: 'bearer_valid' }
-    }
-  }
-
-  // No ADMIN_SECRET set — localhost bypass (dev only)
-  if (!adminSecret) {
-    const host = req.headers.get('host') ?? ''
-    if (host.startsWith('localhost') || host.startsWith('127.')) {
-      return { authorized: true, reason: 'bearer_valid' }
-    }
-  }
-
-  const adminEmails = (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((email) => email.trim())
-    .filter(Boolean)
-
-  if (!userEmail) {
-    return { authorized: false, reason: 'no_session' }
-  }
-
-  if (adminEmails.includes(userEmail)) {
-    return { authorized: true, reason: 'admin_email' }
-  }
-
-  return { authorized: false, reason: 'not_admin' }
-}
-
 export async function GET(req: NextRequest) {
   const session = await auth()
-  const authResult = isAuthorized(req, session?.user?.email)
+  const authResult = isAdminAuthorized(req, session?.user, 'sync')
   if (!authResult.authorized) {
     const status = authResult.reason === 'no_session' ? 401 : 403
     return NextResponse.json(
@@ -89,7 +47,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = await auth()
-  const authResult = isAuthorized(req, session?.user?.email)
+  const authResult = isAdminAuthorized(req, session?.user, 'sync')
   if (!authResult.authorized) {
     const status = authResult.reason === 'no_session' ? 401 : 403
     return NextResponse.json(

@@ -28,6 +28,7 @@ import { from as copyFrom } from 'pg-copy-streams'
 import pg from 'pg'
 import { downloadToFile, fetchJson } from './lib/http-client.mjs'
 import { readSnapshotMetadata, requiredSanctionsSourceKeys, validateSnapshotRows } from './lib/sanctions-snapshot-quality.mjs'
+import { parseSdnControlImos } from './lib/sanctions-source-policy.mjs'
 
 const { Pool } = pg
 
@@ -38,9 +39,7 @@ const SYNC_LOCK_ID = 402602
 // LOCAL_CSV：指向已下载的 CSV 文件路径，跳过网络下载（e.g. LOCAL_CSV=./targets.simple.csv）
 const LOCAL_CSV = process.env.LOCAL_CSV ?? null
 const LOCAL_INDEX = process.env.LOCAL_INDEX ?? null
-const rawControls = (process.env.OPENSANCTIONS_SDN_CONTROL_IMOS ?? '9251951,9569671').split(',').map(value => value.trim())
-if (!rawControls.every(value => /^\d{7}$/.test(value))) throw new Error('Invalid SDN IMO controls')
-const CONTROL_IMOS = [...new Set(rawControls.map(value => `IMO${value}`))]
+const CONTROL_IMOS = parseSdnControlImos()
 if (Boolean(LOCAL_INDEX) !== Boolean(LOCAL_CSV)) throw new Error('LOCAL_INDEX and LOCAL_CSV must be supplied together')
 const HTTP_OPTIONS = {
   headers: { 'User-Agent': 'EnergyTradeInspection/1.0' },
@@ -75,8 +74,8 @@ async function downloadFile(url, dest) {
 
 async function getActiveSnapshot(client) {
   const { rows } = await client.query(`
-    SELECT version, source_exported_at, source_checks, record_count FROM sanctions_sync_log
-    WHERE source = 'opensanctions' AND status = 'success' AND source_exported_at IS NOT NULL
+    SELECT version, source_exported_at, source_checks, record_count, synced_at, export_checksum FROM sanctions_sync_log
+    WHERE source = 'opensanctions' AND status = 'success'
     ORDER BY synced_at DESC LIMIT 1`)
   return rows[0] ?? null
 }
@@ -126,11 +125,17 @@ async function run() {
       }
     })))
     snapshot = readSnapshotMetadata(index, sourceIndexes, previous)
-    if (!FORCE && !LOCAL_CSV && previous?.version === snapshot.version) {
+    const resource = index.resources?.find(item => item.name === 'targets.simple.csv')
+    const repeated = previous?.source_exported_at && previous.version === snapshot.version
+    if (repeated && previous.export_checksum && previous.export_checksum !== resource?.checksum?.toLowerCase()) {
+      throw new Error('CSV checksum changed within the accepted aggregate version')
+    }
+    const coverageRecorded = requiredSanctionsSourceKeys.every(key =>
+      Number.isInteger(previous?.source_checks?.[key]?.screenableCount))
+    if (!FORCE && !LOCAL_CSV && repeated && previous.export_checksum && coverageRecorded) {
       console.log(`[sync] Metadata rechecked for ${snapshot.version}; active snapshot age is unchanged`)
       return
     }
-    const resource = index.resources?.find(item => item.name === 'targets.simple.csv')
     if (!LOCAL_CSV && resource?.url !== `https://data.opensanctions.org/artifacts/default/${snapshot.version}/targets.simple.csv`) {
       throw new Error('CSV resource does not identify the checked OpenSanctions export')
     }
@@ -181,23 +186,24 @@ async function run() {
     await client.query(`CREATE INDEX ON ${stagingTable} (id)`)
     const totalRows = await validateSnapshotRows(client, stagingTable, snapshot, previous, CONTROL_IMOS)
 
-    const { rowCount: upserted } = await client.query(`
-      INSERT INTO sanctions_entries
-        (id, schema, name, search_text, countries, identifiers, sanctions, dataset, last_change, synced_at)
+    // Reuse the identical projection for the merge and the pre-commit readback.
+    const normalizedRows = `
       SELECT
         id,
-        COALESCE(NULLIF(schema, ''), 'Unknown'),
+        COALESCE(NULLIF(schema, ''), 'Unknown') AS schema,
         name,
-        -- search_text：主名称 + 别名，小写合并，用于 word_similarity() 查询
-        lower(name) || CASE WHEN aliases <> '' THEN ' ' || lower(aliases) ELSE '' END,
-        NULLIF(countries, ''),
-        NULLIF(identifiers, ''),
-        NULLIF(sanctions, ''),
-        NULLIF(dataset, ''),
-        CASE WHEN last_change <> '' THEN last_change::TIMESTAMPTZ ELSE NULL END,
-        NOW()
-      FROM ${stagingTable}
-      WHERE id IS NOT NULL AND id <> '' AND name IS NOT NULL AND name <> ''
+        lower(name) || CASE WHEN aliases <> '' THEN ' ' || lower(aliases) ELSE '' END AS search_text,
+        NULLIF(countries, '') AS countries,
+        NULLIF(identifiers, '') AS identifiers,
+        NULLIF(sanctions, '') AS sanctions,
+        NULLIF(dataset, '') AS dataset,
+        NULLIF(last_change, '')::TIMESTAMPTZ AS last_change
+      FROM ${stagingTable}`
+    const fields = ['schema','name','search_text','countries','identifiers','sanctions','dataset','last_change']
+    const tuple = alias => fields.map(field => `${alias}.${field}`).join(', ')
+    const { rowCount: upserted } = await client.query(`
+      INSERT INTO sanctions_entries AS live (id, ${fields.join(', ')})
+      ${normalizedRows}
       ON CONFLICT (id) DO UPDATE SET
         schema      = EXCLUDED.schema,
         name        = EXCLUDED.name,
@@ -208,16 +214,21 @@ async function run() {
         dataset     = EXCLUDED.dataset,
         last_change = EXCLUDED.last_change,
         synced_at   = NOW()
-      WHERE sanctions_entries.last_change IS DISTINCT FROM EXCLUDED.last_change
-         OR sanctions_entries.search_text IS DISTINCT FROM EXCLUDED.search_text
+      WHERE (${tuple('live')}) IS DISTINCT FROM (${tuple('EXCLUDED')})
     `)
 
     const { rowCount: deleted } = await client.query(`
       DELETE FROM sanctions_entries e WHERE NOT EXISTS (SELECT 1 FROM ${stagingTable} s WHERE s.id = e.id)`)
+    const { rows: differences } = await client.query(`
+      SELECT coalesce(candidate.id, live.id) AS id FROM (${normalizedRows}) candidate
+      FULL JOIN sanctions_entries live USING (id)
+      WHERE candidate.id IS NULL OR live.id IS NULL OR (${tuple('live')}) IS DISTINCT FROM (${tuple('candidate')})
+      LIMIT 1`)
+    if (differences.length) throw new Error(`Live snapshot differs from candidate at ${differences[0].id}`)
     await client.query(`
-      INSERT INTO sanctions_sync_log (source, record_count, status, duration_ms, version, source_exported_at, source_checks)
-      VALUES ('opensanctions', $1, 'success', $2, $3, $4, $5)
-    `, [totalRows, Date.now() - startMs, snapshot.version, snapshot.exportedAt, snapshot.sources])
+      INSERT INTO sanctions_sync_log (source, record_count, status, duration_ms, version, source_exported_at, source_checks, export_checksum)
+      VALUES ('opensanctions', $1, 'success', $2, $3, $4, $5, $6)
+    `, [totalRows, Date.now() - startMs, snapshot.version, snapshot.exportedAt, snapshot.sources, resource.checksum.toLowerCase()])
     await client.query('COMMIT')
     console.log(`[sync] Accepted ${snapshot.version}: ${totalRows} rows, ${upserted} upserts, ${deleted} removals`)
 
@@ -230,6 +241,7 @@ async function run() {
     `, [String(err.message), durationMs, candidateVersion, snapshot?.exportedAt ?? null, {
       candidate: snapshot?.sources ?? null,
       activeVersion: previous?.version ?? null,
+      activeAcceptedAt: previous?.synced_at ?? null,
       activeExportedAt: previous?.source_exported_at ?? null,
     }]).catch(() => {})
     console.error('[sync] 同步失败:', err.message)

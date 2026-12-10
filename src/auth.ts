@@ -83,6 +83,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 
+  events: {
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== 'google' || !user.id || profile?.email_verified !== true || !profile.email) return
+      await db.query(
+        `UPDATE users SET "emailVerified" = NOW()
+         WHERE id = $1 AND lower(email) = lower($2) AND "emailVerified" IS NULL
+           AND EXISTS (SELECT 1 FROM accounts WHERE "userId" = users.id AND provider = 'google' AND "providerAccountId" = $3)`,
+        [user.id, profile.email, account.providerAccountId],
+      )
+    },
+  },
+
   callbacks: {
     async session({ session, user }) {
       // Attach user id, plan, and emailVerified to session for use in Server Components
