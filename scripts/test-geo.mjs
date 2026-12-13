@@ -43,6 +43,25 @@ const guidance = new Map([
   ['fake-supplier', ['storagespoofing.nl','fake-proof-of-product','allocation','配额']],
   ['fake-trading-company', ['www.fbi.gov','refinery-email-impersonation','beneficiary','收款人']],
 ])
+const notices = new Map([
+  ['refinery-email-impersonation', ['anpz.kz', 'commercial offers by email', '商业报价']],
+  ['fake-supplier', ['www.petronas.com', 'Philippines', '菲律宾']],
+  ['fake-trading-company', ['www.kmg.kz', 'authority', '授权范围']],
+])
+
+function verifyNotice($, path) {
+  const expected = notices.get(path.split('/').pop())
+  const notice = $('article #issuer-notice')
+  assert.equal(notice.length, expected ? 1 : 0, path)
+  if (!expected) return
+  const [host, en, zh] = expected
+  assert.ok(notice.text().includes(path.startsWith('/zh/') ? zh : en), path)
+  const url = notice.find('a').attr('href')
+  assert.equal(new URL(url).hostname, host, path)
+  const schema = JSON.parse($('main script[type="application/ld+json"]').text())
+  assert.ok(schema.citation.includes(url), path)
+}
+
 function verifyEvidence($, path, routes) {
   const slug = path.split('/').pop()
   const check = guidance.get(slug)
@@ -121,6 +140,7 @@ try {
     assert.equal($('main ol li').length,3)
     assert.equal($('main form').length,1)
     verifyEvidence($,path,routes)
+    verifyNotice($,path)
     if (path.endsWith('/oil-trade-screening')) {
       for (const imo of ['9678771','9569671','9251951']) assert.equal($('a[href="/vessel/'+imo+'"]').length,1)
       assert.match($('main').text(),/PSC/)

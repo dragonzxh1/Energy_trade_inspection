@@ -21,6 +21,9 @@ function validDate(date) {
 }
 
 const publishers = [
+  [/^https:\/\/www\.cftc\.gov\/PressRoom\/PressReleases\/\d{4,5}-\d{2}$/, 'US CFTC'],
+  [/^https:\/\/www\.justice\.gov\/archives\/opa\/pr\/[a-z0-9-]+$/, 'US DOJ archive'],
+  [/^https:\/\/www\.justice\.gov\/archive\/usao\/fls\/PressReleases\/2011\/111028-01\.html$/, 'US DOJ archive'],
   [/^https:\/\/www\.eppo\.europa\.eu\/media\/news\/[a-z0-9-]+-\d{4}-\d{2}-\d{2}_en$/, 'European Public Prosecutor’s Office'],
   [/^https:\/\/www\.pib\.gov\.in\/PressReleasePage\.aspx\?PRID=[0-9]+$/, 'Press Information Bureau, India'],
   [/^https:\/\/www\.customs\.gov\.hk\/en\/customs-announcement\/press-release\/index_id_\d+\.html$/, 'Hong Kong Customs'],
@@ -42,7 +45,9 @@ export function validateCases(items) {
     slugs.add(path)
     requireValue(['Crude oil','Gasoil','Biodiesel','Petroleum','Jet fuel','LNG','LPG','Fuel oil','Diesel'].includes(product), 'Unsupported energy product')
     requireValue(['Mixed verdict','Criminal appeal','Civil appeal','Civil complaint','Sentencing','Sanctions announcement',
-      'Guilty plea','Criminal charges','Investigation','Customs seizure','Forfeiture review'].includes(stage), 'Missing legal stage')
+      'Guilty plea','Criminal charges','Investigation','Customs seizure','Forfeiture review',
+      'Civil judgment','Criminal judgment','Customs appeal','Interim civil ruling',
+      'Sentence enforcement','Regulatory settlement','Mixed proceedings'].includes(stage), 'Missing legal stage')
     requireValue(text(item.region) && text(item.title, 16) && text(item.summary, 35) && text(item.check, 35), 'Incomplete case ' + event)
     for (const fields of [tags, entities]) requireValue(Array.isArray(fields) && fields.every(x => text(x)) && new Set(fields).size === fields.length, 'Invalid tags or entities')
     requireValue(tags.length && Array.isArray(sources) && sources.length, 'Missing sources or tags')
@@ -51,6 +56,9 @@ export function validateCases(items) {
       requireValue(publisher(s.url) && !urls.has(s.url) && validDate(s.date) && text(s.id) && slug.test(s.id) && !refs.has(s.id), 'Invalid official source ' + event)
       if (s.url.startsWith('https://www.eppo.europa.eu/')) {
         requireValue(s.url.endsWith('-' + s.date + '_en'), 'EPPO date mismatch ' + event)
+      }
+      if (publisher(s.url) === 'Rechtspraak') {
+        requireValue(s.url.split(':').at(-2) === s.date.slice(0,4), 'Dutch judgment year mismatch ' + event)
       }
       urls.add(s.url)
       refs.add(s.id)
@@ -65,6 +73,10 @@ export function validateCases(items) {
       claims.add(claim)
     }
     requireValue(new Set(facts.map(f => f.ref)).size === refs.size, 'Uncited source')
+    // A grade in a reader's question is not evidence about the actual cargo.
+    for (const [tag, pattern] of [['EN590', /\bEN\s?590\b/i], ['Jet A-1', /\bJet\s?A-?1\b/i], ['SGS reports', /\bSGS\b/i]]) {
+      if (tags.includes(tag)) requireValue(facts.some(f => pattern.test(f.fact)), 'Unsupported evidence tag ' + tag)
+    }
     const questions = new Set()
     requireValue(Array.isArray(item.questions) && item.questions.length > 0, 'Missing questions')
     for (const q of item.questions) {
@@ -117,7 +129,7 @@ export function courtLead(xml, url) {
   const date = $('dcterms\\:date').first().text().trim()
   const body = $('uitspraak').text().replace(/\s+/g, ' ').trim()
   requireValue($('dcterms\\:identifier').first().text().trim() === id && validDate(date)
-    && body.length > 100 && /olie|oil/i.test(body), 'Invalid Dutch judgment ' + id)
+    && body.length > 100 && /olie|oil|diesel|kerosine|\bEN\s?590\b/i.test(body), 'Invalid Dutch judgment ' + id)
   return { url, title, date, fingerprint: digest([title, date, body]) }
 }
 

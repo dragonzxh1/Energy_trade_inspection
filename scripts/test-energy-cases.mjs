@@ -12,8 +12,27 @@ assert.equal(barrel.stage,'Mixed verdict')
 assert.match(barrel.facts.at(-1).fact,/acquitted/)
 assert.match(items.find(x=>x.event==='sg-ma-9228-2024').facts.at(-1).fact,/13 years/)
 const diesel = items.find(x=>x.event==='eu-eppo-water-into-wine')
-assert.equal(diesel.stage, 'Criminal charges')
-assert.deepEqual(diesel.sources.map(s=>s.date), ['2026-06-29','2026-11-16'])
+assert.equal(diesel.stage, 'Mixed proceedings')
+assert.deepEqual(diesel.sources.map(s=>s.date), ['2026-06-29','2026-11-16','2026-12-10'])
+assert.equal(diesel.facts.at(-1).ref,'judgment')
+assert.match(diesel.facts.at(-1).fact,/one trader/)
+const en590=items.find(x=>x.event==='nl-rotterdam-licorne-en590')
+assert.equal(en590.sources.length,2)
+assert.equal(en590.facts.at(-1).ref,en590.sources.at(-1).id)
+assert.throws(()=>validateCases([{...en590,sources:en590.sources.map(s=>({...s,date:'2020-01-01'}))}]),/Dutch judgment year mismatch/)
+for (const tag of ['EN590','Jet A-1','SGS reports']) {
+  assert.ok(items.some(item=>item.tags.includes(tag)))
+  assert.throws(()=>validateCases([{...barrel,tags:[tag]}]),/Unsupported evidence tag/)
+}
+for (const url of [
+  'https://www.cftc.gov.example.com/PressRoom/PressReleases/8834-23',
+  'https://www.justice.gov/archives/opa/pr/../fake',
+  'https://www.justice.gov/archive/usao/fls/PressReleases/2011/111028-01.html?next=bad',
+]) assert.ok(!publisher(url))
+const id='ECLI:NL:RBROT:2022:6007'
+const xml = '<root><dcterms:identifier>'+id+'</dcterms:identifier><dcterms:date>2022-07-20</dcterms:date><uitspraak>'+'a'.repeat(110)+' diesel EN590</uitspraak></root>'
+assert.equal(courtLead(xml,en590.sources[1].url).date,'2022-07-20')
+assert.throws(()=>courtLead(xml.replace('diesel EN590','other goods'),en590.sources[1].url))
 assert.throws(()=>validateCases([{...diesel,sources:diesel.sources.map(s=>({...s,date:'2026-01-01'}))}]), /EPPO date mismatch/)
 assert.equal(items.find(x=>x.event==='us-fl-butler-fuel-2026').sources.length,2)
 assert.equal(items.find(x=>x.event==='us-sdny-tank-farm-2019').stage,'Criminal charges')

@@ -1,4 +1,7 @@
 export const references = {
+  atyrau: ['Atyrau Refinery · 6 May 2024', 'https://anpz.kz/press_center/news/76410/informatsionnoe-soobshchenie/'],
+  petronas: ['PETRONAS · 11 April 2026', 'https://www.petronas.com/bm/node/1796'],
+  kmg: ['KazMunayGas · Sale of Petroleum Products', 'https://www.kmg.kz/en/sales-petroleum/'],
   iata: ['IATA · Aviation Fuel Supply Model Agreement, §6.1 & Annex II', 'https://www.iata.org/contentassets/ebdba50e57194019930d72722413edd4/afsma-ed-5.1-july-2023f.pdf#page=18'],
   bills: ['ICC International Maritime Bureau · False bills of lading', 'https://iccwbo.org/news-publications/news/imb-investigates-false-bills-of-lading/'],
   imo: ['IMO · Ship identification numbers', 'https://www.imo.org/en/ourwork/msas/pages/imo-identification-number-scheme.aspx'],
@@ -12,6 +15,24 @@ export const references = {
   sgs: ['SGS · Verify SGS Documents', 'https://www.sgs.com/en/verify-sgs-documents-form'],
   cargo: ['ICC International Maritime Bureau · Cargo scams', 'https://iccwbo.org/news-publications/news/imb-uncovers-internet-scams-on-cargo-shipments/'],
 } as const
+
+export const issuerNotices: Partial<Record<string, { source: keyof typeof references; en: string; zh: string }>> = {
+  '/guides/refinery-email-impersonation': {
+    source: 'atyrau',
+    en: 'On 6 May 2024, Atyrau Refinery warned that logos, seals and executive signatures could be imitated. It said it did not send commercial offers by email. Check any claimed exception with the refinery using contact details you obtain independently.',
+    zh: '阿特劳炼厂在 2024 年 5 月 6 日警告，标志、印章和负责人签名都可能被仿冒。该厂表示不会通过电子邮件发送商业报价。若对方声称有例外，请自行查找炼厂联系方式并直接确认。',
+  },
+  '/guides/fake-supplier': {
+    source: 'petronas',
+    en: 'On 11 April 2026, PETRONAS said it had not entered into the reported diesel supply arrangement with any party in the Philippines. The statement addressed a specific report. Verify the parties and dates in your own offer separately.',
+    zh: '2026 年 4 月 11 日，马来西亚国家石油公司（PETRONAS）表示，未与菲律宾任何一方达成媒体所报道的柴油供应安排。该声明只针对当时的报道。请另行核对手中报价的交易主体和日期。',
+  },
+  '/guides/fake-trading-company': {
+    source: 'kmg',
+    en: 'KazMunayGas (KMG) warns of false offers and contracts circulated online by people claiming to represent its refineries. Ask the refinery to confirm the named representative and the scope of their authority for this deal.',
+    zh: '哈萨克斯坦国家石油天然气公司（KMG）提醒，有人冒充炼厂代表在网上散发虚假报价和合同。请向炼厂核实经办人的身份以及其在本笔交易中的授权范围。',
+  },
+}
 
 type Copy = [title: string, answer: string, step1: string, step2: string, step3: string, example: string]
 export interface Guide {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Header from '@/components/layout/Header'
-import { guides, references, reviewed } from '@/lib/guides'
+import { guides, issuerNotices, references, reviewed } from '@/lib/guides'
 import { site, jsonLd } from '@/lib/public-site'
 import { evidenceChecks } from './evidence-checks'
 import EnergyChecks from './EnergyChecks'
@@ -32,7 +32,9 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
   const example = steps.pop()
   const check = evidenceChecks[path]
   const next = check && guideFor(check.next)
-  const sources = [...new Set(check ? [check.source, ...guide.sources] : guide.sources)]
+  const notice = issuerNotices[path]
+  const sources: (keyof typeof references)[] = [...new Set(check ? [check.source, ...guide.sources] : guide.sources)]
+  if (notice && !sources.includes(notice.source)) sources.push(notice.source)
   const schema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: title, description: answer,
     mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
@@ -58,6 +60,11 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
             <p>{check[lang][2]}</p>
             <p><a href={references[check.source][1]}>{references[check.source][0]} ↗</a></p>
             <p>{zh ? '下一项核验' : 'Next check'} · <a href={prefix + next.path}>{next[lang][0]} →</a></p>
+          </section>}
+          {notice && <section className={styles.evidence} id="issuer-notice" aria-labelledby="issuer-heading">
+            <h2 id="issuer-heading">{zh ? '企业公开说明' : 'Company statement'}</h2>
+            <p>{notice[lang]}</p>
+            <p><a href={references[notice.source][1]}>{references[notice.source][0]} ↗</a></p>
           </section>}
         </article>
         <IndustryCheck zh={zh} />
