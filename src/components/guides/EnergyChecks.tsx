@@ -18,17 +18,12 @@ export default function EnergyChecks({ path, zh }: { path: string, zh: boolean }
 
   if (['/guides/fake-sgs-report','/guides/fake-proof-of-product','/guides/fake-bill-of-lading'].includes(path)) {
     return <section className={styles.study}>
-      <h2>{t('What can a document check establish?', '文件筛查能确认什么？')}</h2>
-      <p>{t('ETI can screen identified companies and vessels. Verify the extracted name and IMO against the original before relying on a match.', 'ETI 可以筛查识别出的公司和船舶。请将提取的公司名称和 IMO 与原件核对。')}</p>
-      <dl>
-        <dt><strong>POP</strong></dt><dd>{t('Ask the custodian to reconcile tank, date and volume. Confirm authority to sell separately with the rights holder.', '向保管人核对罐号、日期和数量，另向权利人核实销售授权。')}</dd>
-        <dt><strong>SGS</strong></dt><dd>{t('Verify the report with SGS. Compare the sample and lot to your diesel shipment.', '向 SGS 核实报告，再比对取样和柴油批次。')}</dd>
-        <dt><strong>{t('Bill of lading', '提单')}</strong></dt><dd>{t('Ask the carrier to verify the bill number, voyage and ports. A vessel match cannot authenticate the bill.', '向承运人核实单号、航次和港口。船舶命中无法鉴定单据。')}</dd>
-      </dl>
+      <h2>{t('What can ETI Verify check in these documents?', 'ETI Verify 能从文件中核查哪些内容？')}</h2>
+      <p>{t('ETI screens the companies and vessels identified in a document. Compare extracted names and IMO numbers with the original. Only the issuer can confirm its own records.', 'ETI 筛查文件中识别出的公司和船舶。请将提取的名称和 IMO 编号与原件比对。签发记录须向签发方核实。')}</p>
       <p><a href="/screen">{t('Screen named parties', '筛查文件涉及的主体')} →</a></p>
     </section>
   }
-  if (['/check/company-blacklist','/guides/fake-trading-company','/guides/refinery-email-impersonation','/guides/fake-supplier'].includes(path)) {
+  if (['/check/company-blacklist','/guides/refinery-email-impersonation'].includes(path)) {
     return <section className={styles.study}>
       <h2>{t('How to read an oil supplier blacklist check', '如何解读油品供应商黑名单结果？')}</h2>
       <p>{t('When a Jet A-1 offer carries a refinery logo, compare the registered seller, email domain and invoice beneficiary independently. Ask the refinery to confirm the agent and the payment instructions.', '收到带炼厂标识的 Jet A-1 报价后，分别核对注册卖家、邮箱域名和发票收款人。向炼厂确认代理身份和收款指令。')}</p>
@@ -37,6 +32,7 @@ export default function EnergyChecks({ path, zh }: { path: string, zh: boolean }
         <li>{t('An exact reported domain calls for a pause. Similar names or conflicting directory evidence need manual review.', '域名精确命中行业警示时先暂停。同名或目录证据冲突时转人工复核。')}</li>
         <li>{t('No match only covers the notices checked. An incomplete result means evidence is missing. Verify unresolved items independently.', '未命中仅涵盖已查警示。未完成表示还缺证据，请独立核实缺项。')}</li>
       </ul>
+      <p><a href={(zh ? '/zh' : '') + '/guides/jet-a1-supplier-check'}>{t('Check the Jet A-1 delivery arrangement', '核实 Jet A-1 交付安排')} →</a></p>
       <a href="#industry">{t('Check industry notices', '查询行业警示')} ↑</a>
     </section>
   }

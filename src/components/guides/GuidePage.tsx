@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import { guides, references, reviewed } from '@/lib/guides'
 import { site, jsonLd } from '@/lib/public-site'
+import { evidenceChecks } from './evidence-checks'
 import EnergyChecks from './EnergyChecks'
 import StorageStudy from './StorageStudy'
 import IndustryCheck from './IndustryCheck'
@@ -29,11 +30,14 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
   const prefix = zh ? '/zh' : ''
   const [title, answer, ...steps] = guide[lang]
   const example = steps.pop()
+  const check = evidenceChecks[path]
+  const next = check && guideFor(check.next)
+  const sources = [...new Set(check ? [check.source, ...guide.sources] : guide.sources)]
   const schema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: title, description: answer,
     mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
     author: { '@type': 'Organization', name: 'ETI Verify', url: site },
-    citation: guide.sources.map(key => references[key][1]),
+    citation: sources.map(key => references[key][1]),
   }
   return <>
     <Header />
@@ -48,6 +52,13 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
           <h2>{zh ? '核验步骤' : 'What to verify'}</h2>
           <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
           <aside><strong>{zh ? '假设案例' : 'Illustrative example'}</strong><p>{example}</p></aside>
+          {check && next && <section className={styles.evidence} id="evidence-check" aria-labelledby="evidence-heading">
+            <h2 id="evidence-heading">{check[lang][0]}</h2>
+            <p><strong>{check[lang][1]}</strong></p>
+            <p>{check[lang][2]}</p>
+            <p><a href={references[check.source][1]}>{references[check.source][0]} ↗</a></p>
+            <p>{zh ? '下一项核验' : 'Next check'} · <a href={prefix + next.path}>{next[lang][0]} →</a></p>
+          </section>}
         </article>
         <IndustryCheck zh={zh} />
       </div>
@@ -57,7 +68,7 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
         {zh ? '查看 1,422 个域名的统计方法与两个冒名案例' : 'See how we counted 1,422 hosts and verified two impersonation examples'} →
       </a></p>}
       <h2>{zh ? '原始来源与核验渠道' : 'Sources and verification channels'}</h2>
-      {guide.sources.map(k => <p key={k}><a href={references[k][1]}>{references[k][0]} ↗</a></p>)}
+      {sources.map(k => <p key={k}><a href={references[k][1]}>{references[k][0]} ↗</a></p>)}
       <p>{zh ? '如需纠错，请附上公开来源和页面地址，勿发送证件或合同。' : 'For corrections, include a public source and this page URL. Omit personal documents and contracts.'} <a href="mailto:support@etiverify.com">support@etiverify.com</a></p>
       <a href="/case">{zh ? '查阅制裁执法案例（英文）' : 'Explore sanctions enforcement cases'} →</a>
       <h2>{zh ? '相关问题' : 'Related checks'}</h2>

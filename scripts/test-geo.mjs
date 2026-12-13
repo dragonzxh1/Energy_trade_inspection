@@ -34,6 +34,40 @@ const check = async value => {
   return data.status
 }
 
+const guidance = new Map([
+  // topic, authority, related guide, localized result that must be readable without JS
+  ['jet-a1-supplier-check', ['www.iata.org','company-blacklist','delivery into an aircraft','机场加注']],
+  ['fake-proof-of-product', ['www.sgs.com','fake-sgs-report','A17','A17']],
+  ['fake-sgs-report', ['www.sgs.com','fake-bill-of-lading','sampling date','取样日期']],
+  ['fake-bill-of-lading', ['iccwbo.org','oil-trade-screening','carrier','承运人']],
+  ['fake-supplier', ['storagespoofing.nl','fake-proof-of-product','allocation','配额']],
+  ['fake-trading-company', ['www.fbi.gov','refinery-email-impersonation','beneficiary','收款人']],
+])
+function verifyEvidence($, path, routes) {
+  const slug = path.split('/').pop()
+  const check = guidance.get(slug)
+  if (!check) return
+  const [host,next,en,zh] = check
+  const isZh = path.startsWith('/zh/')
+  const block = $('#evidence-check')
+  assert.equal(block.length,1,path)
+  assert.ok(block.find('h2').text().endsWith(isZh?'？':'?'),path)
+  assert.ok(block.text().includes(isZh?zh:en),path)
+  const source = block.find('a[href^="https://"]').attr('href')
+  assert.equal(new URL(source).hostname,host,path)
+  const schema = JSON.parse($('main script[type="application/ld+json"]').text())
+  assert.ok(schema.citation.includes(source),path)
+  assert.equal(new Set(schema.citation).size,schema.citation.length,path)
+  for (const url of schema.citation) assert.ok($('main a').toArray().some(el=>$(el).attr('href')===url),path)
+  const link = block.find('a[href^="/"]').attr('href')
+  assert.ok(routes.includes(link) && link.endsWith('/'+next),path)
+  assert.equal(link.startsWith('/zh/'),isZh,path)
+  if (slug==='jet-a1-supplier-check') {
+    assert.match(schema.description,/Jet A-1/)
+    assert.ok($('article').text().includes(isZh?'油库':'terminal'))
+  }
+}
+
 await db.connect()
 try {
   await db.query(`INSERT INTO entities(id,entity_type,name,normalized_name,slug,country,jurisdiction_flag,
@@ -71,7 +105,11 @@ try {
   await get('/sitemaps/unknown-1.xml',404)
   console.log('Passed: 10,001 company URLs, public case, private and draft exclusion, unknown section')
   const routes = pages.filter(p=>/^\/(zh\/)?(guides|check)\//.test(p))
-  assert.equal(routes.length,26)
+  assert.equal(routes.length,28)
+  assert.equal(new Set(routes).size,28)
+  for (const slug of guidance.keys()) {
+    for (const prefix of ['', '/zh']) assert.ok(routes.includes(prefix+'/guides/'+slug))
+  }
   for (const path of routes) {
     const $ = load(await get(path))
     assert.equal($('link[rel="canonical"]').attr('href'),site+path)
@@ -79,6 +117,7 @@ try {
     assert.equal($('main h1').text(),JSON.parse($('main script[type="application/ld+json"]').text()).headline)
     assert.equal($('main ol li').length,3)
     assert.equal($('main form').length,1)
+    verifyEvidence($,path,routes)
     if (path.endsWith('/oil-trade-screening')) {
       for (const imo of ['9678771','9569671','9251951']) assert.equal($('a[href="/vessel/'+imo+'"]').length,1)
       assert.match($('main').text(),/PSC/)
@@ -86,7 +125,7 @@ try {
     }
     if (/fake-(sgs-report|proof-of-product|bill-of-lading)$/.test(path)) {
       assert.ok($('main a[href="/screen"]').length)
-      assert.ok($('main a[href^="https://www.sgs.com/"]').length)
+      if (!path.endsWith('/fake-bill-of-lading')) assert.ok($('main a[href^="https://www.sgs.com/"]').length)
     }
     if (path.endsWith('/tank-storage-spoofing-2026-12')) {
       assert.deepEqual($('dd').toArray().map(e=>$(e).text()),['1,504','1,480','1,422'])
@@ -105,7 +144,7 @@ try {
   const pricing = load(await get('/pricing'))
   const free = pricing('body').text().split('Starter')[0]
   assert.ok(free.includes('5 sanction checks per month') && !free.includes('Unlimited queries'))
-  console.log('Passed: 26 localizations, canonical, language links, article, homepage, search privacy and Free')
+  console.log('Passed: 28 localizations, 12 sourced answers, canonical, language links, article, homepage, search privacy and Free')
   const domain = key+'.invalid'
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,suspicious_domain)
     VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Wexleria','wexleria',$2)`, [key,domain])

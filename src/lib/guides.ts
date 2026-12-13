@@ -1,4 +1,6 @@
 export const references = {
+  iata: ['IATA · Aviation Fuel Supply Model Agreement, §6.1 & Annex II', 'https://www.iata.org/contentassets/ebdba50e57194019930d72722413edd4/afsma-ed-5.1-july-2023f.pdf#page=18'],
+  bills: ['ICC International Maritime Bureau · False bills of lading', 'https://iccwbo.org/news-publications/news/imb-investigates-false-bills-of-lading/'],
   imo: ['IMO · Ship identification numbers', 'https://www.imo.org/en/ourwork/msas/pages/imo-identification-number-scheme.aspx'],
   psc: ['IMO · Port State Control', 'https://www.imo.org/en/ourwork/msas/pages/portstatecontrol.aspx'],
   ofac: ['OFAC · Sanctions List Search', 'https://sanctionssearch.ofac.treas.gov/'],
@@ -20,6 +22,31 @@ export interface Guide {
 }
 export const reviewed = '2026-12-13'
 export const guides: Guide[] = [
+  {
+    "path": "/guides/jet-a1-supplier-check",
+    "sources": [
+      "fuel",
+      "storage",
+      "trade",
+      "iata"
+    ],
+    "en": [
+      "Is there a fuel supplier blacklist for checking a Jet A-1 seller?",
+      "ETI Verify checks imported fuel and storage warnings by company name or domain. A search with no match leaves two questions open. Who authorized the seller, and who will deliver the Jet A-1 at the agreed location?",
+      "Search the legal name and the sender’s domain separately. A name can belong to an impersonated company. Check formal sanctions separately against identifying details.",
+      "Ask the supplier through a published channel to confirm the representative, quotation reference and beneficiary. Record any unanswered questions.",
+      "Identify the delivery point in the offer. For airport delivery, ask the named fuel provider to confirm the location, service and order reference. For terminal pickup, contact the operator about the release.",
+      "A broker promises delivery into aircraft but supplies only a terminal receipt. The terminal confirms storage. The airport provider has not confirmed an order. Record storage and airport delivery as separate findings."
+    ],
+    "zh": [
+      "如何查 Jet A-1 航空煤油供应商黑名单？",
+      "ETI Verify 可按公司名或域名查询已收录的燃料与仓储行业警示。即使未命中，也要核实卖方授权，以及约定地点由谁交付 Jet A-1 航空煤油。",
+      "分别查法定名称和发件域名。警示中可能出现被冒用的公司名。正式制裁须另查名单并核实主体身份。",
+      "用独立查到的联系方式向供应商核实代理人、报价编号和收款人，记录尚未确认的事项。",
+      "先看报价约定的交付地点。机场加注应向列明的供油方核实机场、服务内容和订单编号。若约定在油库提货，则向库方确认放货安排。",
+      "中介承诺加注到飞机，却只出示油库收据。油库确认存储记录，机场供油方尚未确认订单。两项分别记录，机场交付仍待核实。"
+    ]
+  },
   {
     "path": "/guides/oil-trade-screening",
     "sources": [
@@ -126,8 +153,7 @@ export const guides: Guide[] = [
       "索取本批次的货物依据，向保管方核对地点、等级和可用量。",
       "对照合同卖方和收款户名。如涉及第三方代收，先核实授权再考虑定金。",
       "供应商发来港口油罐照片。码头确认设施存在，却无法确认卖方分配量，此时供货能力仍待核实。"],
-    sources: ["cargo",
-      "email"]},
+    sources: ["storage", "cargo", "email"]},
   {path: "/guides/fake-buyer",
     en: ["Is this fuel buyer or purchase order real?",
       "Verify purchasing authority and the destination before releasing goods. A purchase order on genuine letterhead can still be unauthorized.",
@@ -156,15 +182,15 @@ export const guides: Guide[] = [
       "独立进入 SGS 网站，按其指引核验。仅在获得授权时提交文件。",
       "将已确认的样品、地点和批次与本次货运核对。真实报告也可能被挪用。",
       "报告对应五月抽样的柴油，报价货物在七月装载且批号不同。请卖家说明两批货物如何对应。"],
-    sources: ["sgs", "storage", "cargo"]},
+    sources: ["sgs", "cargo"]},
   {path: "/guides/fake-proof-of-product",
-    en: ["How do I check proof of product (POP) in an oil deal?",
+    en: ["How do I verify proof of product (POP) and an SGS report for diesel?",
       "A POP package alone cannot establish ownership. Break it into claims about stock, inspection and authority to sell. Each claim has a different party that can confirm it.",
       "List the issuer, reference, date and volume for every receipt, certificate and allocation letter.",
       "Ask the terminal about storage, the inspector about sampling and the rights holder about authority to sell. Use independent contact details.",
       "Reconcile units and dates across the package. Mark each unanswered question explicitly before negotiating release.",
       "Two POP files quote the same tank and date with incompatible volumes. Ask the custodian for the movement record covering both times."],
-    zh: ["石油交易中的 POP 货权和货物证明怎么查？",
+    zh: ["柴油交易中的 POP 和 SGS 检验报告怎么交叉核对？",
       "仅凭 POP 无法确认货权。把文件包拆成库存、检验和销售授权三项主张，分别向有能力确认的一方核实。",
       "逐份记录仓单、证书、分配函的出具人、编号、日期和数量。",
       "向码头核实保管，向检验方核实取样，向权利人核实销售授权。联系方式要独立获取。",
@@ -186,7 +212,7 @@ export const guides: Guide[] = [
       "请签发方核对提单号、起运港与目的港、装船日期和货物描述。",
       "用船舶 IMO 编号、航次和港口记录交叉验证，区分证据矛盾与观测缺失。",
       "油轮装货后更名，但 IMO 编号一致。先核实更名日期和签发时间，避免仅凭船名变化下结论。"],
-    sources: ["cargo", "sgs", "storage"]},
+    sources: ["bills", "imo", "cargo"]},
   {path: "/guides/advance-fee-fraud",
     en: ["Is a tank extension fee an oil trading scam?",
       "A fee becomes especially concerning when the recipient controls access to every source of verification. Check the service and beneficiary independently before paying.",

@@ -34,3 +34,7 @@
 .study ul { list-style: disc; padding-left: 1.3rem; }
 .study dt { margin-top: 12px; }
 .study dd { margin-inline-start: 0; }
+
+.evidence { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border-solid); scroll-margin-top: 110px; }
+.evidence h2 { margin-top: 0; line-height: 1.35; }
+.evidence a { font-size: .95rem; }
