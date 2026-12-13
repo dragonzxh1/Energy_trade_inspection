@@ -38,6 +38,7 @@ export interface EntityScreeningResult {
   pscDeficiencyRate?: number
   riskLevel: RiskLevel
   needsManualReview?: boolean
+  fraudIncomplete?: boolean
   /** Non-empty when the entity appears on an industry fraud blacklist. */
   fraudAlerts?: FraudAlert[]
   /** True when on a verified industry whitelist (e.g. Rotterdam Port). */
@@ -107,7 +108,7 @@ function entityRiskLevel(
   fraudFlagged?: boolean,
 ): RiskLevel {
   if (sanctionStatus === 'listed') return 'critical'
-  if (fraudFlagged) return 'critical'
+  if (fraudFlagged) return 'high'
   if (dbRiskLevel === 'critical' || dbRiskLevel === 'high') return 'high'
   if ((icijConnections?.length ?? 0) > 0) return 'medium'
   if (dbRiskLevel === 'medium' || (pscDeficiencyRate ?? 0) > 0.2) return 'medium'
@@ -137,15 +138,17 @@ async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot
   let icijConnections: IcijOfficerLink[] | undefined
   let pscDeficiencyRate: number | undefined
   let fraudAlerts: FraudAlert[] | undefined
+  let fraudIncomplete = false
   let whitelisted: boolean | undefined
 
   if (entity.type === 'company') {
     const [results, fraudCheck] = await Promise.all([
       searchEntities(entity.name, 'company').catch(() => []),
-      checkFraudAlerts(entity.name).catch(() => ({ flagged: false, whitelisted: false, alerts: [] as FraudAlert[] })),
+      checkFraudAlerts(entity.name),
     ])
     dbEntity = results[0]
 
+    fraudIncomplete = fraudCheck.incomplete
     if (fraudCheck.flagged) {
       fraudAlerts = fraudCheck.alerts.filter((a) => a.list_type === 'blacklist')
     }
@@ -199,8 +202,9 @@ async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot
     dbEntity,
     icijConnections,
     pscDeficiencyRate,
-    riskLevel: entityRiskLevel(sanctionStatus, icijConnections, dbEntity?.riskLevel, pscDeficiencyRate, !!fraudAlerts?.length),
-    needsManualReview: sanctionStatus === 'unknown' || (icijConnections?.length ?? 0) > 0,
+    riskLevel: entityRiskLevel(sanctionStatus, icijConnections, dbEntity?.riskLevel, pscDeficiencyRate, fraudIncomplete || !!fraudAlerts?.length),
+    fraudIncomplete,
+    needsManualReview: fraudIncomplete || !!fraudAlerts?.length || sanctionStatus === 'unknown' || (icijConnections?.length ?? 0) > 0,
     fraudAlerts: fraudAlerts?.length ? fraudAlerts : undefined,
     whitelisted,
   }
@@ -302,6 +306,7 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
         tradeDate: params.tradeDate ?? null,
         commodity: params.commodity ?? null,
         skipAisRules: true,
+        fraudStatus: sellerMatch?.fraudIncomplete ? 'incomplete' : undefined,
         sellerFraudAlerts: sellerMatch?.fraudAlerts,
         sellerDomainCheck: sellerDomainCheck
           ? {

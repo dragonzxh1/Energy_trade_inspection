@@ -4,8 +4,8 @@
  * Populates the legitimate_domains table from two sources:
  *
  *   whitelist — Rotterdam Port Whitelist entries that carry an official website URL.
- *               Extracted from fraud_alerts WHERE list_type='whitelist' AND scam_url IS NOT NULL.
- *               scam_url in the whitelist context holds the company's *official* website.
+ *               Extracted from fraud_alerts WHERE list_type='whitelist' AND official_url IS NOT NULL.
+ *               official_url in the whitelist context holds the company's *official* website.
  *
  *   manual    — Curated list of major global energy traders, oil majors, and tank terminal
  *               operators whose domains are commonly impersonated in energy trade fraud.
@@ -483,21 +483,21 @@ async function syncFromWikidata(): Promise<SeedEntry[]> {
 
 interface WhitelistRow {
   company_name: string
-  scam_url: string  // in whitelist context, this is the company's official website
+  official_url: string  // in whitelist context, this is the company's official website
 }
 
 async function loadFromWhitelist(): Promise<SeedEntry[]> {
   const { rows } = await db.query<WhitelistRow>(
-    `SELECT company_name, scam_url
+    `SELECT company_name, official_url
      FROM fraud_alerts
      WHERE list_type = 'whitelist'
-       AND scam_url IS NOT NULL
-       AND scam_url != ''`
+       AND official_url IS NOT NULL
+       AND official_url != ''`
   )
 
   const entries: SeedEntry[] = []
   for (const row of rows) {
-    const domain = extractDomain(row.scam_url)
+    const domain = extractDomain(row.official_url)
     if (!domain || domain.length < 4) continue
     entries.push({
       domain,

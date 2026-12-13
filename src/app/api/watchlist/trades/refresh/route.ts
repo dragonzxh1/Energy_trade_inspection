@@ -13,6 +13,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { db } from '@/lib/server/db'
+import { checkFraudAlerts } from '@/lib/server/fraud-check'
 import { checkSanctions } from '@/lib/server/sync/sanctions'
 import { getPscSummary } from '@/lib/server/repository'
 import { refreshRelatedPartyScreening } from '@/lib/server/related-party-screening'
@@ -57,10 +58,12 @@ export async function POST() {
     const initialSnapshot = await getSanctionsSnapshot()
 
     // 鈹€鈹€ Sanctions re-check 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-    const [sellerSanction, vesselSanction, related] = await Promise.all([
+    const sellerDomain = trade.last_screening_attempt?.sellerDomain ?? trade.last_complete_screening?.sellerDomain
+    const [sellerSanction, vesselSanction, related, industry] = await Promise.all([
       checkSanctions(trade.seller_name),
       checkSanctions(trade.vessel_name, trade.vessel_imo, 'vessel'),
       refreshRelatedPartyScreening(trade.seller_name),
+      checkFraudAlerts(trade.seller_name, sellerDomain),
     ])
     const sanctionsSnapshot = await finishSanctionsSnapshot(initialSnapshot)
     if (sanctionsSnapshot.status !== 'current') {
@@ -68,6 +71,8 @@ export async function POST() {
       related.check.issues.push(`Required sanctions snapshot is ${sanctionsSnapshot.status}.`)
     }
     const issues = [...related.check.issues]
+    if (industry.incomplete) issues.push('Industry check incomplete.')
+    const reportedDomain = industry.status === 'domain_match'
     if (sellerSanction.status === 'degraded') issues.push('Seller sanctions check incomplete.')
     if (vesselSanction.status === 'degraded') issues.push('Vessel sanctions check incomplete.')
     const priorMatches = trade.last_screening_attempt?.relatedPartyCheck?.potentialMatches ?? []
@@ -112,9 +117,9 @@ export async function POST() {
     // 鈹€鈹€ Derive new overall risk (simplified: sanctions-only escalation) 鈹€鈹€鈹€鈹€鈹€
     const RISK_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
     let newRisk = trade.last_overall_risk
-    if (sellerSanction.listed || vesselSanction.listed) {
+    if (reportedDomain || sellerSanction.listed || vesselSanction.listed) {
       newRisk = 'critical'
-    } else if (sellerSanction.potentialMatch || vesselSanction.potentialMatch || related.flags.length || (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0))) {
+    } else if (industry.flagged || sellerSanction.potentialMatch || vesselSanction.potentialMatch || related.flags.length || (livePscDetentions != null && livePscDetentions > (trade.last_psc_detentions ?? 0))) {
       // PSC detention escalates to at least high
       if ((RISK_ORDER[newRisk] ?? 3) > RISK_ORDER['high']) newRisk = 'high'
     }
@@ -130,13 +135,15 @@ export async function POST() {
     }
 
     const hasSanctionMatch = sellerSanction.listed || vesselSanction.listed
-    // A refresh only reassesses sanctions, related parties and PSC.
+    // A refresh only reassesses industry notices, sanctions, related parties and PSC.
     const previous = trade.last_complete_screening ?? trade.last_screening_attempt
     const retainedAssessment = previous?.retainedAssessment ?? {
       verdict: previous?.verdict === 'block' ? 'block' as const : 'review' as const,
       reasons: ['Original risk evidence is not recorded. Run a full trade check to reassess.'],
     }
     const nameMatchSources = [
+      ...(reportedDomain ? [`Submitted domain ${sellerDomain} matches a reported website.`]
+        : industry.flagged ? ['Industry notice name match or conflicting evidence. Verify identity.'] : []),
       ...(sellerSanction.potentialMatch ? sellerSanction.sources.map(source => `Seller name resembles an entry in ${source}.`) : []),
       ...(vesselSanction.potentialMatch ? vesselSanction.sources.map(source => `Vessel name resembles an entry in ${source}.`) : []),
     ]
@@ -144,8 +151,8 @@ export async function POST() {
       || retainedAssessment.verdict === 'review' || (livePscDetentions ?? 0) > 0
     const attempt: TradeScreeningAttempt = {
       checkedAt: new Date().toISOString(), relatedPartyCheck: related.check, issues, sanctionsSnapshot,
-      retainedAssessment, nameMatchSources,
-      verdict: hasSanctionMatch || retainedAssessment.verdict === 'block' ? 'block' : review ? 'review' : 'safe',
+      retainedAssessment, nameMatchSources, sellerDomain,
+      verdict: reportedDomain || hasSanctionMatch || retainedAssessment.verdict === 'block' ? 'block' : review ? 'review' : 'safe',
     }
     const { rowCount } = await db.query(
       `WITH updated AS (

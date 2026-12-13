@@ -1,3 +1,4 @@
+import { site, jsonLd } from '@/lib/public-site'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
@@ -7,6 +8,7 @@ import type { SanctionStatus, RiskLevel } from '@/lib/types'
 import { getFeaturedEntities, type FeaturedRow } from '@/lib/server/repository'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   title: 'ETI Verify — Energy Trade Intelligence & Counterparty Screening',
   description:
     'Screen companies, vessels, and terminals against sanctions lists, AIS data, and registry records. Check domain fraud risk via WHOIS and spoofing detection. Trade-level risk in seconds.',
@@ -298,6 +300,15 @@ export default function HomePage() {
   return (
     <>
       <Header />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'Organization', '@id': site + '/#publisher', name: 'ETI Verify', url: site, email: 'support@etiverify.com' },
+          { '@type': 'WebSite', name: 'ETI Verify', url: site, publisher: { '@id': site + '/#publisher' } },
+          { '@type': 'WebApplication', name: 'ETI Verify', url: site, applicationCategory: 'BusinessApplication',
+            description: 'Company, vessel and trade screening for energy traders.', publisher: { '@id': site + '/#publisher' } },
+        ],
+      }) }} />
       <main style={{ minHeight: '100vh' }}>
         {/* Hero / Search Section */}
         <section
@@ -891,10 +902,15 @@ export default function HomePage() {
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-on-accent)', marginBottom: 'var(--space-3)' }}>Resources</h4>
                 <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {['Documentation', 'Compliance Guide', 'Changelog'].map((item) => (
-                    <li key={item}>
-                      <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{item}</span>
-                    </li>
+                  {[
+                    ['/check/company-blacklist', 'Company blacklist check'],
+                    ['/guides/fake-trading-company', 'Spot a fake trading company'],
+                    ['/check/tank-storage-blacklist', 'Tank storage blacklist'],
+                    ['/guides/how-we-verify', 'How we verify'],
+                    ['/zh/check/company-blacklist', '中文贸易防骗指南'],
+                    ['/case', 'Enforcement cases'],
+                  ].map(([href, label]) => (
+                    <li key={href}><Link style={{ fontSize: '13px', color: 'var(--text-secondary)' }} href={href}>{label}</Link></li>
                   ))}
                 </ul>
               </div>

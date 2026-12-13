@@ -1,0 +1,23 @@
+.guide { font-family: system-ui, sans-serif; max-width: 1120px; margin: auto; padding: 24px clamp(18px,4vw,48px) 80px; color: var(--text-secondary); line-height: 1.7; overflow-wrap: anywhere; }
+.guide nav { display: flex; justify-content: space-between; margin-bottom: 36px; }
+.guide a { color: var(--accent-primary); text-underline-offset: 4px; }
+.guide a:hover { text-decoration: underline; }
+.grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(300px,1fr); align-items: start; gap: 5%; }
+.guide h1, .guide h2, .guide strong { font-family: inherit; color: var(--text-primary); }
+.guide h1 { margin: 16px 0; font-size: clamp(32px,4vw,50px); line-height: 1.14; letter-spacing: -0.035em; }
+.guide h2 { font-size: 22px; margin: 32px 0 14px; }
+.guide p { margin: 10px 0; }
+.guide small { color: var(--text-secondary); font-family: ui-monospace, monospace; font-size: 13px; }
+.lead { font-size: 18px; }
+.guide ol { padding-left: 1.4rem; list-style: decimal; }
+.guide li { padding-left: 8px; margin: 12px 0; }
+.guide li::marker { color: var(--accent-primary); font-weight: 700; }
+.guide aside { border-left: 3px solid var(--accent-amber); padding: 4px 18px; margin-top: 26px; }
+.lookup { padding: 24px; background: var(--bg-elevated); border: 1px solid var(--border-solid); border-radius: 14px; font-size: 14px; }
+.lookup h2 { margin-top: 0; }
+.lookup form > div { display: flex; gap: 8px; margin: 6px 0 16px; }
+.lookup input, .lookup button { border: 1px solid var(--border-solid); border-radius: 8px; padding: 12px; font: inherit; }
+.lookup input { width: 100%; min-width: 0; background: var(--bg-primary); color: var(--text-primary); }
+.lookup button { cursor: pointer; background: var(--accent-primary); color: #02111e; font-weight: 700; flex-shrink: 0; }
+.links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(285px,100%),1fr)); gap: 12px 24px; }
+@media (max-width: 790px) { .grid { grid-template-columns: minmax(0,1fr); gap: 24px; } .lookup { padding: 18px; } }

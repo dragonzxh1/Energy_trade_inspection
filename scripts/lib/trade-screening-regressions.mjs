@@ -125,14 +125,36 @@ export async function verifyMonitorVerdicts(database, request, seller) {
     VALUES ('eti-monitor-fraud','fixture','Fixture fraud notice','https://fixture.invalid',$1,'fixture')`,[seller])
   try {
     const trade = await (await request('/api/trade',{seller,vessel})).json()
-    assert.ok(trade.flags.some(f => f.code === 'KNOWN_FRAUD_ALERT'))
-    assert.equal(trade.verdict,'block')
+    assert.ok(trade.flags.some(f => f.code === 'FRAUD_REVIEW'))
+    assert.equal(trade.verdict,'review')
     await request('/api/watchlist/trades',{sellerName:seller,vesselName:vessel,tradeSessionId:trade.id})
     await request('/api/watchlist/trades/refresh',{})
     const latest = await search()
-    assert.equal(latest.last_complete_screening.verdict,'block')
-    assert.equal(latest.last_complete_screening.retainedAssessment.verdict,'block')
-    assert.match(latest.last_complete_screening.retainedAssessment.reasons.join(' '),/fraud|blacklist/i)
+    assert.equal(latest.last_complete_screening.verdict,'review')
+    assert.match(latest.last_complete_screening.nameMatchSources.join(' '), /industry notice/i)
+    await database.query("UPDATE fraud_alerts SET source='hidden' WHERE id='coverage-c'")
+    try {
+      const partial = await (await request('/api/trade',{seller,vessel})).json()
+      assert.ok(partial.flags.some(f => f.code === 'FRAUD_CHECK_INCOMPLETE'))
+      assert.ok(partial.flags.some(f => f.code === 'FRAUD_REVIEW'))
+      assert.equal(partial.verdict, 'review')
+    } finally {
+      await database.query("UPDATE fraud_alerts SET source='fuelscamalert' WHERE id='coverage-c'")
+    }
+    await database.query('ALTER TABLE fraud_alerts RENAME TO eti_hidden_industry')
+    try {
+      await request('/api/watchlist/trades/refresh',{})
+      const failed = await search()
+      assert.deepEqual(failed.last_complete_screening,latest.last_complete_screening)
+      assert.match(failed.last_screening_attempt.issues.join(' '),/industry check incomplete/i)
+      assert.equal(failed.last_screening_attempt.verdict,'review')
+    } finally {
+      await database.query('ALTER TABLE eti_hidden_industry RENAME TO fraud_alerts')
+    }
+    await database.query("UPDATE fraud_alerts SET suspicious_domain='reported.invalid' WHERE id='eti-monitor-fraud'")
+    await database.query(`UPDATE watched_trades SET last_screening_attempt=last_screening_attempt || '{"sellerDomain":"reported.invalid"}'::jsonb WHERE id=$1`,[latest.id])
+    await request('/api/watchlist/trades/refresh',{})
+    assert.equal((await search()).last_complete_screening.verdict,'block')
     await database.query('UPDATE watched_trades SET last_screening_attempt=NULL,last_complete_screening=NULL WHERE id=$1',[latest.id])
     const { rows: [user] } = await database.query("SELECT plan FROM users WHERE id='eti-acceptance'")
     try {

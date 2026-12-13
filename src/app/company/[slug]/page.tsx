@@ -1,3 +1,4 @@
+import { site } from '@/lib/public-site'
 ﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!company) return { title: 'Entity Not Found' }
   const tier = getScoreTier(company.authenticityScore)
   return {
+    alternates: { canonical: site + '/company/' + encodeURIComponent(company.slug || slug) },
     title: `${company.name} — Sanction Status & Verification`,
     description: `${company.name} (${company.registrationNumber}) — ${tier}. Authenticity score: ${company.authenticityScore}/100. Sanction status: ${company.sanctionStatus.replace('_', ' ')}. Registered in ${company.country}.`,
     openGraph: {
@@ -749,12 +751,12 @@ export default async function CompanyPage({ params }: PageProps) {
   if (!company) notFound()
 
   const tier    = getScoreTier(company.authenticityScore)
-  const appUrl  = process.env.NEXT_PUBLIC_APP_URL ?? 'https://energytradeinspection.com'
+  const appUrl  = site
   const plan    = session?.user?.plan ?? 'free'
   const isExternalEntity = /^(gleif:|oc:|zefix:|acra:|ch:)/.test(company.id)
   const scoreNote = isExternalEntity
     ? `Score based on ${company.dataSource.join(' + ')} data`
-    : 'Score based on Phase 1 available data (max 75)'
+    : '100-point scale. The 25-point trading history component is pending in Phase 1.'
   // F3 unlocked for Starter+ (authenticated, paid plan)
   const f3Unlocked = !!session?.user && plan !== 'free'
   const lockReason = !session?.user ? 'guest' : 'free'

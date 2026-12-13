@@ -98,13 +98,19 @@ async function assertUnauthorized(cookie = '') {
   assert.equal(response.status, 401)
 }
 
-async function request(route, data, expectedStatus = 200) {
+async function request(route, data, expectedStatus = 200, retry = true) {
   const response = await fetch(new URL(route, baseUrl), {
     method: data ? 'POST' : 'GET',
     headers: data instanceof FormData ? { cookie: sessionCookie } : { cookie: sessionCookie, 'content-type': 'application/json' },
     body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(90_000),
   })
+  // The full local suite can exceed the production proxy's one-minute window.
+  const delay = Number(response.headers.get('retry-after'))
+  if (retry && response.status === 429 && expectedStatus !== 429 && delay > 0 && delay <= 60) {
+    await new Promise(resolve => setTimeout(resolve, delay * 1000 + 500))
+    return request(route, data, expectedStatus, false)
+  }
   assert.equal(response.status, expectedStatus, `${route}: ${response.status}`)
   return response
 }
@@ -170,6 +176,10 @@ try {
      (id,entity_type,name,normalized_name,slug,country,jurisdiction_flag,sanction_status,authenticity_score,risk_level,score_breakdown_json,metadata_json,last_verified)
      VALUES ('eti-acceptance-seller','company',$1,lower($1),'fixture-maritime','sg','sg','not_listed',90,'low','{}',$2,NOW())`,
     [seller, { directors: [{ name: party }], beneficial_owners: [] }])
+  await database.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,list_type,suspicious_domain,official_url)
+    VALUES ('coverage-a','storagespoofing','A','https://a.invalid','Xylotank','xylotank','blacklist','xylotank.invalid',null),
+           ('coverage-b','storagespoofing','B','https://b.invalid','Zyloquay','zyloquay','whitelist',null,'https://zyloquay.invalid'),
+           ('coverage-c','fuelscamalert','C','https://c.invalid','Qwertport','qwertport','blacklist',null,null)`)
   await sync(initial, 0, '20251231000000-test')
   await sync(initial.filter(row => row[0] !== 'withdrawn'), 0)
   assert.match(await sync(initial.filter(row => row[0] !== 'NK-2Qo8ydZ5zPR5Se5GidfVsG'), 1, '20260102000000-test'), /un_sc_sanctions/)

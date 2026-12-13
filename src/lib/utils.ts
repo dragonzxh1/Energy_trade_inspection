@@ -102,13 +102,12 @@ export function buildCompanyNarrative(company: Company): string {
 
   // Score
   const tier = getScoreTier(company.authenticityScore)
-  const maxPhase1 = 75
   if (company.authenticityScore >= 60) {
-    parts.push(`The platform assigns an authenticity score of ${company.authenticityScore}/${maxPhase1} (Phase 1 data), rated "${tier}". Core registration and asset details are on record.`)
+    parts.push(`The platform assigns an authenticity score of ${company.authenticityScore}/100, rated "${tier}". Core registration and asset details are on record.`)
   } else if (company.authenticityScore >= 30) {
-    parts.push(`The authenticity score of ${company.authenticityScore}/${maxPhase1} (Phase 1 data) is rated "${tier}". Some verification dimensions are incomplete.`)
+    parts.push(`The authenticity score of ${company.authenticityScore}/100 is rated "${tier}". Some verification dimensions are incomplete.`)
   } else {
-    parts.push(`The authenticity score of ${company.authenticityScore}/${maxPhase1} (Phase 1 data) is rated "${tier}". Insufficient data is available to fully verify this entity.`)
+    parts.push(`The authenticity score of ${company.authenticityScore}/100 is rated "${tier}". Insufficient data is available to fully verify this entity.`)
   }
 
   // Directors

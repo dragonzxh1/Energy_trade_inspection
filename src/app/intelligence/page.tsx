@@ -11,10 +11,15 @@ import { countSeoContent, listPublishedIntelligenceContent } from '@/lib/server/
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  const hasContent = await countSeoContent({ types: ['market_brief', 'commodity_update', 'intelligence_article'], published: true, internal_only: false })
+  return {
+  alternates: { canonical: '/intelligence' },
+  robots: { index: hasContent > 0 && !Object.keys(await searchParams).length, follow: true },
   title: 'Market Intelligence',
   description:
     'Energy market intelligence for crude, diesel, LNG, shipping, and sanctions. Structured for traders and compliance teams.',
+  }
 }
 
 interface PageProps {

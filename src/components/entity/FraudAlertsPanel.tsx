@@ -1,7 +1,7 @@
 import type { FraudAlertRow } from '@/lib/server/repository'
 
 interface Props {
-  alerts: FraudAlertRow[]
+  alerts: FraudAlertRow[] | null
 }
 
 // Source key → display label map (UI-SPEC §1 Source badge)
@@ -37,22 +37,23 @@ const sectionTitle: React.CSSProperties = {
 }
 
 export default function FraudAlertsPanel({ alerts }: Props) {
+  if (!alerts) return <p>Industry name check incomplete. Verify independently.</p>
   if (alerts.length === 0) {
     return (
       <div style={card}>
         <p style={sectionTitle}>Fraud Alerts</p>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', textAlign: 'center', padding: 'var(--space-8) 0' }}>
-          No fraud alerts on record for this entity.
+          No matching industry notices found.
         </p>
         <p style={{ color: 'var(--text-muted)', fontSize: '12px', textAlign: 'center', marginTop: 'var(--space-2)' }}>
-          Covers Rotterdam Port Blacklist, FuelScamAlert, Ametheus, and other industry sources.
+          A missing entry does not establish identity or rule out impersonation.
         </p>
       </div>
     )
   }
 
   const blacklistCount = alerts.filter((a) => a.list_type === 'blacklist').length
-  const titleText = blacklistCount > 0 ? `Fraud Alerts (${blacklistCount})` : 'Fraud Alerts'
+  const titleText = blacklistCount > 0 ? `Industry name matches (${blacklistCount})` : 'Fraud Alerts'
 
   return (
     <div style={card}>
@@ -109,7 +110,7 @@ export default function FraudAlertsPanel({ alerts }: Props) {
 
               {/* Row 2: fraud type + reported date */}
               <p style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '4px' }}>
-                {fraudTypeLabel ? `${fraudTypeLabel} \u00b7 ` : ''}Reported {reportedDate}
+                {fraudTypeLabel ? `${fraudTypeLabel} \u00b7 ` : ''}Synced {reportedDate}
               </p>
 
               {/* Row 3 (conditional): description */}
@@ -124,20 +125,9 @@ export default function FraudAlertsPanel({ alerts }: Props) {
                 </p>
               )}
 
-              {/* Row 4 (conditional): scam URL */}
-              {alert.scam_url && (
-                <p style={{ fontSize: '11px', marginTop: '4px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Fake site: </span>
-                  <a
-                    href={alert.scam_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}
-                  >
-                    {alert.scam_url}
-                  </a>
-                </p>
-              )}
+              {alert.suspicious_domain && <p>Reported website · <code>{alert.suspicious_domain}</code></p>}
+              {alert.official_url && <p>Directory website · {alert.official_url}</p>}
+              <a href={alert.source_url} rel="noopener noreferrer" target="_blank">View industry source</a>
             </div>
 
             {/* Right column: list_type badge */}
@@ -153,7 +143,7 @@ export default function FraudAlertsPanel({ alerts }: Props) {
                   padding:         '2px 6px',
                   borderRadius:    '4px',
                 }}>
-                  BLACKLIST
+                  NAME MATCH · REVIEW
                 </span>
               ) : (
                 <span style={{
@@ -166,7 +156,7 @@ export default function FraudAlertsPanel({ alerts }: Props) {
                   padding:         '2px 6px',
                   borderRadius:    '4px',
                 }}>
-                  WHITELIST
+                  DIRECTORY ENTRY
                 </span>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { INTELLIGENCE_CONTENT_TYPES } from '@/lib/intelligence'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -5,15 +6,18 @@ import Header from '@/components/layout/Header'
 import { formatContentSubtypeLabel, formatContentTypeLabel, getCommodityMeta } from '@/lib/intelligence'
 import { getSeoContentBySlug } from '@/lib/server/seo-repository'
 
+const isArticle = (type: string) => INTELLIGENCE_CONTENT_TYPES.some(t => t === type)
+
 interface PageProps {
   params: Promise<{ commodity: string; slug: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params
+  const { commodity, slug } = await params
   const content = await getSeoContentBySlug(slug)
-  if (!content) return { title: 'Intelligence not found' }
+  if (!content?.published || content.internal_only || content.commodity !== commodity || !getCommodityMeta(commodity) || !isArticle(content.content_type)) notFound()
   return {
+    alternates: { canonical: '/intelligence/' + commodity + '/' + encodeURIComponent(slug) },
     title: content.title,
     description: content.meta_description ?? content.why_it_matters ?? 'Energy market intelligence by ETI Verify.',
   }
@@ -36,7 +40,7 @@ export default async function IntelligenceDetailPage({ params }: PageProps) {
   const content = await getSeoContentBySlug(slug)
   const commodityMeta = getCommodityMeta(commodity)
 
-  if (!content || !content.published || content.internal_only) notFound()
+  if (!content || !content.published || content.internal_only || !isArticle(content.content_type)) notFound()
   if (!commodityMeta || content.commodity !== commodityMeta.slug) notFound()
 
   return (

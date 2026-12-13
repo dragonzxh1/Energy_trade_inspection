@@ -11,6 +11,7 @@ export default function HeaderNav({ user, plan }: HeaderNavProps) {
 
   const links: { href: string; label: string }[] = [
     { href: '/search', label: 'Database' },
+    { href: '/check/company-blacklist', label: 'Fraud checks' },
     { href: '/pricing', label: 'Pricing' },
     ...(plan !== 'free' ? [{ href: '/screen', label: 'Screen' }] : []),
     ...(plan !== 'free' ? [{ href: '/trade', label: 'Trade' }] : []),

@@ -1,0 +1,60 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import Header from '@/components/layout/Header'
+import { guides, references, reviewed } from '@/lib/guides'
+import { site, jsonLd } from '@/lib/public-site'
+import IndustryCheck from './IndustryCheck'
+import styles from './guide.module.css'
+
+function guideFor(path: string) {
+  return guides.find(g => g.path === path) ?? notFound()
+}
+
+export function guideMetadata(path: string, zh: boolean): Metadata {
+  const [title, description] = guideFor(path)[zh ? 'zh' : 'en']
+  const en = site + path
+  const cn = site + '/zh' + path
+  return {
+    title, description,
+    alternates: { canonical: zh ? cn : en, languages: { en, 'zh-Hans': cn, 'x-default': en } },
+    openGraph: { title, description, type: 'article', url: zh ? cn : en, locale: zh ? 'zh_CN' : 'en_US' },
+  }
+}
+
+export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
+  const guide = guideFor(path)
+  const lang = zh ? 'zh' : 'en'
+  const prefix = zh ? '/zh' : ''
+  const [title, answer, ...steps] = guide[lang]
+  const example = steps.pop()
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'Article', headline: title, description: answer,
+    mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
+    author: { '@type': 'Organization', name: 'ETI Verify', url: site },
+    citation: guide.sources.map(key => references[key][1]),
+  }
+  return <>
+    <Header />
+    <main className={styles.guide} lang={zh ? 'zh-Hans' : 'en'}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
+      <nav><a href="/">ETI Verify</a><a href={(zh ? '' : '/zh') + path} hrefLang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '简体中文'}</a></nav>
+      <div className={styles.grid}>
+        <article>
+          <small>{zh ? '贸易防骗指南' : 'Trade fraud guide'} · ETI Verify · <time dateTime={reviewed}>{reviewed}</time></small>
+          <h1>{title}</h1>
+          <p className={styles.lead}>{answer}</p>
+          <h2>{zh ? '核验步骤' : 'What to verify'}</h2>
+          <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
+          <aside><strong>{zh ? '假设案例' : 'Illustrative example'}</strong><p>{example}</p></aside>
+        </article>
+        <IndustryCheck zh={zh} />
+      </div>
+      <h2>{zh ? '原始来源与核验渠道' : 'Sources and verification channels'}</h2>
+      {guide.sources.map(k => <p key={k}><a href={references[k][1]}>{references[k][0]} ↗</a></p>)}
+      <p>{zh ? '如需纠错，请附上公开来源和页面地址，勿发送证件或合同。' : 'For corrections, include a public source and this page URL. Omit personal documents and contracts.'} <a href="mailto:support@etiverify.com">support@etiverify.com</a></p>
+      <a href="/case">{zh ? '查阅制裁执法案例（英文）' : 'Explore sanctions enforcement cases'} →</a>
+      <h2>{zh ? '相关问题' : 'Related checks'}</h2>
+      <div className={styles.links}>{guides.filter(g => g !== guide).map(g => <a key={g.path} href={prefix + g.path}>{g[lang][0]} →</a>)}</div>
+    </main>
+  </>
+}

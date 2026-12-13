@@ -4,19 +4,14 @@ import Header from '@/components/layout/Header'
 import CheckoutButton from '@/components/pricing/CheckoutButton'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/pricing' },
   title: 'Pricing — Energy Trade Inspection',
-  description: 'Transparent pricing for energy trade compliance. From free sanction checks to full enterprise screening.',
+  description: 'Free includes 5 sanction checks per month. Starter includes 100 queries per month and PDF export. Professional includes unlimited queries.',
 }
 
 const check = (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M3 8l3.5 3.5L13 4.5" stroke="var(--status-clear)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const dash = (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path d="M4 8h8" stroke="var(--text-muted)" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 )
 
@@ -78,7 +73,7 @@ export default function PricingPage() {
           <PlanCard
             name="Free"
             price="$0"
-            description="5 sanction checks per month. No credit card required."
+            description="5 sanction checks per month. PDF export and trade checks require a paid plan."
             features={ALL_FEATURES.map((label, i) => ({ label, included: i < 5 }))}
           >
             <Link
@@ -238,10 +233,10 @@ function PlanCard({
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', flexGrow: 1 }}>
-        {features.map((f) => (
+        {features.filter(f => f.included).map((f) => (
           <div key={f.label} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-            <span style={{ flexShrink: 0 }}>{f.included ? check : dash}</span>
-            <span style={{ color: f.included ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: '13px' }}>
+            <span style={{ flexShrink: 0 }}>{check}</span>
+            <span style={{ color: 'var(--text-primary)', fontSize: '13px' }}>
               {f.label}
             </span>
           </div>

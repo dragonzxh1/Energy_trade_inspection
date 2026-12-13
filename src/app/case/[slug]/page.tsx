@@ -2,95 +2,27 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getSeoContentBySlug, incrementPageViews } from '@/lib/server/seo-repository'
-import type { SeoContent } from '@/lib/server/seo-repository'
-import fs from 'fs'
-import path from 'path'
+import { cache } from 'react'
+import { site, jsonLd } from '@/lib/public-site'
 
 interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 86400
+export const dynamic = 'force-dynamic'
 
-interface RawSeed {
-  slug: string
-  title: string
-  year: number
-  entities: string[]
-  industry_focus: string
-  amount_usd: number | null
-  source_kind: string
-  source_urls: string[]
-  verified_facts: string[]
-  risk_types: string[]
-  legal_disclaimer: string
-}
-
-function getSeedBySlug(slug: string): RawSeed | undefined {
-  const seedPath = path.join(process.cwd(), 'data', 'seed-cases.json')
-  const seeds = JSON.parse(fs.readFileSync(seedPath, 'utf8')) as RawSeed[]
-  return seeds.find((s) => s.slug === slug)
-}
-
-function seedToContent(seed: RawSeed): SeoContent {
-  return {
-    id: '',
-    content_type: 'case_study',
-    slug: seed.slug,
-    title: seed.title,
-    year: seed.year,
-    verified_facts: seed.verified_facts.map((f, i) => ({ fact: f, source_index: i < seed.source_urls.length ? i : 0 })),
-    source_urls: seed.source_urls,
-    source_level: 'official',
-    source_kind: seed.source_kind,
-    risk_types: seed.risk_types,
-    entities: seed.entities,
-    industry_focus: seed.industry_focus,
-    amount_usd: seed.amount_usd,
-    legal_disclaimer: seed.legal_disclaimer,
-    narrative: null,
-    meta_description: null,
-    meta_keywords: null,
-    faq: null,
-    structured_data: null,
-    published: true,
-    indexed_at: null,
-    page_views: 0,
-    created_at: new Date(),
-    updated_at: new Date(),
-    commodity: null,
-    subcommodity: null,
-    region: null,
-    content_subtype: null,
-    source_channel: null,
-    source_message_id: null,
-    source_file_hash: null,
-    source_file_name: null,
-    source_published_at: null,
-    parser_confidence: null,
-    review_status: 'reviewed',
-    distribution_status: 'distributed',
-    language_variants: null,
-    source_document_json: null,
-    key_facts: null,
-    why_it_matters: null,
-    internal_only: false,
-  }
-}
-
-export async function generateStaticParams() {
-  const seedPath = path.join(process.cwd(), 'data', 'seed-cases.json')
-  const seeds = JSON.parse(fs.readFileSync(seedPath, 'utf8')) as { slug: string }[]
-  return seeds.map((s) => ({ slug: s.slug }))
-}
+const publicCase = cache(async (slug: string) => {
+  const content = await getSeoContentBySlug(slug)
+  if (!content?.published || content.internal_only || content.content_type !== 'case_study') notFound()
+  return content
+})
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params
-  const seed = getSeedBySlug(slug)
-  if (!seed) return { title: 'Case Not Found' }
+  const content = await publicCase((await params).slug)
   return {
-    title: seed.title,
-    description: `${seed.title} — OFAC sanctions case (${seed.year}). ETI Verify risk intelligence.`,
+    title: content.title,
+    alternates: { canonical: site + '/case/' + encodeURIComponent(content.slug) },
+    description: content.meta_description ?? content.title + ' — ETI Verify enforcement case.',
   }
 }
 
@@ -118,22 +50,7 @@ function RiskTag({ tag }: { tag: string }) {
 
 export default async function CasePage({ params }: PageProps) {
   const { slug } = await params
-  let content: SeoContent | null = null
-
-  try {
-    content = await getSeoContentBySlug(slug)
-  } catch {
-    // DB unavailable at build time — fall through to seed JSON
-  }
-
-  // Fallback to seed JSON if not yet in DB (build time or pre-seed)
-  if (!content) {
-    const seed = getSeedBySlug(slug)
-    if (!seed) notFound()
-    content = seedToContent(seed)
-  }
-
-  if (!content.published) notFound()
+  const content = await publicCase(slug)
 
   // Fire-and-forget page view increment
   try {
@@ -146,9 +63,12 @@ export default async function CasePage({ params }: PageProps) {
 
   return (
     <>
-      {content.structured_data && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(content.structured_data) }} />
-      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(content.structured_data ?? {
+        '@context': 'https://schema.org', '@type': 'Article', headline: content.title,
+        mainEntityOfPage: site + '/case/' + encodeURIComponent(slug),
+        author: { '@type': 'Organization', name: 'ETI Verify', url: site },
+        citation: content.source_urls, dateModified: content.updated_at,
+      }) }} />
 
       <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
         {/* Breadcrumb */}
@@ -159,6 +79,7 @@ export default async function CasePage({ params }: PageProps) {
           {' / '}
           <span style={{ color: 'var(--text-secondary)' }}>{content.title}</span>
         </nav>
+        <Link href="/guides/how-we-verify">How we distinguish industry warnings from sanctions →</Link>
 
         {/* Hero */}
         <div style={{ marginBottom: 'var(--space-6)' }}>

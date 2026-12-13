@@ -23,8 +23,6 @@ const TIER_LABELS: Record<ScoreTier, string> = {
 export default function ScoreGauge({ score, tier, breakdown, showBreakdown }: ScoreGaugeProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [animated, setAnimated] = useState(false)
-  const [displayScore, setDisplayScore] = useState(0)
-
   // Animate gauge on first visibility (skip if reduced motion is preferred)
   useEffect(() => {
     const el = containerRef.current
@@ -32,7 +30,6 @@ export default function ScoreGauge({ score, tier, breakdown, showBreakdown }: Sc
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setAnimated(true)
-      setDisplayScore(score)
       return
     }
 
@@ -49,23 +46,7 @@ export default function ScoreGauge({ score, tier, breakdown, showBreakdown }: Sc
     return () => observer.disconnect()
   }, [score])
 
-  // Count-up animation when gauge becomes visible
-  useEffect(() => {
-    if (!animated) return
-    const duration = 1200
-    const start = performance.now()
-    let raf = 0
-    function tick(now: number) {
-      const progress = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setDisplayScore(Math.round(eased * score))
-      if (progress < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [animated, score])
-
-  const offset = animated ? getGaugeOffset(score) : GAUGE_CIRCUMFERENCE
+  const offset = getGaugeOffset(score)
   const strokeColor = getRiskColor(getRiskLevel(score))
   const cx = GAUGE_RADIUS + 8  // 8px padding
   const cy = GAUGE_RADIUS + 8
@@ -129,7 +110,7 @@ export default function ScoreGauge({ score, tier, breakdown, showBreakdown }: Sc
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {displayScore}
+            {score}
           </span>
           <span style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
             / 100

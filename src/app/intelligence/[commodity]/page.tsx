@@ -16,6 +16,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta = getCommodityMeta(commodity)
   if (!meta) return { title: 'Commodity intelligence' }
   return {
+    alternates: { canonical: '/intelligence/' + meta.slug },
+    robots: { index: (await getPublishedIntelligenceByCommodity(meta.slug, 1)).length > 0, follow: true },
     title: `${meta.label} Intelligence`,
     description: `Latest ${meta.label.toLowerCase()} market intelligence, shipment updates, and trader-focused risk analysis.`,
   }

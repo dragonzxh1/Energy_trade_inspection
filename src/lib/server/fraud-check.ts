@@ -22,64 +22,60 @@ export interface FraudAlert {
   list_type: 'blacklist' | 'whitelist'
   fraud_type: string | null
   description: string | null
-  scam_url: string | null
+  suspicious_domain: string | null
+  official_url: string | null
 }
 
 export interface FraudCheckResult {
-  /** True if found on any blacklist. */
+  status: 'clear' | 'review' | 'domain_match' | 'incomplete'
+  incomplete: boolean
+  synced: Date | null
   flagged: boolean
-  /** True if found on a verified whitelist (e.g., Rotterdam Port Whitelist). */
   whitelisted: boolean
-  /** All matching fraud alerts (includes both blacklist and whitelist). */
   alerts: FraudAlert[]
 }
 
-const SIMILARITY_THRESHOLD = 0.45  // same threshold as entity search
+export async function industryCoverage() {
+  const { rows: [row] } = await db.query<{ synced: Date | null, complete: boolean }>(`
+    SELECT min(latest) AS synced, count(latest) = 3 AS complete
+    FROM (
+      SELECT max(synced_at) AS latest FROM fraud_alerts
+      WHERE (source='storagespoofing' AND list_type='blacklist' AND suspicious_domain IS NOT NULL)
+        OR (source='storagespoofing' AND list_type='whitelist' AND official_url IS NOT NULL)
+        OR (source='fuelscamalert' AND list_type='blacklist')
+      GROUP BY source, list_type
+    ) sources`)
+  return row
+}
 
-export async function checkFraudAlerts(
-  name: string
-): Promise<FraudCheckResult> {
-  const empty: FraudCheckResult = { flagged: false, whitelisted: false, alerts: [] }
-
-  if (!name || name.trim().length < 2) return empty
-
+export async function checkFraudAlerts(name: string, sellerDomain?: string): Promise<FraudCheckResult> {
   const normalized = normalizeEntityName(name, true)
-  if (!normalized || normalized.length < 2) return empty
-
+  const domain = sellerDomain?.trim().toLowerCase().replace(/^www\./, '') || null
+  const incomplete: FraudCheckResult = { status: 'incomplete', incomplete: true, synced: null, flagged: false, whitelisted: false, alerts: [] }
+  if (normalized.length < 2 && !domain) return incomplete
   try {
-    const { rows } = await db.query<FraudAlert & { sim: number }>(
-      `SELECT
-         source,
-         source_name,
-         source_url,
-         company_name,
-         list_type,
-         fraud_type,
-         description,
-         scam_url,
-         GREATEST(
-           similarity(normalized_name, $1),
-           word_similarity($1, normalized_name)
-         ) AS sim
-       FROM fraud_alerts
-       WHERE
-         normalized_name % $1
-         OR $1 %> normalized_name
-       ORDER BY sim DESC
-       LIMIT 10`,
-      [normalized]
-    )
-
-    const hits = rows.filter((r) => r.sim >= SIMILARITY_THRESHOLD)
-    if (hits.length === 0) return empty
-
-    const alerts: FraudAlert[] = hits.map(({ sim: _sim, ...r }) => r)
-    const flagged = alerts.some((a) => a.list_type === 'blacklist')
-    const whitelisted = alerts.some((a) => a.list_type === 'whitelist')
-
-    return { flagged, whitelisted, alerts }
+    // Include exact domain evidence independently of the spelling of the seller's name.
+    const { complete, synced } = await industryCoverage()
+    const { rows } = await db.query<FraudAlert & { official_match: boolean }>(
+      `WITH evidence AS (
+         SELECT source, source_name, source_url, company_name, list_type, fraud_type, description,
+                suspicious_domain, official_url,
+                coalesce(regexp_replace(lower(split_part(official_url, '/', 3)), '^www[.]', '') = $2, false)
+                  OR EXISTS (SELECT FROM legitimate_domains WHERE domain = $2 AND $2 = suspicious_domain)
+                  AS official_match,
+                greatest(similarity(normalized_name,$1), word_similarity($1,normalized_name)) AS sim
+         FROM fraud_alerts
+       )
+       SELECT * FROM evidence
+       WHERE suspicious_domain=$2 OR official_match OR (length($1)>=2 AND sim>=0.45)
+       ORDER BY official_match DESC, (suspicious_domain=$2) DESC NULLS LAST, sim DESC, source
+       LIMIT 100`, [normalized, domain])
+    const exact = domain && rows.some(r => r.list_type === 'blacklist' && r.suspicious_domain === domain)
+    const flagged = rows.some(r => r.list_type === 'blacklist')
+    const whitelisted = rows.some(r => r.official_match)
+    const status = exact && !whitelisted ? 'domain_match' : flagged ? 'review' : complete ? 'clear' : 'incomplete'
+    return { status, incomplete: !complete, synced, flagged, whitelisted, alerts: rows }
   } catch {
-    // Never block main flow on fraud lookup failure
-    return empty
+    return incomplete
   }
 }

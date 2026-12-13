@@ -15,13 +15,11 @@ interface PageProps {
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-  const { q } = await searchParams
-  const query = q?.trim() ?? ''
-  if (!query) return { title: 'Browse Database — Energy Trade Inspection' }
+  const params = await searchParams
   return {
-    title: `"${query}" — Search Results`,
-    description: `Sanction status and authenticity scores for counterparties matching "${query}".`,
-    robots: { index: false, follow: false },
+    title: 'Browse Database — Energy Trade Inspection',
+    alternates: { canonical: '/search' },
+    ...(Object.keys(params).length ? { robots: { index: false, follow: false } } : {}),
   }
 }
 

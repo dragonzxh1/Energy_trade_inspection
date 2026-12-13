@@ -23,6 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://etiverify.com'),
   title: {
       default: 'ETI Verify — Energy Trade Intelligence & Screening',
     template: '%s | ETI Verify',
@@ -32,7 +33,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true },
   },
   openGraph: {
     type: 'website',

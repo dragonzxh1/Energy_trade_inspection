@@ -1,3 +1,4 @@
+import { industryCoverage } from './fraud-check'
 ﻿import { randomUUID } from 'node:crypto'
 import type { Company, RiskFlag, SearchResult, SanctionStatus, Terminal, Vessel } from '@/lib/types'
 import { riskLevel } from './scoring'
@@ -434,7 +435,7 @@ export async function searchEntities(query: string, entityType?: string): Promis
       ) AS score
     FROM entities e
     LEFT JOIN entity_aliases a ON a.entity_id = e.id
-    WHERE (
+    WHERE NOT e.is_demo AND (
       e.normalized_name % $1
       OR $1 %> e.normalized_name
       OR a.normalized_alias % $1
@@ -681,7 +682,7 @@ export async function getBrowseEntities(entityType?: string): Promise<BrowseResu
                country, sanction_status, authenticity_score, risk_level,
                registration_number,
                metadata_json->>'vesselType' AS vessel_type
-        FROM entities
+        FROM public_entities
         WHERE ($1::text IS NULL OR entity_type = $1)
         ORDER BY
           CASE sanction_status WHEN 'listed' THEN 0 WHEN 'unknown' THEN 1 ELSE 2 END,
@@ -693,7 +694,7 @@ export async function getBrowseEntities(entityType?: string): Promise<BrowseResu
       [browseType]
     ),
     db.query<{ n: string }>(
-      `SELECT COUNT(*)::text AS n FROM entities WHERE ($1::text IS NULL OR entity_type = $1)`,
+      `SELECT COUNT(*)::text AS n FROM public_entities WHERE ($1::text IS NULL OR entity_type = $1)`,
       [browseType]
     ),
   ])
@@ -707,7 +708,7 @@ export async function getFeaturedEntities(): Promise<FeaturedRow[]> {
       (
         SELECT id, entity_type, name, slug, imo, jurisdiction_flag,
                country, sanction_status, authenticity_score, risk_level
-        FROM entities
+        FROM public_entities
         WHERE sanction_status = 'listed' OR risk_level = 'critical'
         ORDER BY authenticity_score ASC
         LIMIT 3
@@ -716,7 +717,7 @@ export async function getFeaturedEntities(): Promise<FeaturedRow[]> {
       (
         SELECT id, entity_type, name, slug, imo, jurisdiction_flag,
                country, sanction_status, authenticity_score, risk_level
-        FROM entities
+        FROM public_entities
         WHERE sanction_status = 'not_listed' AND risk_level = 'low'
         ORDER BY authenticity_score DESC
         LIMIT 3
@@ -1007,7 +1008,7 @@ export async function getEntityByKey(idOrSlugOrImo: string): Promise<Company | V
   const { rows } = await db.query<EntityRow>(
     `
       SELECT *
-      FROM entities
+      FROM public_entities
       WHERE id = $1 OR slug = $1 OR imo = $1
       LIMIT 1
     `,
@@ -1423,7 +1424,7 @@ export async function createRiskFlag(input: {
 }
 
 export async function entityExists(entityId: string): Promise<boolean> {
-  const result = await db.query('SELECT 1 FROM entities WHERE id = $1 LIMIT 1', [entityId])
+  const result = await db.query('SELECT 1 FROM public_entities WHERE id = $1 LIMIT 1', [entityId])
   return (result.rowCount ?? 0) > 0
 }
 
@@ -1691,7 +1692,7 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
   const { rows: rootRows } = await db.query(
     `SELECT id, name, slug, metadata_json,
             sanction_status
-     FROM entities
+     FROM public_entities
      WHERE id = $1
      LIMIT 1`,
     [entityId]
@@ -1829,7 +1830,7 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
                 WHERE lower(fa.company_name) = lower(e.name)
                   AND fa.list_type = 'blacklist'
               ) AS has_fraud
-       FROM entities e
+       FROM public_entities e
        WHERE e.entity_type = 'vessel'
          AND e.metadata_json->>'imo' = ANY($1::text[])`,
       [imoList]
@@ -2479,7 +2480,8 @@ export interface FraudAlertRow {
   list_type: 'blacklist' | 'whitelist'
   fraud_type: string | null
   description: string | null
-  scam_url: string | null
+  official_url: string | null
+  suspicious_domain: string | null
   synced_at: Date                // UI requires "Reported {date}" display
 }
 
@@ -2487,16 +2489,16 @@ export interface FraudAlertRow {
  * Fetch fraud alerts matching a company name via pg_trgm fuzzy search.
  * Used by FraudAlertsPanel on company detail page (F3 gated in page.tsx).
  */
-export async function getCompanyFraudAlerts(name: string): Promise<FraudAlertRow[]> {
-  if (!name || name.trim().length < 2) return []
+export async function getCompanyFraudAlerts(name: string): Promise<FraudAlertRow[] | null> {
+  if (!name || name.trim().length < 2) return null
   const normalized = normalizeEntityName(name, true)
-  if (!normalized || normalized.length < 2) return []
+  if (!normalized || normalized.length < 2) return null
 
   try {
     const { rows } = await db.query<FraudAlertRow & { sim: number }>(
       `SELECT
          source, source_name, source_url, company_name,
-         list_type, fraud_type, description, scam_url, synced_at,
+         list_type, fraud_type, description, official_url, suspicious_domain, synced_at,
          GREATEST(
            similarity(normalized_name, $1),
            word_similarity($1, normalized_name)
@@ -2509,11 +2511,12 @@ export async function getCompanyFraudAlerts(name: string): Promise<FraudAlertRow
        LIMIT 50`,
       [normalized]
     )
+    if (!rows.length && !(await industryCoverage()).complete) return null
     return rows
       .filter((r) => r.sim >= FRAUD_SIMILARITY_THRESHOLD)
       .map(({ sim: _sim, ...r }) => r)
   } catch {
-    return []
+    return null
   }
 }
 
@@ -2528,14 +2531,14 @@ export async function getCompanyFraudAlerts(name: string): Promise<FraudAlertRow
 export async function getVesselFraudAlerts(
   operator: string | null | undefined,
   manager?: string | null
-): Promise<FraudAlertRow[]> {
+): Promise<FraudAlertRow[] | null> {
   const names = [operator, manager].filter((n): n is string => !!n && n.trim().length >= 2)
-  if (names.length === 0) return []
+  if (names.length === 0) return null
 
   const normalizedNames = names
     .map((n) => normalizeEntityName(n, true))
     .filter((n) => n.length >= 2)
-  if (normalizedNames.length === 0) return []
+  if (normalizedNames.length === 0) return null
 
   try {
     // Query each name and union results; deduplicate by (source, company_name)
@@ -2546,7 +2549,7 @@ export async function getVesselFraudAlerts(
       const { rows } = await db.query<FraudAlertRow & { sim: number }>(
         `SELECT
            source, source_name, source_url, company_name,
-           list_type, fraud_type, description, scam_url, synced_at,
+           list_type, fraud_type, description, official_url, suspicious_domain, synced_at,
            GREATEST(
              similarity(normalized_name, $1),
              word_similarity($1, normalized_name)
@@ -2577,9 +2580,10 @@ export async function getVesselFraudAlerts(
       return new Date(b.synced_at).getTime() - new Date(a.synced_at).getTime()
     })
 
+    if (!results.length && !(await industryCoverage()).complete) return null
     return results
   } catch {
-    return []
+    return null
   }
 }
 

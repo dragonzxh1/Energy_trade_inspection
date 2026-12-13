@@ -49,6 +49,8 @@ export type FlagCode =
   | 'SPARSE_REGISTRY_DATA'
   | 'OFFSHORE_LOW_SUBSTANCE'
   | 'KNOWN_FRAUD_ALERT'
+  | 'FRAUD_REVIEW'
+  | 'FRAUD_CHECK_INCOMPLETE'
   | 'DOMAIN_SPOOFING_RISK'
   | 'DOMAIN_WHOIS_RISK'
   | 'RELATED_PARTY_RISK'
@@ -142,6 +144,8 @@ export interface TradeRuleInput {
    * Industry fraud blacklist alerts for the seller, from checkFraudAlerts().
    * Each alert includes source_name and source_url for traceability.
    */
+  fraudIncomplete?: boolean
+  fraudStatus?: import('./fraud-check').FraudCheckResult['status']
   sellerFraudAlerts?: Array<{
     source_name: string
     source_url: string
@@ -674,22 +678,24 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
   }
 
   // ── Rule 15: KNOWN_FRAUD_ALERT ───────────────────────────────────────────────
-  // Seller matches an entry on an industry fraud blacklist (storage spoofing, fuel scam, etc.)
-  if (input.sellerFraudAlerts && input.sellerFraudAlerts.length > 0) {
-    const fraudTypes = [...new Set(
-      input.sellerFraudAlerts.map((a) => a.fraud_type).filter(Boolean)
-    )].join(', ')
-    const sourceNames = [...new Set(input.sellerFraudAlerts.map((a) => a.source_name))]
+  if (input.fraudIncomplete || input.fraudStatus === 'incomplete') {
     flags.push({
-      code: 'KNOWN_FRAUD_ALERT',
-      severity: 'critical',
+      code: 'FRAUD_CHECK_INCOMPLETE', severity: 'high', target: 'seller',
+      reason: 'Industry fraud check incomplete. Verify the seller independently.',
+      evidence: [], dataSource: 'Industry notices', dataSourceSyncedAt: null,
+    })
+  }
+  if (input.sellerFraudAlerts?.length) {
+    const exact = input.fraudStatus === 'domain_match'
+    flags.push({
+      code: exact ? 'KNOWN_FRAUD_ALERT' : 'FRAUD_REVIEW',
+      severity: exact ? 'critical' : 'high',
       target: 'seller',
-      reason: `Seller "${input.sellerName}" appears on ${sourceNames.length > 1 ? 'multiple' : 'an'} industry fraud blacklist${sourceNames.length > 1 ? 's' : ''}${fraudTypes ? ` (${fraudTypes})` : ''}.`,
-      evidence: input.sellerFraudAlerts.map(
-        (a) => `${a.source_name}: ${a.source_url}`
-      ),
-      dataSource: 'Internal Risk Intelligence',
-      dataSourceSyncedAt: null,
+      reason: exact
+        ? 'The submitted domain matches a reported website. Confirm the contact before proceeding.'
+        : 'Possible name match or conflicting industry notices. Check the exact website and legal identity.',
+      evidence: [...new Set(input.sellerFraudAlerts.map(a => a.source_name + ' — ' + a.source_url))],
+      dataSource: 'Industry notices', dataSourceSyncedAt: null,
     })
   }
 
@@ -848,10 +854,20 @@ export const FLAG_EXPLANATIONS: Record<FlagCode, { title: string; description: s
     description: 'The seller is registered in a known offshore jurisdiction with no verifiable company registry record. This combination -- offshore domicile plus absent registry data -- is consistent with low-substance entities used as trade intermediaries.',
     sourceHint: 'Company Registry / GLEIF LEI Registry',
   },
+  FRAUD_REVIEW: {
+    title: 'Industry notice requires review',
+    description: 'A similar name may refer to an impersonated business. Verify the domain independently.',
+    sourceHint: 'Industry notices',
+  },
+  FRAUD_CHECK_INCOMPLETE: {
+    title: 'Industry check incomplete',
+    description: 'The industry notice lookup could not be completed. Review before proceeding.',
+    sourceHint: 'Industry notices',
+  },
   KNOWN_FRAUD_ALERT: {
-    title: 'Known Fraud Alert',
-    description: 'The counterparty appears on an industry fraud blacklist. These lists are maintained by port authorities, industry associations, and trade bodies to warn against entities with documented histories of trade fraud or cargo scams.',
-    sourceHint: 'Industry Fraud Blacklist',
+    title: 'Industry fraud alert',
+    description: 'Check the reported website and the source notice. A legitimate company may be impersonated.',
+    sourceHint: 'Industry notices',
   },
   DOMAIN_SPOOFING_RISK: {
     title: 'Domain Spoofing Risk',

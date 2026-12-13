@@ -41,7 +41,7 @@ export async function POST() {
        w.current_sanction_status,
        e.sanction_status         AS live_sanction_status
      FROM watchlist w
-     LEFT JOIN entities e ON e.id = w.entity_id
+     LEFT JOIN public_entities e ON e.id = w.entity_id
      WHERE w.user_id = $1`,
     [session.user.id],
   )

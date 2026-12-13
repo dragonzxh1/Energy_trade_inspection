@@ -43,12 +43,24 @@ const nextConfig: NextConfig = {
   },
   // Allow local dev tools (browse daemon, DevTools) to access /_next/* resources
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
+  async redirects() {
+    return [{
+      source: '/:path((?!api(?:/|$)).*)',
+      has: [{ type: 'host', value: 'www\\.etiverify\\.com' }],
+      destination: 'https://etiverify.com/:path',
+      permanent: true,
+    }]
+  },
   async headers() {
     return [
       // Security headers on all routes
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        source: '/:area(account|admin|reports|trade|watchlist|screen|sign-in|sign-up|upgrade|forgot-password|reset-password)/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       // Allow AI crawlers to index entity pages for GEO
       {

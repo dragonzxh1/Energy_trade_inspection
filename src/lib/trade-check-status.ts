@@ -12,6 +12,7 @@ export interface TradeScreeningAttempt {
   verdict: 'safe' | 'review' | 'block'
   sanctionsSnapshot?: SanctionsSnapshot
   retainedAssessment?: { verdict: 'safe' | 'review' | 'block'; reasons: string[] }
+  sellerDomain?: string
   nameMatchSources?: string[]
 }
 

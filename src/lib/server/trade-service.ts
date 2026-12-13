@@ -71,6 +71,7 @@ export interface TradeCheckResult {
   checkedAt: string
   input: {
     seller: string
+    sellerDomain?: string
     vessel: string
     date: string | null
     loadingPort: string | null
@@ -198,7 +199,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     loadingPort ? getPortByLocode(loadingPort).catch(() => null) : Promise.resolve(null),
     vesselImo ? getAisForTrade(vesselImo) : Promise.resolve(null),
     searchGleifByName(seller).catch(() => null),
-    checkFraudAlerts(seller).catch(() => ({ flagged: false, whitelisted: false, alerts: [] as FraudAlert[] })),
+    checkFraudAlerts(seller, input.sellerDomain),
   ])
 
   const sellerDbMatch = sellerDbResults[0] ?? null
@@ -294,6 +295,8 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
     draftRisk,
     tradeDate: date,
     commodity,
+    fraudStatus: sellerFraudCheck.status,
+    fraudIncomplete: sellerFraudCheck.incomplete,
     sellerFraudAlerts: sellerFraudCheck.flagged
       ? sellerFraudCheck.alerts.filter((a) => a.list_type === 'blacklist')
       : undefined,
@@ -322,7 +325,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
   const result: TradeCheckResult = {
     id,
     checkedAt,
-    input: { seller, vessel: vesselLabel, date, loadingPort, commodity },
+    input: { seller, sellerDomain: input.sellerDomain, vessel: vesselLabel, date, loadingPort, commodity },
     seller: {
       name: seller,
       sanctionStatus: sellerSanctionStatus,

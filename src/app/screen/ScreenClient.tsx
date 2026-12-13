@@ -260,6 +260,8 @@ function EntityCard({ result }: { result: EntityScreeningResult }) {
         <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '6px', alignItems: 'flex-end', flexShrink: 0 }}>
           <RiskBadge level={riskLevel} />
           <SanctionBadge status={sanctionStatus} />
+          {result.fraudIncomplete && <span>Industry check incomplete · manual review</span>}
+          {!!result.fraudAlerts?.length && <span>Industry notice · verify identity</span>}
           {result.sanctionNameMatch && <span>Potential sanctions name match · verify identity</span>}
           {result.sanctionCheckDegraded && <span>Sanctions check incomplete</span>}
         </div>
@@ -449,7 +451,7 @@ function OverallRiskBanner({ report }: { report: ScreeningReport }) {
     if (listedCount > 0)
       return `${listedCount} sanctioned entit${listedCount !== 1 ? 'ies' : 'y'} detected`
     if (fraudCount > 0)
-      return `${fraudCount} entit${fraudCount !== 1 ? 'ies' : 'y'} on industry fraud blacklist`
+      return `${fraudCount} entit${fraudCount !== 1 ? 'ies' : 'y'} with possible industry notice matches`
     if (highRiskCount > 0)
       return `${highRiskCount} high-risk entit${highRiskCount !== 1 ? 'ies' : 'y'} in document`
     if (icijCount > 0)

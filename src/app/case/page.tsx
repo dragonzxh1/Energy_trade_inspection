@@ -4,6 +4,7 @@ import { listSeoContent, countSeoContent, getSeoStats } from '@/lib/server/seo-r
 export const revalidate = 3600
 
 export const metadata = {
+  alternates: { canonical: '/case' },
   title: 'Sanctions Enforcement Cases',
   description: 'Browse OFAC and DOJ sanctions enforcement cases in energy trade, shipping, and commodities. Risk intelligence by ETI Verify.',
 }
@@ -23,8 +24,8 @@ export default async function CaseListPage({ searchParams }: { searchParams: Pro
   const perPage = 20
 
   const [cases, total, stats] = await Promise.all([
-    listSeoContent({ type: 'case_study', published: true, year, risk_type: riskType, orderBy, orderDir, limit: perPage, offset: (page - 1) * perPage }),
-    countSeoContent({ type: 'case_study', published: true, year, risk_type: riskType }),
+    listSeoContent({ type: 'case_study', published: true, internal_only: false, year, risk_type: riskType, orderBy, orderDir, limit: perPage, offset: (page - 1) * perPage }),
+    countSeoContent({ type: 'case_study', published: true, internal_only: false, year, risk_type: riskType }),
     getSeoStats(),
   ])
 
@@ -32,6 +33,7 @@ export default async function CaseListPage({ searchParams }: { searchParams: Pro
 
   return (
     <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
+      <Link href="/guides/how-we-verify">Screening methodology →</Link>
       <h1 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-2)', fontSize: '24px', fontWeight: 600 }}>
         Sanctions Enforcement Cases
       </h1>
