@@ -349,5 +349,953 @@
         "evidence": "ship"
       }
     ]
+  },
+  {
+    "event": "us-sdny-tank-farm-2019",
+    "path": "russian-tank-farm-oil-upfront-payment",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Criminal charges",
+    "tags": [
+      "Advance fees",
+      "Tank storage",
+      "Payment diversion"
+    ],
+    "entities": [],
+    "title": "An upfront wire request for oil said to be in Russian tank farms",
+    "summary": "A US indictment described an oil investment pitch tied to advance transfers. The release covers allegations and combines several different schemes in its loss figures.",
+    "check": "Check three claims separately. Ask the operator to confirm the inventory reference, verify the seller’s authority to transfer title and confirm the legal owner of the receiving account.",
+    "sources": [
+      {
+        "id": "doj",
+        "date": "2019-04-25",
+        "url": "https://www.justice.gov/usao-sdny/pr/nine-defendants-arrested-new-york-florida-and-texas-multimillion-dollar-wire-fraud"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "doj",
+        "locator": "Second bullet describing the investment offer",
+        "fact": "Prosecutors said a prospective investor received messages offering an interest in stored oil on condition that money was wired in advance.",
+        "id": "pitch"
+      },
+      {
+        "ref": "doj",
+        "locator": "Second bullet, control of the receiving accounts",
+        "fact": "The indictment alleged that accounts presented as connected to the oil investment were controlled by individuals behind the pitch.",
+        "id": "payee"
+      },
+      {
+        "ref": "doj",
+        "locator": "Paragraph immediately after the three scheme descriptions",
+        "fact": "The release groups over USD 3.5 million in transfers across three alleged schemes. It gives no oil-only total in that paragraph.",
+        "id": "amount"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do I check an advance payment request for oil in a tank farm?",
+        "answer": "Ask the operator to confirm the seller’s storage entitlement and the reason for the fee through its published contact channel. An offer sent by email cannot confirm inventory.",
+        "evidence": "pitch"
+      },
+      {
+        "question": "Is a bank account named in the tank farm offer enough to verify the payee?",
+        "answer": "Check the beneficiary against the contracting entity. Obtain separate confirmation from the operator if the promoter says it collects on the operator’s behalf.",
+        "evidence": "payee"
+      },
+      {
+        "question": "How much of the reported loss was tied to the Russian oil offer?",
+        "answer": "The cited figure includes unrelated transfers. An oil-specific total would require separate transaction records.",
+        "evidence": "amount"
+      }
+    ]
+  },
+  {
+    "event": "us-sdtx-bennu-payment-2023",
+    "path": "oil-and-gas-vendor-bank-account-change",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Guilty plea",
+    "tags": [
+      "Payment diversion",
+      "Impersonation"
+    ],
+    "entities": [
+      "Bennu Oil and Gas Company",
+      "Ceona Offshore"
+    ],
+    "title": "A supplier impersonation email redirected an oil company’s payment",
+    "summary": "An impostor claimed to be an offshore vendor’s finance director. The US Justice Department distinguished the amount transferred from the eventual loss suffered by the payer.",
+    "check": "Use an existing supplier contact to verify every bank change. Have a second person compare the beneficiary, contract and payment destination before releasing the transfer.",
+    "sources": [
+      {
+        "id": "doj",
+        "date": "2023-05-15",
+        "url": "https://www.justice.gov/usao-sdtx/pr/american-living-brazil-admits-business-email-compromise-scheme"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "doj",
+        "locator": "Paragraph on the March 2014 emails to Bennu",
+        "fact": "The sender assumed an alias and claimed to represent Ceona Offshore in order to collect money Bennu owed the vendor.",
+        "id": "identity"
+      },
+      {
+        "ref": "doj",
+        "locator": "Bennu transfer in May 2014 and the following paragraph",
+        "fact": "Bennu wired USD 651,125 to Portugal. The company froze part of the money and its reported loss was USD 224,000.",
+        "id": "payment"
+      },
+      {
+        "ref": "doj",
+        "locator": "Opening paragraph",
+        "fact": "The individual responsible pleaded guilty to wire fraud. The named energy businesses appear in the account of the impersonation.",
+        "id": "plea"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Can a request naming a real offshore supplier still be fraudulent?",
+        "answer": "Yes. Confirm the sender’s authority with the vendor through a number already in your records. A real invoice can be paired with a false payment request.",
+        "evidence": "identity"
+      },
+      {
+        "question": "What figures should we preserve after a diverted energy invoice payment?",
+        "answer": "Record the gross transfer, the amount frozen and confirmed recoveries separately. Retain payment instructions and bank references so the amounts can be reconciled.",
+        "evidence": "payment"
+      },
+      {
+        "question": "Should I blacklist the supplier whose identity was misused?",
+        "answer": "The plea concerns the impersonator. Evaluate the actual supplier and the disputed communication separately before changing its risk status.",
+        "evidence": "plea"
+      }
+    ]
+  },
+  {
+    "event": "us-edca-jet-notes-2024",
+    "path": "fictitious-jet-fuel-contract-notes",
+    "region": "United States",
+    "product": "Jet fuel",
+    "stage": "Guilty plea",
+    "tags": [
+      "False documents",
+      "Cargo financing",
+      "Diversion of funds"
+    ],
+    "entities": [
+      "Zolla Financial"
+    ],
+    "title": "Fictitious short-term notes marketed as jet fuel contracts",
+    "summary": "A US wire fraud plea concerned financing presented as linked to jet fuel purchases and sales. The source identifies no particular aviation fuel grade.",
+    "check": "Verify the issuing entity, instrument register and underlying purchase and resale contracts. Obtain confirmation independently from each purported contracting party.",
+    "sources": [
+      {
+        "id": "doj",
+        "date": "2024-07-18",
+        "url": "https://www.justice.gov/usao-edca/pr/chicago-man-pleads-guilty-investment-fraud"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "doj",
+        "locator": "Paragraph describing the purported short-term notes",
+        "fact": "An executive induced the investment of USD 2.45 million in purported notes linked to jet fuel trades. DOJ reported that the notes did not exist.",
+        "id": "notes"
+      },
+      {
+        "ref": "doj",
+        "locator": "Same paragraph, alternative descriptions of the transaction",
+        "fact": "The investment was described variously as fuel notes, contracts and a gas lease.",
+        "id": "names"
+      },
+      {
+        "ref": "doj",
+        "locator": "Opening and use-of-funds paragraphs",
+        "fact": "The executive pleaded guilty to wire fraud. DOJ described personal spending and real estate investment with the funds.",
+        "id": "plea"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What can prove that a jet fuel trading note exists?",
+        "answer": "Ask the issuer or its independent registrar to verify the instrument, principal and holder. Confirm the underlying fuel trades separately with the counterparties.",
+        "evidence": "notes"
+      },
+      {
+        "question": "Why would a jet fuel deal also be described as a gas lease?",
+        "answer": "Those descriptions imply different rights. Obtain one reconciled explanation identifying the asset, debtor and repayment source before considering funding.",
+        "evidence": "names"
+      },
+      {
+        "question": "Does this case establish that any particular Jet A-1 cargo was fake?",
+        "answer": "No grade or individual cargo is established in this release. The reported deception concerned the financing instrument and use of the money.",
+        "evidence": "plea"
+      }
+    ]
+  },
+  {
+    "event": "us-fl-butler-fuel-2026",
+    "path": "marine-fuel-false-invoices-phantom-costs",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Sentencing",
+    "tags": [
+      "False documents",
+      "Impersonation",
+      "Invoice verification"
+    ],
+    "entities": [
+      "Independent Marine Oil Services LLC"
+    ],
+    "title": "Fictitious charges in marine fuel invoices and wire records",
+    "summary": "A US fuel contractor used false cost records in port supply transactions. The January verdict and April sentencing concern the same prosecution.",
+    "check": "Obtain port invoices from the actual service provider. Reconcile expense lines, delivery references and bank confirmations with the contracted pricing basis.",
+    "sources": [
+      {
+        "id": "verdict",
+        "date": "2026-01-16",
+        "url": "https://www.justice.gov/opa/pr/jury-convicts-florida-fuel-supplier-34-felonies-trial-multimillion-dollar-scheme-defraud-us"
+      },
+      {
+        "id": "sentence",
+        "date": "2026-04-08",
+        "url": "https://www.justice.gov/opa/pr/fuel-executive-gets-five-year-prison-sentence-defrauding-us-military-contract-bid-scam"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "verdict",
+        "locator": "Trial evidence on documents submitted from 2022 to 2024",
+        "fact": "Trial evidence included falsified invoices and purported transfer records submitted in connection with fuel purchases at several ports.",
+        "id": "invoices"
+      },
+      {
+        "ref": "sentence",
+        "locator": "Paragraph on the assumed name and purported fuel division",
+        "fact": "DOJ described a false identity and a fictitious fuel division used after questions arose about the contractor.",
+        "id": "identity"
+      },
+      {
+        "ref": "sentence",
+        "locator": "Opening sentencing paragraph and paragraph on expense payments",
+        "fact": "The court imposed a 60-month prison term. DOJ described more than USD 4.5 million paid for expenses the supplier had not incurred.",
+        "id": "result"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a wire memo prove a marine fuel surcharge was paid?",
+        "answer": "Request the underlying service invoice and independent confirmation of settlement. Match the invoice to the vessel, port and date of supply.",
+        "evidence": "invoices"
+      },
+      {
+        "question": "How do I verify a fuel desk claiming to be part of another company?",
+        "answer": "Reach the parent company using an independently sourced address. Ask it to confirm the division, representative and contracting authority.",
+        "evidence": "identity"
+      },
+      {
+        "question": "Was the USD 4.5 million figure a fine?",
+        "answer": "It describes payments for fictitious expenses. Keep that amount separate from any forfeiture or court-imposed fine.",
+        "evidence": "result"
+      }
+    ]
+  },
+  {
+    "event": "sg-ca-69-70-2024",
+    "path": "maersk-princess-gasoil-release-without-original-bills",
+    "region": "Singapore",
+    "product": "Gasoil",
+    "stage": "Civil appeal",
+    "tags": [
+      "Cargo title",
+      "Bill of lading",
+      "Letter of indemnity"
+    ],
+    "entities": [
+      "Maersk Princess",
+      "Maersk Tankers Singapore",
+      "United Overseas Bank",
+      "Winson Oil Trading",
+      "Hin Leong Trading"
+    ],
+    "title": "Gasoil delivered without original bills of lading on Maersk Princess",
+    "summary": "A carrier delivered gasoil against an indemnity. The financing bank held the original bills and succeeded in a civil claim for misdelivery.",
+    "check": "Before authorising release, reconcile the holder of each original bill, the party demanding delivery and the issuer of each indemnity. Obtain transaction-specific advice on any gap.",
+    "sources": [
+      {
+        "id": "hc",
+        "date": "2024-11-04",
+        "url": "https://www.elitigation.sg/gd/s/2024_SGHC_282"
+      },
+      {
+        "id": "ca",
+        "date": "2025-09-05",
+        "url": "https://www.elitigation.sg/gd/s/2025_SGCA_42"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "hc",
+        "locator": "[2024] SGHC 282, paragraphs 5–7",
+        "fact": "The High Court recorded that the carrier discharged the cargo without receiving the original bills of lading.",
+        "id": "delivery"
+      },
+      {
+        "ref": "ca",
+        "locator": "[2025] SGCA 42, paragraphs 2–3 and 7",
+        "fact": "The appeal concerned 10 ppm gasoil on a Taiwan–Singapore voyage. One indemnity supported discharge and another supported payment under a documentary credit.",
+        "id": "roles"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 95",
+        "fact": "The appeal court upheld the carrier’s liability and assessed damages of USD 39,372,300.",
+        "id": "outcome"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does an indemnity remove the risk of delivering oil without original bills?",
+        "answer": "The carrier still faced a claim from the bill holder. Check the originals and the intended recipient before deciding whether to accept an indemnity.",
+        "evidence": "delivery"
+      },
+      {
+        "question": "Which letter of indemnity should a gasoil buyer check?",
+        "answer": "Identify both if they exist. Compare the party asking for delivery with the beneficiary presenting documents for payment. Each undertaking has its own purpose.",
+        "evidence": "roles"
+      },
+      {
+        "question": "Was the award in the Maersk Princess case a sanctions penalty?",
+        "answer": "It was a civil damages award arising from delivery of the cargo. It does not determine whether any ship appears on a sanctions list.",
+        "evidence": "outcome"
+      }
+    ]
+  },
+  {
+    "event": "sg-sgca-2024-31",
+    "path": "winson-oil-gasoil-vessel-switch-credit-claims",
+    "region": "Singapore",
+    "product": "Gasoil",
+    "stage": "Civil appeal",
+    "tags": [
+      "Vessel identity",
+      "Letter of credit",
+      "Cargo verification"
+    ],
+    "entities": [
+      "Winson Oil Trading",
+      "Ocean Voyager",
+      "Ocean Taipan"
+    ],
+    "title": "Two gasoil credits and a change of vessel in the payment documents",
+    "summary": "Winson’s gasoil payment claims involved different tanker names across presentations. The court examined shipment evidence and what the beneficiary believed when it presented the documents.",
+    "check": "Reconstruct the loading chronology for each ship separately. Obtain terminal confirmation of the parcel, quantity and loading window before accepting amended shipping documents.",
+    "sources": [
+      {
+        "id": "ca",
+        "date": "2024-08-21",
+        "url": "https://www.elitigation.sg/gd/s/2024_SGCA_31"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ca",
+        "locator": "[2024] SGCA 31, paragraph 6 and case summary paragraphs 2–3",
+        "fact": "The court traced a circular gasoil sale on 27 March 2020 and two credits that financed the final leg.",
+        "id": "chain"
+      },
+      {
+        "ref": "ca",
+        "locator": "Case summary, paragraph 4 and judgment paragraph 130",
+        "fact": "The presentations referred to Ocean Voyager and Ocean Taipan. The court examined whether later vessel checks supported loading as claimed.",
+        "id": "ships"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 140 and case summary, outcome",
+        "fact": "The Court of Appeal dismissed both appeals after accepting that the fraud exception applied to the credit claims.",
+        "id": "appeal"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How can I identify a circular oil trade from contracts?",
+        "answer": "Map the buyer, seller, time and volume on each leg. If the parcel returns to the first seller, establish the commercial reason and verify the physical movement independently.",
+        "evidence": "chain"
+      },
+      {
+        "question": "How do I assess a last-minute tanker name correction on a letter of indemnity?",
+        "answer": "Compare the old and replacement vessel identifiers and request the carrier’s amendment record. Match both loading histories to the specific dates in the claim.",
+        "evidence": "ships"
+      },
+      {
+        "question": "Does a changed vessel name automatically prove letter of credit fraud?",
+        "answer": "No. The outcome turned on the evidence behind the representations in this dispute. A corrected name calls for checks into the shipment and the basis for the change.",
+        "evidence": "appeal"
+      }
+    ]
+  },
+  {
+    "event": "sg-sgca-2025-33",
+    "path": "bcp-china-aviation-oil-gasoil-documents-deceit-appeal",
+    "region": "Singapore",
+    "product": "Gasoil",
+    "stage": "Civil appeal",
+    "tags": [
+      "Letter of credit",
+      "Letter of indemnity",
+      "Cargo verification"
+    ],
+    "entities": [
+      "China Aviation Oil (Singapore)",
+      "Zenrock Commodities Trading",
+      "Banque de Commerce et de Placements"
+    ],
+    "title": "A gasoil documentation dispute in which the deceit claim failed",
+    "summary": "A circular gasoil sale and an indemnity prompted a bank’s claim against China Aviation Oil. Singapore’s Court of Appeal rejected the challenge to the seller’s representation.",
+    "check": "Separate the existence of the shipment from the wording of the document warranty. Keep the information available to the person signing the indemnity on that date.",
+    "sources": [
+      {
+        "id": "hc",
+        "date": "2024-06-05",
+        "url": "https://www.elitigation.sg/gd/s/2024_SGHC_145"
+      },
+      {
+        "id": "ca",
+        "date": "2025-07-07",
+        "url": "https://www.elitigation.sg/gd/s/2025_SGCA_33"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "hc",
+        "locator": "[2024] SGHC 145, paragraph 6",
+        "fact": "The financing request concerned a proposed purchase of approximately 260,000 barrels of 500 ppm gasoil.",
+        "id": "product"
+      },
+      {
+        "ref": "ca",
+        "locator": "[2025] SGCA 33, case summary paragraphs 6–9",
+        "fact": "The credit provided an alternative to presenting the original shipping documents. The seller submitted an invoice and an indemnity containing a warranty about those documents.",
+        "id": "documents"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 143 and case summary paragraph 26",
+        "fact": "The court held that the challenged representation was neither false nor fraudulent and dismissed the appeal.",
+        "id": "result"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Was this the same transaction as Zenrock’s Djeno crude pricing dispute?",
+        "answer": "The underlying product here was gasoil. Compare the parcel, dates and financing parties before linking cases involving the same trader.",
+        "evidence": "product"
+      },
+      {
+        "question": "Is a missing original bill at presentation proof of a fake cargo?",
+        "answer": "Read the documentary credit to see which alternatives it allows. Verify the loading and any warranty independently even if the credit permits an alternative.",
+        "evidence": "documents"
+      },
+      {
+        "question": "Should the supplier be classified as fraudulent because the trade was circular?",
+        "answer": "No. The court rejected the deceit claim in this transaction. Record that outcome alongside the trading pattern and assess any new deal on its own documents.",
+        "evidence": "result"
+      }
+    ]
+  },
+  {
+    "event": "eu-eppo-water-into-wine",
+    "path": "diesel-labelled-lubricating-oil-invoice-chain",
+    "region": "Germany and Poland",
+    "product": "Diesel",
+    "stage": "Criminal charges",
+    "tags": [
+      "False documents",
+      "Product identity",
+      "Invoice verification"
+    ],
+    "entities": [],
+    "title": "Diesel or lubricating oil? Following a change of product description",
+    "summary": "European prosecutors connected changing product labels with an alleged diesel invoice network. The arrest announcement and later German indictment belong to one investigation.",
+    "check": "Compare the laboratory specification, transport record and resale invoice at each transfer. Ask for the documented processing step that explains a change in product identity.",
+    "sources": [
+      {
+        "id": "investigation",
+        "date": "2026-06-29",
+        "url": "https://www.eppo.europa.eu/media/news/investigation-water-wine-11-arrests-probe-international-criminal-organisation-suspected-multi-2026-06-29_en"
+      },
+      {
+        "id": "charges",
+        "date": "2026-11-16",
+        "url": "https://www.eppo.europa.eu/media/news/germany-third-indictment-eppos-water-wine-fraud-investigation-involving-diesel-sales-2026-11-16_en"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "investigation",
+        "locator": "Second paragraph on the German supply chain",
+        "fact": "Investigators alleged that products entering Germany via Poland were described as lubricating oil and then declared as diesel.",
+        "id": "label"
+      },
+      {
+        "ref": "charges",
+        "locator": "Second paragraph on the alleged roles",
+        "fact": "The November filing described a company allegedly issuing fictitious invoices for diesel deliveries.",
+        "id": "invoice"
+      },
+      {
+        "ref": "charges",
+        "locator": "Opening paragraph on the third indictment",
+        "fact": "EPPO reported an indictment of eight people in Berlin in the Water into Wine investigation.",
+        "id": "status"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Can a diesel purchase be backed by a lubricant invoice?",
+        "answer": "Ask why the descriptions differ and obtain batch-level evidence of any transformation. A revised trade name alone does not explain a change in physical properties.",
+        "evidence": "label"
+      },
+      {
+        "question": "How do I verify a diesel invoice against physical dispatch?",
+        "answer": "Ask the loading terminal for the release reference and match the date, quantity and vehicle to the recipient’s intake record. Confirm the invoice issuer’s role in the chain.",
+        "evidence": "invoice"
+      },
+      {
+        "question": "Were eight diesel traders convicted in this announcement?",
+        "answer": "The release reports charges against eight defendants in different roles. It supplies no verdict on those charges.",
+        "evidence": "status"
+      }
+    ]
+  },
+  {
+    "event": "eu-eppo-palermo-fuels-2022",
+    "path": "imported-fuel-warehouse-route-diversion-sicily",
+    "region": "Italy",
+    "product": "Petroleum",
+    "stage": "Investigation",
+    "tags": [
+      "Tank storage",
+      "False documents",
+      "Product identity"
+    ],
+    "entities": [],
+    "title": "Fuel movement documents named warehouses that differed from the alleged destination",
+    "summary": "Prosecutors in Palermo described a suspected mismatch between shipment documents and the storage sites receiving imported fuels. The release records an investigation and asset seizure.",
+    "check": "Ask each named warehouse to confirm the inbound movement using its own gate and stock records. Compare the consignee and delivery location with the transport documents.",
+    "sources": [
+      {
+        "id": "eppo",
+        "date": "2022-11-25",
+        "url": "https://www.eppo.europa.eu/media/news/italy-eppo-seizes-eur24-million-investigation-tax-evasion-imported-fuels-2022-11-25_en"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "eppo",
+        "locator": "Paragraph naming the Verona and Catania warehouses",
+        "fact": "EPPO alleged that movement documents named warehouses in two Italian provinces while the products were headed to other storage sites near Mount Etna.",
+        "id": "sites"
+      },
+      {
+        "ref": "eppo",
+        "locator": "Second paragraph on intended automotive use",
+        "fact": "The investigation also concerned suspected diversion of agricultural diesel and unauthorised blends into automotive use.",
+        "id": "grade"
+      },
+      {
+        "ref": "eppo",
+        "locator": "Opening paragraph on the seizure decree",
+        "fact": "Italian authorities executed an asset seizure valued above EUR 24 million, according to the prosecution office.",
+        "id": "seizure"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do I check whether imported fuel reached the stated warehouse?",
+        "answer": "Request confirmation from the warehouse operator using a verified number. Reconcile its receipt time and stock entry with the driver’s delivery ticket.",
+        "evidence": "sites"
+      },
+      {
+        "question": "What should I check before buying a heavily discounted diesel blend?",
+        "answer": "Establish the intended end use and obtain batch specifications, tax classification and evidence of the fuel’s permitted distribution channel.",
+        "evidence": "grade"
+      },
+      {
+        "question": "Did EUR 24 million represent the value of diesel in storage?",
+        "answer": "That figure covers assets under a seizure decree. The source does not identify it as a cargo valuation or a final fine.",
+        "evidence": "seizure"
+      }
+    ]
+  },
+  {
+    "event": "in-dri-chennai-diesel-2018",
+    "path": "chennai-diesel-declared-as-mineral-spirit",
+    "region": "India",
+    "product": "Diesel",
+    "stage": "Customs seizure",
+    "tags": [
+      "Product identity",
+      "Cargo verification",
+      "Customs valuation"
+    ],
+    "entities": [],
+    "title": "Chennai customs checks found diesel declared as mineral spirit",
+    "summary": "India’s Directorate of Revenue Intelligence described diesel in containers declared under a different product name. Officials also questioned the declared value.",
+    "check": "Reconcile the container and seal list with the declaration. Obtain independent sample identification and compare the declared price with a benchmark for the confirmed grade.",
+    "sources": [
+      {
+        "id": "pib",
+        "date": "2018-04-21",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1529812"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "pib",
+        "locator": "Chennai container freight station searches",
+        "fact": "Authorities reported that 14 containers declared as mineral spirit held diesel.",
+        "id": "grade"
+      },
+      {
+        "ref": "pib",
+        "locator": "Same search account, mass and volume",
+        "fact": "The release reported a combined mass of 263.78 metric tonnes and an approximate volume of 300,000 litres.",
+        "id": "quantity"
+      },
+      {
+        "ref": "pib",
+        "locator": "Paragraph on the declared value",
+        "fact": "The agency said the declaration valued the consignment at roughly 40 percent of its actual value.",
+        "id": "value"
+      }
+    ],
+    "questions": [
+      {
+        "question": "What should I do if the cargo declaration and certificate name different products?",
+        "answer": "Pause acceptance and reconcile the declaration, sample chain and supplier specification for each container. Ask the issuer for the basis of its description.",
+        "evidence": "grade"
+      },
+      {
+        "question": "Can I substitute the reported litres for a measured diesel delivery quantity?",
+        "answer": "Use the actual weighing and measurement records. Converting mass to volume requires the relevant density and temperature basis, particularly when the source gives a rounded volume.",
+        "evidence": "quantity"
+      },
+      {
+        "question": "Was the cargo undervalued by 40 percent?",
+        "answer": "The stated figure was about 40 percent of value. That implies approximately 60 percent below the agency’s valuation.",
+        "evidence": "value"
+      }
+    ]
+  },
+  {
+    "event": "hk-customs-lok-ma-chau-2022",
+    "path": "diesel-truck-tank-border-seizure-lok-ma-chau",
+    "region": "Hong Kong",
+    "product": "Diesel",
+    "stage": "Customs seizure",
+    "tags": [
+      "Cargo verification",
+      "Road transport"
+    ],
+    "entities": [],
+    "title": "Diesel in vehicle tanks at the Lok Ma Chau border",
+    "summary": "Hong Kong Customs reported suspected diesel smuggling involving three outbound vehicles. The notice separates the volume seized from the combined valuation of vehicles and fuel.",
+    "check": "Compare actual vehicle fuel capacity and trip records with the declared goods. Keep vehicle values out of the unit price calculation for the fuel.",
+    "sources": [
+      {
+        "id": "customs",
+        "date": "2022-01-14",
+        "url": "https://www.customs.gov.hk/en/customs-announcement/press-release/index_id_100.html"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "customs",
+        "locator": "Opening paragraph on the January 13–14 operation",
+        "fact": "Customs reported around 2,900 litres seized across three goods vehicles.",
+        "id": "volume"
+      },
+      {
+        "ref": "customs",
+        "locator": "First paragraph, estimated market value",
+        "fact": "The published estimate of about HKD 1.25 million covered both the goods vehicles and the suspected diesel.",
+        "id": "value"
+      },
+      {
+        "ref": "customs",
+        "locator": "Second paragraph, interception and arrests",
+        "fact": "Customs reported suspected modifications to the vehicles’ fuel tanks and arrests of three drivers.",
+        "id": "status"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Was the reported volume carried by each vehicle?",
+        "answer": "The release gives one combined volume. Obtain the individual inspection records before assigning quantities to a particular truck.",
+        "evidence": "volume"
+      },
+      {
+        "question": "Can I calculate a diesel price per litre from a customs seizure notice?",
+        "answer": "Only if the fuel value is separately identified. Dividing a combined vehicle and fuel valuation by litres would substantially distort the result.",
+        "evidence": "value"
+      },
+      {
+        "question": "Does a customs detention establish that the carrier was convicted?",
+        "answer": "The notice records suspicion and arrests. Check any later court disposition before attributing a criminal finding to a driver or carrier.",
+        "evidence": "status"
+      }
+    ]
+  },
+  {
+    "event": "sg-chua-surveyors-2004",
+    "path": "bunker-surveyor-bribery-short-delivery-fuel-grade",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal appeal",
+    "tags": [
+      "Cargo verification",
+      "Inspection independence",
+      "Quantity discrepancy"
+    ],
+    "entities": [],
+    "title": "When bunker surveyors were paid to overlook fuel discrepancies",
+    "summary": "Singapore’s High Court reviewed a sentence for bribing surveyors. The conduct concerned both the volume of fuel supplied to ships and the grade delivered.",
+    "check": "Confirm who appointed and paid the surveyor. Retain the receiving ship’s own measurements and sealed sample references, then reconcile them with the signed delivery record.",
+    "sources": [
+      {
+        "id": "court",
+        "date": "2004-04-14",
+        "url": "https://www.elitigation.sg/gd/s/2004_SGHC_74"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "court",
+        "locator": "[2004] SGHC 74, paragraphs 1–2",
+        "fact": "The bribery conduct included payments to overlook fuel shortfalls and substitutions of cheaper grades.",
+        "id": "quantity"
+      },
+      {
+        "ref": "court",
+        "locator": "Background on the surveyor’s role immediately before the discussion of bribery techniques",
+        "fact": "The judgment described surveyors retained to certify the quantity and quality of the bunker transfer.",
+        "id": "surveyor"
+      },
+      {
+        "ref": "court",
+        "locator": "Paragraphs 1 and 40",
+        "fact": "The appellant had ten convictions. Another 76 charges were considered at sentencing. The High Court upheld the sentence.",
+        "id": "sentence"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Could a signed bunker survey miss a short delivery?",
+        "answer": "Yes. Ask the receiver for independent measurements and reconcile the change in tank stock to the quantity invoiced. A signature alone cannot establish the volume.",
+        "evidence": "quantity"
+      },
+      {
+        "question": "How should I verify an independent bunker inspector’s role?",
+        "answer": "Confirm the appointment with the principal, review conflicts and check sample custody separately from the report. Volume checks cannot establish the fuel grade.",
+        "evidence": "surveyor"
+      },
+      {
+        "question": "Did this case result in 86 convictions?",
+        "answer": "No. The court separated convictions from additional charges taken into account for sentencing. Preserve those counts separately.",
+        "evidence": "sentence"
+      }
+    ]
+  },
+  {
+    "event": "sg-prime-south-2021",
+    "path": "prime-south-gasoil-lawful-and-stolen-parcels",
+    "region": "Singapore",
+    "product": "Gasoil",
+    "stage": "Forfeiture review",
+    "tags": [
+      "Cargo title",
+      "Cargo verification",
+      "Vessel identity"
+    ],
+    "entities": [
+      "M/T Prime South",
+      "Prime Shipping Corporation"
+    ],
+    "title": "Prime South and the provenance of extra gasoil loaded alongside a legitimate purchase",
+    "summary": "Singapore’s High Court reviewed the forfeiture of an oil tanker. The inquiry traced instructions to collect additional gasoil alongside a legitimate purchase.",
+    "check": "Match each parcel to its own release authority. Compare shore dispatch data, terminal receipts, the purchase order and shipboard figures. Seek written support for any extra quantity.",
+    "sources": [
+      {
+        "id": "court",
+        "date": "2021-03-29",
+        "url": "https://www.elitigation.sg/gd/s/2021_SGHC_71"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "court",
+        "locator": "[2021] SGHC 71, paragraph 4, account of the disposal inquiry",
+        "fact": "The inquiry found that instructions covered both legitimately purchased gasoil and misappropriated gasoil from Pulau Bukom.",
+        "id": "volume"
+      },
+      {
+        "ref": "court",
+        "locator": "Paragraphs 1–2 and 42",
+        "fact": "Prime Shipping Corporation sought review of a forfeiture order for Prime South. The High Court upheld the decision.",
+        "id": "ship"
+      },
+      {
+        "ref": "court",
+        "locator": "Paragraphs 41–42",
+        "fact": "The court agreed with the finding of complicity and expressly distinguished that finding from a criminal conviction of the applicant.",
+        "id": "owner"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a genuine refinery purchase order cover extra oil loaded on the same tanker?",
+        "answer": "Verify each additional quantity separately. Establish who authorised it and whether the title documents cover the full shipboard volume.",
+        "evidence": "volume"
+      },
+      {
+        "question": "How do I distinguish an oil tanker seizure from its eventual forfeiture?",
+        "answer": "Record the seizure date and follow the later court orders for the same hull. The review decision here addresses the forfeiture itself.",
+        "evidence": "ship"
+      },
+      {
+        "question": "Did the vessel forfeiture itself mean that its owner had a criminal conviction?",
+        "answer": "No. Retain the court’s finding about the owner’s involvement, the vessel order and the owner’s conviction status as separate facts.",
+        "evidence": "owner"
+      }
+    ]
+  },
+  {
+    "event": "sg-ca-107-2020",
+    "path": "panoil-bunker-invoice-assignment-set-off",
+    "region": "Singapore",
+    "product": "Petroleum",
+    "stage": "Civil appeal",
+    "tags": [
+      "Invoice financing",
+      "Receivables",
+      "Set-off"
+    ],
+    "entities": [
+      "CIMB Bank",
+      "Panoil Petroleum",
+      "World Fuel Services (Singapore)"
+    ],
+    "title": "Why an authentic security document did not settle a bunker invoice dispute",
+    "summary": "A bank pursued invoices involving a bunker trader. The appeal separated the authenticity of the security document from the buyer’s ability to offset amounts.",
+    "check": "Collect the individual sales confirmations, any master agreement, the notice of assignment and the counterparty ledger. Ask for confirmation of the net balance for the specific invoices.",
+    "sources": [
+      {
+        "id": "ca",
+        "date": "2021-03-05",
+        "url": "https://www.elitigation.sg/gd/s/2021_SGCA_19"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ca",
+        "locator": "[2021] SGCA 19, paragraphs 2–4 and invoice table",
+        "fact": "The court set out eleven separate transactions and identified the invoices used to distinguish them.",
+        "id": "invoices"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraphs 7–9",
+        "fact": "The parties disputed which contractual terms governed set-off. Their documents included individual sale terms and broader agreements.",
+        "id": "terms"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 94",
+        "fact": "The court accepted the authenticity of the debenture but also accepted the trader’s right of set-off. It dismissed the bank’s appeal on the claim.",
+        "id": "finding"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do I reconcile several bunker receivables from one trader?",
+        "answer": "Match sales confirmations and invoice references one transaction at a time. Mark payments, credits and disputes against each line before adding them up.",
+        "evidence": "invoices"
+      },
+      {
+        "question": "What can reduce the collectible value of an assigned fuel invoice?",
+        "answer": "Check for offset arrangements, credit notes and reciprocal debts. Obtain confirmation of any disputed balance before using the face amount for financing.",
+        "evidence": "terms"
+      },
+      {
+        "question": "Does an authentic debenture prove the entire invoice is payable?",
+        "answer": "No. Authenticity and the amount recoverable were different issues in this case. Reconcile the payment defences as well as the original instrument.",
+        "evidence": "finding"
+      }
+    ]
+  },
+  {
+    "event": "sg-coastal-production-2020",
+    "path": "coastal-oil-trade-documents-liquidation-review",
+    "region": "Singapore",
+    "product": "Petroleum",
+    "stage": "Civil appeal",
+    "tags": [
+      "False documents",
+      "Invoice financing",
+      "Insolvency"
+    ],
+    "entities": [
+      "Coastal Oil Singapore"
+    ],
+    "title": "Coastal Oil and the limits of a court order for trade records",
+    "summary": "Bank financing documents came under scrutiny during an oil wholesaler’s liquidation. The appeal concerned production of records, an important distinction when assessing other trading parties.",
+    "check": "Preserve independent copies of shipping documents, trade confirmations and bank correspondence. Label what a witness reported separately from the court’s actual order.",
+    "sources": [
+      {
+        "id": "ca",
+        "date": "2020-10-09",
+        "url": "https://www.elitigation.sg/gd/s/2020_SGCA_96"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ca",
+        "locator": "[2020] SGCA 96, paragraphs 1 and 3–5",
+        "fact": "The judgment describes a petroleum wholesaler in voluntary winding up and identifies other parties as trading partners and suppliers.",
+        "id": "company"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 5, account of the December 2018 creditors’ meeting",
+        "fact": "The judgment records an adviser’s report of an admission about false documents used for trade financing.",
+        "id": "report"
+      },
+      {
+        "ref": "ca",
+        "locator": "Paragraph 76",
+        "fact": "The Court of Appeal set aside the production orders and required compliance with an undertaking to return the material obtained under them.",
+        "id": "decision"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Is a supplier named in an oil trader’s liquidation automatically implicated in fraud?",
+        "answer": "Being named as a supplier only establishes the role described. Look for transaction-specific findings before drawing conclusions about conduct.",
+        "evidence": "company"
+      },
+      {
+        "question": "How do I record an allegation of fabricated oil trade finance documents?",
+        "answer": "Identify who made the statement and how it reached the record. Seek independent confirmation of the specific shipment and credit before attributing responsibility.",
+        "evidence": "report"
+      },
+      {
+        "question": "Did setting aside those orders authenticate the financing documents?",
+        "answer": "No. The orders concerned access to records. The decision does not validate the commercial substance of each underlying trade.",
+        "evidence": "decision"
+      }
+    ]
   }
 ]

@@ -21,6 +21,9 @@ function validDate(date) {
 }
 
 const publishers = [
+  [/^https:\/\/www\.eppo\.europa\.eu\/media\/news\/[a-z0-9-]+-\d{4}-\d{2}-\d{2}_en$/, 'European Public Prosecutor’s Office'],
+  [/^https:\/\/www\.pib\.gov\.in\/PressReleasePage\.aspx\?PRID=[0-9]+$/, 'Press Information Bureau, India'],
+  [/^https:\/\/www\.customs\.gov\.hk\/en\/customs-announcement\/press-release\/index_id_\d+\.html$/, 'Hong Kong Customs'],
   [/^https:\/\/www\.gov\.uk\/government\/news\/[a-z0-9-]+$/, 'GOV.UK'],
   [/^https:\/\/www\.om\.nl\/actueel\/nieuws\/\d{4}\/\d\d\/\d\d\/[a-z0-9-]+$/, 'Dutch Public Prosecution Service'],
   [/^https:\/\/uitspraken\.rechtspraak\.nl\/details\?id=ECLI:NL:[A-Z0-9]+:\d{4}:\d+$/, 'Rechtspraak'],
@@ -37,14 +40,18 @@ export function validateCases(items) {
     requireValue([event, path].every(s => text(s) && slug.test(s)) && !keys.has(event) && !slugs.has(path), 'Invalid or repeated event/slug')
     keys.add(event)
     slugs.add(path)
-    requireValue(['Crude oil','Gasoil','Biodiesel','Petroleum','Jet fuel','LNG','LPG','Fuel oil'].includes(product), 'Unsupported energy product')
-    requireValue(['Mixed verdict','Criminal appeal','Civil appeal','Civil complaint','Sentencing','Sanctions announcement'].includes(stage), 'Missing legal stage')
+    requireValue(['Crude oil','Gasoil','Biodiesel','Petroleum','Jet fuel','LNG','LPG','Fuel oil','Diesel'].includes(product), 'Unsupported energy product')
+    requireValue(['Mixed verdict','Criminal appeal','Civil appeal','Civil complaint','Sentencing','Sanctions announcement',
+      'Guilty plea','Criminal charges','Investigation','Customs seizure','Forfeiture review'].includes(stage), 'Missing legal stage')
     requireValue(text(item.region) && text(item.title, 16) && text(item.summary, 35) && text(item.check, 35), 'Incomplete case ' + event)
     for (const fields of [tags, entities]) requireValue(Array.isArray(fields) && fields.every(x => text(x)) && new Set(fields).size === fields.length, 'Invalid tags or entities')
     requireValue(tags.length && Array.isArray(sources) && sources.length, 'Missing sources or tags')
     const urls = new Set(), refs = new Set()
     for (const s of sources) {
       requireValue(publisher(s.url) && !urls.has(s.url) && validDate(s.date) && text(s.id) && slug.test(s.id) && !refs.has(s.id), 'Invalid official source ' + event)
+      if (s.url.startsWith('https://www.eppo.europa.eu/')) {
+        requireValue(s.url.endsWith('-' + s.date + '_en'), 'EPPO date mismatch ' + event)
+      }
       urls.add(s.url)
       refs.add(s.id)
     }

@@ -12,7 +12,13 @@ async function main([command='check', ...args]) {
   // Decisions work from the stored revision, even when the next input batch is invalid.
   const items = decisions.includes(command) || command === 'queue' ? [] :
     validateCases(JSON.parse(await readFile(new URL('../data/energy-cases.json',import.meta.url),'utf8')))
-  if (command === 'check') return {events:items.length, sources:new Set(items.flatMap(x=>x.sources.map(s=>s.url))).size, facts:items.flatMap(x=>x.facts).length}
+  if (command === 'check') return {
+    events: items.length,
+    sources: new Set(items.flatMap(item => item.sources.map(s => s.url))).size,
+    facts: items.flatMap(item => item.facts).length,
+    questions: items.flatMap(item => item.questions).length,
+    multiSourceEvents: items.filter(item => item.sources.length > 1).length,
+  }
   const leads = ['discover','collect'].includes(command) ? await discover(items) : []
   if (command === 'discover') return leads
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL explicitly')

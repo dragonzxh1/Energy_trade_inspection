@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { load } from 'cheerio'
-import { digest, validateCases, ukLeads, courtLead } from './lib/energy-sources.mjs'
+import { digest, publisher, validateCases, ukLeads, courtLead } from './lib/energy-sources.mjs'
 import { decide, observe, stage, queue, transact } from './lib/energy-review.mjs'
 
 const items = validateCases(JSON.parse(await readFile(new URL('../data/energy-cases.json', import.meta.url),'utf8')))
@@ -11,6 +11,21 @@ const barrel = items.find(x=>x.event==='nl-rotterdam-barrel')
 assert.equal(barrel.stage,'Mixed verdict')
 assert.match(barrel.facts.at(-1).fact,/acquitted/)
 assert.match(items.find(x=>x.event==='sg-ma-9228-2024').facts.at(-1).fact,/13 years/)
+const diesel = items.find(x=>x.event==='eu-eppo-water-into-wine')
+assert.equal(diesel.stage, 'Criminal charges')
+assert.deepEqual(diesel.sources.map(s=>s.date), ['2026-06-29','2026-11-16'])
+assert.throws(()=>validateCases([{...diesel,sources:diesel.sources.map(s=>({...s,date:'2026-01-01'}))}]), /EPPO date mismatch/)
+assert.equal(items.find(x=>x.event==='us-fl-butler-fuel-2026').sources.length,2)
+assert.equal(items.find(x=>x.event==='us-sdny-tank-farm-2019').stage,'Criminal charges')
+assert.match(items.find(x=>x.event==='sg-sgca-2025-33').facts.at(-1).fact,/neither false nor fraudulent/)
+assert.equal(items.find(x=>x.event==='us-edca-jet-notes-2024').product,'Jet fuel')
+assert.ok(!publisher('https://www.mpa.gov.sg/media-centre/details/example'))
+for (const event of ['hk-customs-lok-ma-chau-2022','in-dri-chennai-diesel-2018','eu-eppo-palermo-fuels-2022']) {
+  const [source] = items.find(item=>item.event===event).sources
+  assert.ok(publisher(source.url))
+  assert.ok(!publisher(source.url + '&next=bad'))
+  assert.ok(!publisher(source.url.replace('.gov.', '.gov.example.').replace('.europa.eu/', '.europa.eu.example/')))
+}
 const invalid = [
   { questions:[{...barrel.questions[0],evidence:'wrong'}] },
   { questions:[barrel.questions[0],barrel.questions[0]] },
@@ -35,7 +50,7 @@ if (process.argv[2] === '--postgres') {
   const client = new pg.Client({connectionString:target.href})
   await client.connect()
   const prefix = 'qa-'+randomUUID()
-  const trials = items.map(i=>({...i,event:prefix+'-'+i.event,path:prefix+'-'+i.path}))
+  const trials = items.map(i=>({...i,tags:[...i.tags,prefix],event:prefix+'-'+i.event,path:prefix+'-'+i.path}))
   const trial = trials.find(x=>x.event.endsWith(barrel.event))
   const args = ['local-test','Automated test only']
   const inspect = async () => (await client.query('SELECT * FROM seo_content WHERE slug=$1',[trial.path])).rows[0]
@@ -110,6 +125,31 @@ if (process.argv[2] === '--postgres') {
         })
         assert.deepEqual(JSON.parse($('script[type="application/ld+json"]').first().text()).citation,i.sources.map(s=>s.url))
       }
+      // The dedicated tag isolates these records from other local cases.
+      const paths = new Set()
+      let path = '/case?risk_type='+prefix+'&order=year&dir=DESC'
+      assert.ok(trials.length>20, 'Need enough events to cross the 20-record boundary')
+      for (let page=1; paths.size<trials.length; page++) {
+        const $ = await get(path)
+        const cards = $('article')
+        assert.equal(cards.length,Math.min(20,trials.length-paths.size))
+        for (const card of cards) {
+          const href = $(card).find('a').first().attr('href')
+          assert.ok(!paths.has(href))
+          paths.add(href)
+          const trialItem = trials.find(t=>'/case/'+t.path===href)
+          assert.ok(trialItem)
+          assert.equal($(card).find('a[href*="#question-"]').length,trialItem.questions.length)
+        }
+        if (paths.size<trials.length) {
+          path = $('a').filter((_,a)=>$(a).text().trim()===String(page+1)).attr('href')
+          assert.ok(path?.startsWith('/case?'))
+          const q = new URL(path,base).searchParams
+          assert.equal(q.get('risk_type'),prefix)
+          assert.equal(q.get('page'),String(page+1))
+        }
+      }
+      console.log('PASS filtered pagination and question links for',paths.size,'events')
       const list = await get('/case?risk_type=Tank+storage&year=2026')
       assert.equal(list('a[href="'+route+'"]').length,1)
       assert.equal(list('a[href="'+route+'#question-2"]').length,1)
