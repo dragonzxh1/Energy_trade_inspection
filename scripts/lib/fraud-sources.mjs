@@ -77,12 +77,24 @@ export function parseStorageAlerts(html) {
   const url = 'https://storagespoofing.nl/en/blacklist/'
   for (const row of $('table tr').toArray()) {
     const cells = $(row).children('td')
-    const name = cells.eq(0).text().trim()
-    const remarks = cells.eq(1).text().trim()
-    if (!name || !remarks) continue
+    let name = cells.eq(0).text().trim()
+    let remarks = cells.eq(1).text().trim()
+    // Some rows collapse the company and reported URL into the first cell.
+    // Never treat standalone victim notes, email addresses or continuation lines as sites.
+    if (!name || /^(?:organisation name\b|website\s*https?:|[^a-z0-9]*official\b)/i.test(name)) continue
+    if (!remarks) {
+      const inline = name.match(/^(.+?)\s+(https?:\/{1,2}\s*.+)$/i)
+      if (inline) {
+        name = inline[1].trim()
+        remarks = inline[2].replace(/^https?:\/{1,2}\s*/i, 'https://')
+      } else {
+        name = name.split(/\bfake documents\b|\(abuse of/i)[0].trim()
+      }
+      if (!name || /@|https?:|[=]/i.test(name)) continue
+    }
     const base = makeEntry('storagespoofing', 'Storage Spoofing Working Group', url, name, 'blacklist', 'storage-spoofing')
     if (!base) continue
-    base.description = remarks
+    base.description = remarks || null
     // Only parse explicit leading website fields. Notes can name the victim's genuine site.
     const prefix = remarks.split(/[(\[]|\b(?:abuse|official|genuine|legitimate|real|impersonating|formerly|abusing)\b/i)[0]
     const domains = new Set()

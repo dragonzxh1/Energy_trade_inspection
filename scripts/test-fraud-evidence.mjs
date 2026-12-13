@@ -9,6 +9,15 @@ const samples = parseStorageAlerts(`<table>
 </table>`)
 assert.deepEqual(samples.map(row => row.suspicious_domain), ['a-one.example', 'a-two.example', null])
 assert.equal(new Set(samples.map(row => row.id)).size, 3)
+const merged = parseStorageAlerts(`<table>
+<tr><td>Organisation name</td><td>Website</td></tr>
+<tr><td>Warehouse Charlie https:// charlie .example (official website https://real.example)</td><td></td></tr>
+<tr><td>Warehouse Delta</td><td></td></tr>
+<tr><td>→ OFFICIAL OPERATOR WEBSITE = WWW.GENUINE.EXAMPLE</td><td></td></tr>
+<tr><td>sender@example.invalid (abuse of operator)</td><td></td></tr>
+</table>`)
+assert.deepEqual(merged.map(row => [row.company_name, row.suspicious_domain]),
+  [['Warehouse Charlie', 'charlie.example'], ['Warehouse Delta', null]])
 const url = new URL(process.env.DATABASE_URL)
 assert.ok(['127.0.0.1','localhost'].includes(url.hostname) && url.pathname === '/eti_geo_audit' && !url.search)
 const client = new pg.Client({ connectionString: url.href })
