@@ -10,7 +10,7 @@ import fs from 'fs'
 import path from 'path'
 import { db } from '../src/lib/server/db'
 import { generateCaseContent } from '../src/lib/server/seo-content-generator'
-import { upsertSeoContent } from '../src/lib/server/seo-repository'
+
 
 interface RawCaseSeed {
   slug: string
@@ -41,31 +41,28 @@ async function main() {
     console.log(`[${i + 1}/${rawSeeds.length}] Processing: ${seed.slug}`)
 
     try {
-      // Generate AI content
+      // Legacy material is draft-only. Multiple sources require explicit fact mappings.
+      if (seed.source_urls.length !== 1 || !seed.verified_facts.length) throw new Error('Use energy-cases.mjs for explicit references')
+      if ((await db.query('SELECT 1 FROM seo_content WHERE slug=$1', [seed.slug])).rowCount) {
+        skipped++
+        continue
+      }
       const generated = await generateCaseContent(seed)
 
-      await upsertSeoContent({
-        slug: seed.slug,
-        content_type: 'case_study',
-        title: seed.title,
-        year: seed.year,
-        verified_facts: seed.verified_facts.map((f, idx) => ({ fact: f, source_index: idx < seed.source_urls.length ? idx : 0 })),
-        source_urls: seed.source_urls,
-        source_level: 'official',
-        source_kind: seed.source_kind,
-        risk_types: seed.risk_types,
-        entities: seed.entities,
-        industry_focus: seed.industry_focus,
-        amount_usd: seed.amount_usd,
-        legal_disclaimer: seed.legal_disclaimer,
-        narrative: generated.narrative,
-        meta_description: generated.meta_description,
-        meta_keywords: generated.meta_keywords,
-        faq: generated.faq,
-        structured_data: generated.structured_data,
-        published: true,
-      })
-
+      const result = await db.query(`
+        INSERT INTO seo_content(slug,content_type,title,year,verified_facts,source_urls,source_kind,risk_types,
+          entities,industry_focus,amount_usd,legal_disclaimer,narrative,meta_description,meta_keywords,faq,
+          structured_data,published,internal_only,review_status)
+        VALUES ($1,'case_study',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,false,true,'draft')
+        ON CONFLICT (slug) DO NOTHING
+      `, [seed.slug,seed.title,seed.year,JSON.stringify(seed.verified_facts.map(fact => ({ fact, source_index: 0 }))),
+        seed.source_urls,seed.source_kind,seed.risk_types,seed.entities,seed.industry_focus,seed.amount_usd,
+        seed.legal_disclaimer,generated.narrative,generated.meta_description,generated.meta_keywords,
+        JSON.stringify(generated.faq),JSON.stringify(generated.structured_data)])
+      if (!result.rowCount) {
+        skipped++
+        continue
+      }
       success++
       console.log(`  -> OK (${seed.source_kind})`)
     } catch (err) {

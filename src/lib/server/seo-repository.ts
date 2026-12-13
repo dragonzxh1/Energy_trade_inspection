@@ -14,11 +14,15 @@ import type { TelegramInputContract } from '@/lib/server/telegram-input'
 export interface SeoFact {
   fact: string
   source_index?: number
+  locator?: string
+  publisher?: string
+  source_date?: string
 }
 
 export interface SeoFaqItem {
   question: string
   answer: string
+  fact_index?: number
 }
 
 export interface LanguageVariants {
@@ -328,7 +332,7 @@ export async function listSeoContent(filters: ListSeoFilters = {}): Promise<SeoC
   const offset = filters.offset ?? 0
 
   const result = await db.query<SeoContent>(
-    `SELECT * FROM seo_content ${whereClause} ORDER BY ${orderBy} LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+    `SELECT * FROM seo_content ${whereClause} ORDER BY ${orderBy} NULLS LAST, slug ASC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
     [...values, limit, offset],
   )
 
@@ -444,11 +448,11 @@ export async function getSeoStats(): Promise<{
   bySourceKind: Record<string, number>
 }> {
   const [totalResult, amountResult, yearResult, riskResult, sourceResult] = await Promise.all([
-    db.query<{ count: string }>(`SELECT COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true`),
-    db.query<{ total: string | null }>(`SELECT SUM(amount_usd) AS total FROM seo_content WHERE content_type = 'case_study' AND published = true`),
-    db.query<{ year: number; count: string }>(`SELECT year, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true GROUP BY year ORDER BY year DESC`),
-    db.query<{ risk_type: string; count: string }>(`SELECT UNNEST(risk_types) AS risk_type, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true GROUP BY UNNEST(risk_types) ORDER BY count DESC`),
-    db.query<{ source_kind: string; count: string }>(`SELECT source_kind, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true GROUP BY source_kind ORDER BY count DESC`),
+    db.query<{ count: string }>(`SELECT COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true AND internal_only = false`),
+    db.query<{ total: string | null }>(`SELECT SUM(amount_usd) AS total FROM seo_content WHERE content_type = 'case_study' AND published = true AND internal_only = false`),
+    db.query<{ year: number; count: string }>(`SELECT year, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true AND internal_only = false AND year IS NOT NULL GROUP BY year ORDER BY year DESC`),
+    db.query<{ risk_type: string; count: string }>(`SELECT UNNEST(risk_types) AS risk_type, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true AND internal_only = false GROUP BY UNNEST(risk_types) ORDER BY count DESC`),
+    db.query<{ source_kind: string; count: string }>(`SELECT source_kind, COUNT(*) AS count FROM seo_content WHERE content_type = 'case_study' AND published = true AND internal_only = false GROUP BY source_kind ORDER BY count DESC`),
   ])
 
   return {

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: content.title,
     alternates: { canonical: site + '/case/' + encodeURIComponent(content.slug) },
-    description: content.meta_description ?? content.title + ' — ETI Verify enforcement case.',
+    description: content.meta_description ?? content.title + ' — ETI Verify energy trade case.',
   }
 }
 
@@ -59,15 +59,36 @@ export default async function CasePage({ params }: PageProps) {
     // ignore
   }
 
-  const hasDetailedFacts = content.verified_facts.length > 1 || content.verified_facts[0]?.fact.length > 150
+  const sources = content.source_urls.map(value => {
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && !url.username && !url.password ? url : null
+    } catch {
+      return null
+    }
+  })
+  const references = sources.flatMap(url => url ? [url.href] : [])
+  const facts = content.verified_facts.filter(f => typeof f?.fact === 'string' && f.fact.trim())
+  const canonical = site + '/case/' + encodeURIComponent(slug)
+  const questions = (content.faq ?? []).flatMap((q,i) => {
+    if (typeof q.fact_index !== 'number') return []
+    const index = facts[q.fact_index]?.source_index
+    const citation = index === undefined ? undefined : sources[index]?.href
+    if (!citation) return []
+    return [{
+      '@type': 'Question', name: q.question, url: canonical + '#question-' + (i+1),
+      acceptedAnswer: { '@type': 'Answer', text: q.answer, citation },
+    }]
+  })
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(content.structured_data ?? {
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
         '@context': 'https://schema.org', '@type': 'Article', headline: content.title,
-        mainEntityOfPage: site + '/case/' + encodeURIComponent(slug),
+        mainEntityOfPage: canonical, hasPart: questions.length ? questions : undefined,
         author: { '@type': 'Organization', name: 'ETI Verify', url: site },
-        citation: content.source_urls, dateModified: content.updated_at,
+        description: content.meta_description ?? content.title, keywords: content.risk_types,
+        citation: references, dateModified: content.updated_at,
       }) }} />
 
       <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
@@ -85,7 +106,8 @@ export default async function CasePage({ params }: PageProps) {
         <div style={{ marginBottom: 'var(--space-6)' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: 'var(--space-3)', alignItems: 'center' }}>
             {content.year && <span style={{ fontSize: '12px', color: 'var(--text-muted)', backgroundColor: 'var(--bg-elevated)', padding: '2px 10px', borderRadius: '4px' }}>{content.year}</span>}
-            {content.source_kind && <span style={{ fontSize: '12px', color: 'var(--accent-amber)', backgroundColor: 'rgba(251,191,36,0.1)', padding: '2px 10px', borderRadius: '4px' }}>{content.source_kind}</span>}
+            {content.source_kind && <span style={{ fontSize: '12px', color: 'var(--accent-amber)', backgroundColor: 'rgba(251,191,36,0.1)', padding: '2px 10px', borderRadius: '4px' }}>{content.content_subtype || content.source_kind}</span>}
+            {content.region && <span>{content.region}</span>}
             {content.industry_focus && <span style={{ fontSize: '12px', color: 'var(--accent-primary)', backgroundColor: 'rgba(59,130,246,0.1)', padding: '2px 10px', borderRadius: '4px' }}>{content.industry_focus}</span>}
           </div>
           <h1 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-3)', fontSize: '28px', fontWeight: 600 }}>{content.title}</h1>
@@ -94,27 +116,51 @@ export default async function CasePage({ params }: PageProps) {
 
         {/* Key Facts */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-3)', marginBottom: 'var(--space-6)' }}>
-          <KeyFactCard label="Civil Penalty" value={formatCurrency(content.amount_usd)} highlight />
+          {content.amount_usd != null && <KeyFactCard label="Reported amount" value={formatCurrency(content.amount_usd)} highlight />}
           <KeyFactCard label="Year" value={String(content.year ?? '—')} />
-          <KeyFactCard label="Source" value={content.source_kind} />
-          <KeyFactCard label="Entities" value={content.entities.length.toString()} />
+          <KeyFactCard label="Sources" value={String(references.length)} />
+          <KeyFactCard label="Names mentioned" value={content.entities.length.toString()} />
         </div>
 
         {/* Verified Facts */}
-        {hasDetailedFacts && (
+        {facts.length > 0 && (
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: 'var(--space-5)', border: '1px solid var(--border-subtle)', marginBottom: 'var(--space-6)' }}>
-            <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-4)' }}>Verified Facts</h2>
+            <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-4)' }}>Evidence and findings</h2>
             <ol style={{ paddingLeft: 'var(--space-5)', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '22px' }}>
-              {content.verified_facts.map((fact, i) => (
-                <li key={i} style={{ marginBottom: 'var(--space-2)' }}>
-                  {fact.fact}
-                  {content.source_urls[fact.source_index ?? 0] && (
-                    <a href={content.source_urls[fact.source_index ?? 0]} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)', fontSize: '11px', marginLeft: '8px', textDecoration: 'none' }}>[Source]</a>
-                  )}
-                </li>
-              ))}
+              {facts.map((fact, i) => {
+                const index = fact.source_index ?? (sources.length === 1 ? 0 : -1)
+                const source = Number.isInteger(index) ? sources[index] : null
+                return (
+                  <li key={i} id={'fact-' + (i + 1)} style={{ marginBottom: 12 }}>
+                    {fact.fact}{' '}
+                    {source ? (
+                      <a href={source.href} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>
+                        {[fact.publisher || source.hostname, fact.source_date, fact.locator].filter(Boolean).join(' \u00b7 ')}
+                      </a>
+                    ) : <small>Source mapping unavailable</small>}
+                  </li>
+                )
+              })}
             </ol>
           </div>
+        )}
+
+        {references.length > 0 && (
+          <details style={{ marginBottom: 24 }}>
+            <summary>Original records ({references.length})</summary>
+            <ol>{references.map((url,i) => (
+              <li key={i} style={{ overflowWrap: 'anywhere' }}><a href={url} rel="noopener noreferrer" target="_blank">{url}</a></li>
+            ))}</ol>
+            {sources.some(url => url?.hostname === 'www.gov.uk') && <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>}
+          </details>
+        )}
+
+        {content.why_it_matters && (
+          <section style={{ padding: 18, borderLeft: '3px solid var(--accent-primary)', marginBottom: 24, background: 'var(--bg-surface)' }}>
+            <h2 style={{ fontSize: 17, marginBottom: 8 }}>What to check in your trade</h2>
+            <p style={{ lineHeight: 1.6 }}>{content.why_it_matters}</p>
+            <small>ETI Verify guidance. Check current records before relying on a historical case.</small>
+          </section>
         )}
 
         {/* Risk Types */}
@@ -124,24 +170,28 @@ export default async function CasePage({ params }: PageProps) {
         </div>
 
         {/* Entities */}
-        <div style={{ marginBottom: 'var(--space-6)' }}>
-          <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-3)' }}>Involved Entities</h2>
+        {content.entities.length > 0 && <div style={{ marginBottom: 'var(--space-6)' }}>
+          <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-3)' }}>Names in this record</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
             {content.entities.map((entity) => (
               <span key={entity} style={{ display: 'inline-block', padding: 'var(--space-2) var(--space-3)', backgroundColor: 'var(--bg-elevated)', borderRadius: '6px', fontSize: '13px', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)' }}>{entity}</span>
             ))}
           </div>
-        </div>
+          <small>Being mentioned here does not imply wrongdoing or a current listing.</small>
+        </div>}
 
         {/* FAQ */}
         {content.faq && content.faq.length > 0 && (
           <div style={{ marginBottom: 'var(--space-6)' }}>
-            <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-4)' }}>Frequently Asked Questions</h2>
+            <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-4)' }}>{questions.length ? 'ETI answers for energy traders' : 'Frequently Asked Questions'}</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               {content.faq.map((f, i) => (
-                <details key={i} style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)', padding: 'var(--space-3) var(--space-4)' }}>
+                <details id={'question-' + (i+1)} open={f.fact_index !== undefined} key={i} style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)', padding: 'var(--space-3) var(--space-4)' }}>
                   <summary style={{ cursor: 'pointer', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500 }}>{f.question}</summary>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '22px', marginTop: 'var(--space-3)', paddingLeft: 'var(--space-2)' }}>{f.answer}</p>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', marginTop: 'var(--space-3)' }}>{f.answer}</p>
+                  {typeof f.fact_index === 'number' && facts[f.fact_index] && (
+                    <a style={{ fontSize: 13 }} href={'#fact-' + (f.fact_index + 1)}>See evidence {f.fact_index + 1}</a>
+                  )}
                 </details>
               ))}
             </div>

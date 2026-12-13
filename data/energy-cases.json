@@ -1,0 +1,353 @@
+[
+  {
+    "event": "nl-rotterdam-barrel",
+    "path": "rotterdam-false-oil-tank-sampling-reports",
+    "region": "Netherlands",
+    "product": "Crude oil",
+    "stage": "Mixed verdict",
+    "tags": [
+      "Tank storage",
+      "False documents",
+      "Cargo verification"
+    ],
+    "entities": [],
+    "title": "Can a tank sampling report prove that crude oil is for sale?",
+    "summary": "A buyer received reports supporting a proposed Rotterdam oil sale. In one defendant’s case, the court found document forgery but acquitted on the attempted fraud count.",
+    "check": "Call the terminal using a number you obtain independently. Ask it to confirm the inspector’s authority, the tank number and the date of entry. Check the seller’s right to release the cargo separately.",
+    "sources": [
+      {
+        "id": "om",
+        "date": "2026-02-12",
+        "url": "https://www.om.nl/actueel/nieuws/2026/02/12/strafeisen-tot-14-maanden-cel-voor-poging-verkoop-niet-bestaande-olie"
+      },
+      {
+        "id": "court",
+        "date": "2026-03-13",
+        "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:2485"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "om",
+        "locator": "Opening account of the offer",
+        "fact": "Dutch prosecutors described an offer of two million barrels of crude oil. They reported that the prospective buyer made no payment.",
+        "id": "offer"
+      },
+      {
+        "ref": "court",
+        "locator": "ECLI:NL:RBROT:2026:2485, section 1",
+        "fact": "The Rotterdam court found that the defendant lacked permission for the sampling operations described in the reports.",
+        "id": "access"
+      },
+      {
+        "ref": "court",
+        "locator": "Sections 1 and 6, counts 1 and 2",
+        "fact": "The court convicted this defendant of jointly falsifying documents. It found insufficient proof of intent to deceive the specified complainant into paying and acquitted on count one.",
+        "id": "verdict"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a tank inspection prove a seller has the right to release oil?",
+        "answer": "No. A report may describe a sample without establishing authority to sell. Ask the terminal to confirm release rights for the named seller and tank.",
+        "evidence": "access"
+      },
+      {
+        "question": "How can I check a suspected fake tank sampling report in Rotterdam?",
+        "answer": "Obtain the terminal’s contact independently and ask whether the inspector had permission to enter and sample on that date. In this case the court found permission was missing.",
+        "evidence": "access"
+      },
+      {
+        "question": "Did the Rotterdam court convict the defendant of attempted fraud?",
+        "answer": "No. This defendant was acquitted on that count and convicted of falsifying documents. The two charges required separate findings.",
+        "evidence": "verdict"
+      }
+    ]
+  },
+  {
+    "event": "sg-ma-9228-2024",
+    "path": "hin-leong-gasoil-email-invoice-financing",
+    "region": "Singapore",
+    "product": "Gasoil",
+    "stage": "Criminal appeal",
+    "tags": [
+      "False documents",
+      "Invoice financing"
+    ],
+    "entities": [
+      "Hin Leong Trading",
+      "Lim Oon Kuin"
+    ],
+    "title": "Hin Leong and the gasoil email behind an invoice financing request",
+    "summary": "A gasoil sales email featured in a forgery charge against Lim Oon Kuin. Singapore’s High Court upheld his convictions and reduced the sentence on appeal.",
+    "check": "Confirm the invoice number, volume and payment due date directly with the named buyer. Obtain the original email from that buyer’s own records before relying on a forwarded copy.",
+    "sources": [
+      {
+        "id": "hc",
+        "date": "2026-03-04",
+        "url": "https://www.elitigation.sg/gd/s/2026_SGHC_47"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "hc",
+        "locator": "[2026] SGHC 47, paragraph 1, charges 1 and 2",
+        "fact": "The charges included inducing a bank to advance funds against a purported sale and directing an employee to create a false email about a 10 ppm sulphur gasoil transaction.",
+        "id": "email"
+      },
+      {
+        "ref": "hc",
+        "locator": "Paragraphs 11 and 149",
+        "fact": "On appeal the court upheld the convictions and reduced the combined prison term from 17 years and six months to 13 years and six months.",
+        "id": "appeal"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Can a forwarded gasoil sales email support invoice financing on its own?",
+        "answer": "Confirm the trade directly with the buyer and reconcile the original order with the invoice. The Hin Leong case illustrates how a fabricated sales email can enter the financing file.",
+        "evidence": "email"
+      },
+      {
+        "question": "Does a reference to 10 ppm sulphur authenticate a diesel offer?",
+        "answer": "No. A specification can appear in fabricated correspondence. Verify the sender and order separately, then check product quality through independent inspection.",
+        "evidence": "email"
+      },
+      {
+        "question": "Was the Hin Leong conviction reversed on appeal?",
+        "answer": "The High Court upheld the convictions. It reduced the aggregate sentence to 13 years and six months.",
+        "evidence": "appeal"
+      }
+    ]
+  },
+  {
+    "event": "sg-sgcai-2023-7",
+    "path": "zenrock-djeno-crude-letter-of-credit-title",
+    "region": "Singapore",
+    "product": "Crude oil",
+    "stage": "Civil appeal",
+    "tags": [
+      "Letter of credit",
+      "Cargo title",
+      "False documents"
+    ],
+    "entities": [
+      "Zenrock Commodities Trading",
+      "PPT Energy Trading"
+    ],
+    "title": "Zenrock’s Djeno crude trade and the price change in a financing copy",
+    "summary": "A financing copy reversed the sign of a crude pricing adjustment. The Singapore appeal turned on what the seller had promised about title in a separate letter of indemnity.",
+    "check": "Reconcile the signed sale contract with the lender’s copy, including the sign of any premium or discount. Trace assignments of receivables and check title warranties separately from payment terms.",
+    "sources": [
+      {
+        "id": "ca",
+        "date": "2023-10-24",
+        "url": "https://www.elitigation.sg/gd/sic/2023_SGCAI_7"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ca",
+        "locator": "[2023] SGCA(I) 7, paragraph 6",
+        "fact": "The court described how Zenrock changed the sale price shown to the bank from a discount of USD 3.60 per barrel to a premium of the same size against Brent.",
+        "id": "price"
+      },
+      {
+        "ref": "ca",
+        "locator": "Outcome summary and paragraph 81",
+        "fact": "The bank could not avoid its letter of credit obligation on the basis of its customer’s fraud. Its appeals succeeded on the separate warranty of marketable title in PPT’s letter of indemnity.",
+        "id": "title"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do I spot an altered crude oil sale contract?",
+        "answer": "Compare the pricing formula in both counterparties’ copies character by character. In the Zenrock transaction the sign of the adjustment to Brent changed.",
+        "evidence": "price"
+      },
+      {
+        "question": "How much did the pricing change matter per barrel?",
+        "answer": "Moving from USD 3.60 below Brent to USD 3.60 above it changes the stated price by USD 7.20 per barrel. This arithmetic does not measure the bank’s loss.",
+        "evidence": "price"
+      },
+      {
+        "question": "Can a bank rely on a letter of indemnity if the crude seller lacks marketable title?",
+        "answer": "In this dispute the bank succeeded on the title warranty in the indemnity. The court dealt separately with the bank’s payment obligation under the credit. Read both instruments.",
+        "evidence": "title"
+      }
+    ]
+  },
+  {
+    "event": "us-dc-skipper-2026",
+    "path": "skipper-adisa-tanker-name-change-crude-cargo",
+    "region": "United States",
+    "product": "Crude oil",
+    "stage": "Civil complaint",
+    "tags": [
+      "Vessel identity",
+      "Cargo verification",
+      "Sanctions"
+    ],
+    "entities": [
+      "Skipper (formerly Adisa)"
+    ],
+    "title": "Skipper and Adisa in a US crude oil forfeiture complaint",
+    "summary": "US prosecutors connected two tanker names in a civil filing about a vessel and its crude cargo. This entry covers the complaint stage only. The filing does not establish a final forfeiture ruling.",
+    "check": "Resolve old and new vessel names to a registry identifier. Compare flag history, port calls and loading records with the dates on the bill of lading. Check the current official list before acting.",
+    "sources": [
+      {
+        "id": "doj",
+        "date": "2026-02-27",
+        "url": "https://www.justice.gov/usao-dc/pr/united-states-seeks-forfeiture-oil-tanker-and-18m-barrels-crude-oil-supported-iran-and"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "doj",
+        "locator": "Opening paragraph",
+        "fact": "The US complaint sought forfeiture of the tanker Skipper and roughly 1.8 million barrels of crude oil.",
+        "id": "complaint"
+      },
+      {
+        "ref": "doj",
+        "locator": "Complaint summary, location and flag allegations",
+        "fact": "Prosecutors alleged that the tanker misrepresented its location and used false flags.",
+        "id": "flag"
+      },
+      {
+        "ref": "doj",
+        "locator": "Paragraph on the November 2022 designation",
+        "fact": "The Justice Department identified Adisa as the tanker’s name at the time of an earlier US sanctions action.",
+        "id": "name"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How can I check whether a renamed tanker appears on a sanctions list?",
+        "answer": "Search former names alongside the current name and match the IMO number against the official record. The US release linked Skipper to the earlier name Adisa.",
+        "evidence": "name"
+      },
+      {
+        "question": "What should I verify if the tanker’s reported position conflicts with loading documents?",
+        "answer": "Obtain port call and flag records independently and compare their dates with the cargo paperwork. A position discrepancy alone cannot establish deliberate spoofing.",
+        "evidence": "flag"
+      },
+      {
+        "question": "Did filing the complaint determine who owned the crude cargo?",
+        "answer": "The release describes a request for forfeiture. Check the court docket for a later decision before treating that request as a judgment.",
+        "evidence": "complaint"
+      }
+    ]
+  },
+  {
+    "event": "us-gillham-biofuel",
+    "path": "biodiesel-production-volume-fuel-credit-fraud",
+    "region": "United States",
+    "product": "Biodiesel",
+    "stage": "Sentencing",
+    "tags": [
+      "Production volume",
+      "Fuel credits"
+    ],
+    "entities": [
+      "Royce Gillham"
+    ],
+    "title": "Inflated biodiesel output in a US fuel credit case",
+    "summary": "Reported production volumes supported claims for credits. The US Justice Department described inflated output figures and inaccurate information supplied to auditors.",
+    "check": "Reconcile claimed gallons to feedstock receipts, batch logs, tank balances and outbound deliveries. Confirm that each credit refers to the same production period and batch.",
+    "sources": [
+      {
+        "id": "doj",
+        "date": "2025-03-13",
+        "url": "https://www.justice.gov/opa/pr/florida-man-sentenced-biofuel-fraud-conspiracy"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "doj",
+        "locator": "Second paragraph, reporting to the IRS and EPA",
+        "fact": "The Justice Department reported that the company and its manager exaggerated biodiesel output to obtain additional credits and supplied auditors with false production and customer information.",
+        "id": "volume"
+      },
+      {
+        "ref": "doj",
+        "locator": "First and third paragraphs",
+        "fact": "After a guilty plea to conspiracy involving wire fraud and false claims, the manager received a 37-month prison sentence.",
+        "id": "sentence"
+      }
+    ],
+    "questions": [
+      {
+        "question": "How do I verify that a biodiesel supplier produced the gallons it claims?",
+        "answer": "Reconcile feedstock inputs and opening stock against production logs, dispatches and closing inventory. Ask for independent delivery confirmations for the same period.",
+        "evidence": "volume"
+      },
+      {
+        "question": "Are customer lists enough to verify renewable fuel credits?",
+        "answer": "Seek confirmation from the customers and compare batch identifiers. In this case the Justice Department described inaccurate information about both output and customers.",
+        "evidence": "volume"
+      },
+      {
+        "question": "What happened to the manager in this fuel credit case?",
+        "answer": "The Justice Department reported a guilty plea followed by a 37-month prison sentence. That outcome applies to this defendant.",
+        "evidence": "sentence"
+      }
+    ]
+  },
+  {
+    "event": "uk-fcdo-2026-10-08",
+    "path": "uk-oil-company-tanker-sanctions-october-2026",
+    "region": "United Kingdom",
+    "product": "Petroleum",
+    "stage": "Sanctions announcement",
+    "tags": [
+      "Vessel identity",
+      "Sanctions"
+    ],
+    "entities": [
+      "Zarubezhneft",
+      "INK Capital"
+    ],
+    "title": "Oil companies and tankers in the UK’s October 2026 sanctions announcement",
+    "summary": "The UK announcement covered oil producers and individual tankers in the same package. A historical announcement cannot establish the current status of a ship or company.",
+    "check": "Match corporate names to registration details and vessels to IMO numbers. Recheck both records against the live UK list and record the date and identifiers used.",
+    "sources": [
+      {
+        "id": "gov",
+        "date": "2026-10-08",
+        "url": "https://www.gov.uk/government/news/new-uk-sanctions-hit-the-money-oil-and-supply-chains-fuelling-russias-war"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "gov",
+        "locator": "Oil companies",
+        "fact": "The UK government named Zarubezhneft and INK Capital as targets of the October 8 action.",
+        "id": "company"
+      },
+      {
+        "ref": "gov",
+        "locator": "Shadow fleet oil tankers",
+        "fact": "The announcement also reported measures against twelve additional oil tankers.",
+        "id": "ship"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Is an oil supplier blacklisted today if it appears in an earlier UK announcement?",
+        "answer": "Use the dated notice as a starting point. Check the live list and match registration details, aliases and applicable measures before making a decision.",
+        "evidence": "company"
+      },
+      {
+        "question": "Should I check the tanker even after screening the oil seller?",
+        "answer": "Yes. The announcement addressed tankers as well as businesses. Check the vessel’s own identifiers and record the result independently.",
+        "evidence": "ship"
+      },
+      {
+        "question": "Are all tankers in the same trading network automatically listed?",
+        "answer": "The announcement describes a group of twelve newly targeted vessels. For another ship, check its own identifiers and the relevant ownership or control rules.",
+        "evidence": "ship"
+      }
+    ]
+  }
+]
