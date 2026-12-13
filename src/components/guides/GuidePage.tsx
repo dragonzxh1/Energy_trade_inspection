@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import { guides, references, reviewed } from '@/lib/guides'
 import { site, jsonLd } from '@/lib/public-site'
+import EnergyChecks from './EnergyChecks'
+import StorageStudy from './StorageStudy'
 import IndustryCheck from './IndustryCheck'
 import styles from './guide.module.css'
 
@@ -40,7 +42,7 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
       <nav><a href="/">ETI Verify</a><a href={(zh ? '' : '/zh') + path} hrefLang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '简体中文'}</a></nav>
       <div className={styles.grid}>
         <article>
-          <small>{zh ? '贸易防骗指南' : 'Trade fraud guide'} · ETI Verify · <time dateTime={reviewed}>{reviewed}</time></small>
+          <small>{zh ? '能源贸易防骗指南' : 'Energy trade verification'} · ETI Verify · <time dateTime={reviewed}>{reviewed}</time></small>
           <h1>{title}</h1>
           <p className={styles.lead}>{answer}</p>
           <h2>{zh ? '核验步骤' : 'What to verify'}</h2>
@@ -49,6 +51,11 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
         </article>
         <IndustryCheck zh={zh} />
       </div>
+      <EnergyChecks path={path} zh={zh} />
+      {path === '/guides/tank-storage-spoofing-2026-12' && <StorageStudy zh={zh} />}
+      {path === '/check/tank-storage-blacklist' && <p><a href={prefix + '/guides/tank-storage-spoofing-2026-12'}>
+        {zh ? '查看 1,422 个域名的统计方法与两个冒名案例' : 'See how we counted 1,422 hosts and verified two impersonation examples'} →
+      </a></p>}
       <h2>{zh ? '原始来源与核验渠道' : 'Sources and verification channels'}</h2>
       {guide.sources.map(k => <p key={k}><a href={references[k][1]}>{references[k][0]} ↗</a></p>)}
       <p>{zh ? '如需纠错，请附上公开来源和页面地址，勿发送证件或合同。' : 'For corrections, include a public source and this page URL. Omit personal documents and contracts.'} <a href="mailto:support@etiverify.com">support@etiverify.com</a></p>

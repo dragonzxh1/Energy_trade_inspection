@@ -62,15 +62,6 @@ const nextConfig: NextConfig = {
         source: '/:area(account|admin|reports|trade|watchlist|screen|sign-in|sign-up|upgrade|forgot-password|reset-password)/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
-      // Allow AI crawlers to index entity pages for GEO
-      {
-        source: '/company/:slug',
-        headers: [{ key: 'X-Robots-Tag', value: 'index, follow' }],
-      },
-      {
-        source: '/vessel/:imo',
-        headers: [{ key: 'X-Robots-Tag', value: 'index, follow' }],
-      },
     ]
   },
 }

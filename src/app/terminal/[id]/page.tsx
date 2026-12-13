@@ -1,5 +1,6 @@
 import { site } from '@/lib/public-site'
 ﻿import type { Metadata } from 'next'
+import { publicEntityForPage } from '@/lib/server/public-entity-page'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getScoreTier, buildTerminalJsonLd, buildTerminalNarrative } from '@/lib/utils'
@@ -10,7 +11,6 @@ import TabNav from '@/components/entity/TabNav'
 import ContentLock from '@/components/entity/ContentLock'
 import Header from '@/components/layout/Header'
 import type { Terminal } from '@/lib/types'
-import { getEntityByKey } from '@/lib/server/repository'
 import { consumeQuota } from '@/lib/server/quota'
 import { auth } from '@/auth'
 import { getEntityWatchState } from '@/lib/server/watchlist'
@@ -27,7 +27,7 @@ interface PageProps {
 export const revalidate = 86400
 
 async function getTerminal(id: string): Promise<Terminal | null> {
-  const entity = await getEntityByKey(id)
+  const entity = await publicEntityForPage(id)
   if (!entity || entity.type !== 'terminal') return null
   return entity as Terminal
 }
@@ -35,7 +35,7 @@ async function getTerminal(id: string): Promise<Terminal | null> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params
   const terminal = await getTerminal(id)
-  if (!terminal) return { title: 'Terminal Not Found' }
+  if (!terminal) return { title: 'Terminal Not Found', robots: { index: false } }
   const tier = getScoreTier(terminal.authenticityScore)
   const locationPart = terminal.location ? `, ${terminal.location}` : ''
   return {

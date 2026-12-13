@@ -30,10 +30,6 @@ export const metadata: Metadata = {
   },
   description:
     'Verify energy trading counterparties. Check sanction status, authenticity scores, and risk flags for companies and vessels in real time.',
-  robots: {
-    index: true,
-    follow: true,
-  },
   openGraph: {
     type: 'website',
     locale: 'en_US',

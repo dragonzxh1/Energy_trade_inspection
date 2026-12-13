@@ -906,8 +906,10 @@ export default function HomePage() {
                     ['/check/company-blacklist', 'Company blacklist check'],
                     ['/guides/fake-trading-company', 'Spot a fake trading company'],
                     ['/check/tank-storage-blacklist', 'Tank storage blacklist'],
+                    ['/guides/tank-storage-spoofing-2026-12', 'Tank storage research · Dec 2026'],
+                    ['/guides/oil-trade-screening', 'Oil seller, tanker and port checks'],
                     ['/guides/how-we-verify', 'How we verify'],
-                    ['/zh/check/company-blacklist', '中文贸易防骗指南'],
+                    ['/zh/check/company-blacklist', '中文能源贸易防骗指南'],
                     ['/case', 'Enforcement cases'],
                   ].map(([href, label]) => (
                     <li key={href}><Link style={{ fontSize: '13px', color: 'var(--text-secondary)' }} href={href}>{label}</Link></li>

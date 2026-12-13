@@ -1,5 +1,6 @@
 import { site } from '@/lib/public-site'
 ﻿import type { Metadata } from 'next'
+import { publicEntityForPage } from '@/lib/server/public-entity-page'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getScoreTier, buildCompanyJsonLd, buildCompanyNarrative } from '@/lib/utils'
@@ -10,7 +11,7 @@ import TabNav from '@/components/entity/TabNav'
 import ContentLock from '@/components/entity/ContentLock'
 import Header from '@/components/layout/Header'
 import type { Company, BeneficialOwner } from '@/lib/types'
-import { getEntityByKey, getIcijMatches, getIcijOfficerNetwork, getCompanyFraudAlerts, getNetworkGraph } from '@/lib/server/repository'
+import { getIcijMatches, getIcijOfficerNetwork, getCompanyFraudAlerts, getNetworkGraph } from '@/lib/server/repository'
 import type { IcijMatch, IcijOfficerLink } from '@/lib/server/repository'
 import FraudAlertsPanel from '@/components/entity/FraudAlertsPanel'
 import NetworkGraph from '@/components/entity/NetworkGraph'
@@ -31,7 +32,7 @@ interface PageProps {
 export const revalidate = 0
 
 async function getCompany(slug: string): Promise<Company | null> {
-  const entity = await getEntityByKey(slug)
+  const entity = await publicEntityForPage(slug)
   if (!entity || entity.type !== 'company') return null
   return entity as Company
 }
@@ -39,7 +40,7 @@ async function getCompany(slug: string): Promise<Company | null> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const company = await getCompany(slug)
-  if (!company) return { title: 'Entity Not Found' }
+  if (!company) return { title: 'Entity Not Found', robots: { index: false } }
   const tier = getScoreTier(company.authenticityScore)
   return {
     alternates: { canonical: site + '/company/' + encodeURIComponent(company.slug || slug) },

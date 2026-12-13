@@ -43,6 +43,19 @@ try {
   await db.query(`INSERT INTO seo_content(content_type,slug,title,verified_facts,source_urls,risk_types,entities,published,internal_only)
     SELECT 'case_study',$1::text||i,'Geo Test','[{"fact":"Test"}]','{}','{}','{}',i<>3,i=2
     FROM generate_series(1,3) AS i`,[key])
+  for (const path of ['/company/arabian-gulf-trading','/company/'+key,'/terminal/'+key,'/vessel/'+key]) {
+    const response = await fetch(new URL(path,base), { redirect:'manual' })
+    assert.equal(response.status,404,path)
+    const $ = load(await response.text())
+    const robots = [response.headers.get('x-robots-tag'), ...$('meta[name=robots]').map((_,e)=>$(e).attr('content')).get()].join(',')
+    assert.match(robots,/\bnoindex\b/i)
+    assert.doesNotMatch(robots,/\bindex\b/i)
+  }
+  await db.query("UPDATE entities SET name='Arabian Gulf Trading Co LLC', normalized_name='arabian gulf trading co' WHERE id=$1",[key+'1'])
+  const real = load(await get('/company/'+key+'1'))
+  assert.match(real('title').text(), /Arabian Gulf Trading/)
+  assert.ok(real('link[rel=canonical]').attr('href')?.endsWith(key+'1'))
+  assert.doesNotMatch(real('meta[name=robots]').attr('content') ?? '', /noindex/)
   const index = await locs('/sitemap.xml')
   const pages = await locs('/sitemaps/pages.xml')
   assert.ok(index.includes('/sitemaps/company-2.xml'))
@@ -58,7 +71,7 @@ try {
   await get('/sitemaps/unknown-1.xml',404)
   console.log('Passed: 10,001 company URLs, public case, private and draft exclusion, unknown section')
   const routes = pages.filter(p=>/^\/(zh\/)?(guides|check)\//.test(p))
-  assert.equal(routes.length,22)
+  assert.equal(routes.length,26)
   for (const path of routes) {
     const $ = load(await get(path))
     assert.equal($('link[rel="canonical"]').attr('href'),site+path)
@@ -66,6 +79,21 @@ try {
     assert.equal($('main h1').text(),JSON.parse($('main script[type="application/ld+json"]').text()).headline)
     assert.equal($('main ol li').length,3)
     assert.equal($('main form').length,1)
+    if (path.endsWith('/oil-trade-screening')) {
+      for (const imo of ['9678771','9569671','9251951']) assert.equal($('a[href="/vessel/'+imo+'"]').length,1)
+      assert.match($('main').text(),/PSC/)
+      assert.ok($('main a[href="/trade"]').length && $('main a[href="/pricing"]').length)
+    }
+    if (/fake-(sgs-report|proof-of-product|bill-of-lading)$/.test(path)) {
+      assert.ok($('main a[href="/screen"]').length)
+      assert.ok($('main a[href^="https://www.sgs.com/"]').length)
+    }
+    if (path.endsWith('/tank-storage-spoofing-2026-12')) {
+      assert.deepEqual($('dd').toArray().map(e=>$(e).text()),['1,504','1,480','1,422'])
+      assert.equal($('a[href="#industry"]').length,2)
+      assert.equal($('a[href*="alpha-terminals"],a[href*="alpheusshipping"]').length,0)
+      assert.ok($('a[href$="/check/tank-storage-blacklist"]').length)
+    }
     assert.equal($('main').attr('lang'),path.startsWith('/zh/')?'zh-Hans':'en')
   }
   const $ = load(await get('/'))
@@ -77,7 +105,7 @@ try {
   const pricing = load(await get('/pricing'))
   const free = pricing('body').text().split('Starter')[0]
   assert.ok(free.includes('5 sanction checks per month') && !free.includes('Unlimited queries'))
-  console.log('Passed: 22 localizations, canonical, language links, article, homepage, search privacy and Free')
+  console.log('Passed: 26 localizations, canonical, language links, article, homepage, search privacy and Free')
   const domain = key+'.invalid'
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,suspicious_domain)
     VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Wexleria','wexleria',$2)`, [key,domain])
@@ -86,12 +114,20 @@ try {
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,list_type,official_url)
     VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Wexleria','wexleria','whitelist',$2)`,[key+'w','https://'+domain])
   assert.equal(await check(domain),'review')
-  assert.equal(await check('unseen-'+domain),'clear')
+  const unknown = 'unseen-'+domain
+  const { rows: [coverage] } = await db.query("SELECT count(*) > 0 AS fuel FROM fraud_alerts WHERE source='fuelscamalert' AND list_type='blacklist'")
+  assert.equal(await check(unknown),coverage.fuel ? 'clear' : 'incomplete')
+  await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name)
+    VALUES ($1,'fuelscamalert','Fixture','https://example.invalid','Fuel Example','fuel example')`,[key+'f'])
+  assert.equal(await check(unknown),'clear')
+  await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,list_type,official_url)
+    VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Real terminal','real terminal','whitelist',$2)`,[key+'d','https://www.real-'+domain])
+  assert.equal(await check('real-'+domain),'clear')
   assert.equal(await check('test@'+domain),'invalid')
   console.log('Passed: industry name, exact domain, directory conflict, absent domain, rejected email')
 } finally {
   await db.query('DELETE FROM entities WHERE id LIKE $1',[key+'%'])
   await db.query('DELETE FROM seo_content WHERE slug LIKE $1',[key+'%'])
-  await db.query('DELETE FROM fraud_alerts WHERE id IN ($1,$2)',[key,key+'w'])
+  await db.query('DELETE FROM fraud_alerts WHERE id IN ($1,$2,$3,$4)',[key,key+'w',key+'f',key+'d'])
   await db.end()
 }
