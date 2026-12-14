@@ -5,8 +5,9 @@ import Image from 'next/image'
 import Header from '@/components/layout/Header'
 import { auth } from '@/auth'
 import { getQuotaStatus, UNLIMITED_QUOTA } from '@/lib/server/quota'
-import { stripe } from '@/lib/stripe'
-import { getBillingCustomerId } from '@/lib/server/account'
+import { db } from '@/lib/server/db'
+import { portalUrl } from '@/lib/stripe'
+import { billingAccess, billingConfig } from '@/lib/server/account'
 
 export const metadata: Metadata = {
   title: 'Account — Energy Trade Inspection',
@@ -24,17 +25,18 @@ async function openBillingPortal() {
   const session = await auth()
   if (!session?.user) redirect('/sign-in')
 
-  const customerId = await getBillingCustomerId(session.user.id)
-  if (!customerId) redirect('/pricing')
-
-  const portal = await stripe.billingPortal.sessions.create({
-    customer: customerId,
-    return_url: `${process.env.NEXT_PUBLIC_APP_URL}/account`,
+  const config = billingConfig()
+  if (!config) redirect('/account')
+  const url = await portalUrl(db, config, session.user.id).catch(() => {
+    console.error('[eti-billing] Could not verify or open portal')
+    return null
   })
-  redirect(portal.url)
+  redirect(url ?? '/account?billing=unavailable')
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: { searchParams: Promise<{ billing?: string }> }) {
   const session = await auth()
   if (!session?.user) redirect('/sign-in')
 
@@ -52,7 +54,8 @@ export default async function AccountPage() {
     ? user.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()
     : '?'
 
-  const isPaid      = plan !== 'free'
+  const { managed } = await billingAccess(db, user.id, plan)
+  const portalFailed = (await searchParams).billing === 'unavailable'
   const resetLabel  = new Date(quota.resetDate).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric',
   })
@@ -141,7 +144,7 @@ export default async function AccountPage() {
               </span>
             </div>
 
-            {isPaid ? (
+            {managed ? (
               <form action={openBillingPortal}>
                 <button
                   type="submit"
@@ -171,11 +174,17 @@ export default async function AccountPage() {
                   textDecoration: 'none',
                 }}
               >
-                Upgrade plan
+                View plans
               </Link>
             )}
           </div>
         </div>
+
+        {portalFailed && (
+          <p role="alert" style={{ color: 'var(--text-secondary)' }}>
+            The billing portal is temporarily unavailable. Please try again later.
+          </p>
+        )}
 
         {/* ── Quota ──────────────────────────────────────────────────────── */}
         <div style={card}>
@@ -224,7 +233,7 @@ export default async function AccountPage() {
                 )}
               </p>
 
-              {quota.remaining === 0 && !isPaid && (
+              {quota.remaining === 0 && plan === 'free' && (
                 <div style={{
                   marginTop: 'var(--space-4)',
                   padding: 'var(--space-3) var(--space-4)',

@@ -4,67 +4,61 @@ import { useState } from 'react'
 
 interface CheckoutButtonProps {
   plan: 'starter' | 'professional'
+  available: boolean
   highlighted?: boolean
   children: React.ReactNode
 }
 
-export default function CheckoutButton({ plan, highlighted, children }: CheckoutButtonProps) {
+export default function CheckoutButton({ plan, available, highlighted, children }: CheckoutButtonProps) {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   async function handleClick() {
+    if (loading || !available) return
     setLoading(true)
+    setError('')
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan }),
       })
-      const data = await res.json()
-
       if (res.status === 401) {
-        window.location.href = '/sign-in'
+        window.location.assign('/sign-in')
         return
       }
-      if (res.status === 503) {
-        alert('Payment is not yet configured. Please check back soon.')
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        setError(data.error ?? 'Unable to open checkout. Try again later.')
         return
       }
-      if (!res.ok) {
-        alert(data.error ?? 'Something went wrong.')
-        return
-      }
-      if (data.url) {
-        window.location.href = data.url
-      }
+      window.location.assign(data.url)
     } catch {
-      alert('Network error. Please try again.')
+      setError('Could not connect. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <button
-      onClick={handleClick}
-      disabled={loading}
-      style={{
-        display: 'block',
-        width: '100%',
-        textAlign: 'center',
-        padding: 'var(--space-3) var(--space-4)',
-        borderRadius: '8px',
-        fontSize: '14px',
-        fontWeight: 500,
-        cursor: loading ? 'not-allowed' : 'pointer',
-        opacity: loading ? 0.7 : 1,
-        backgroundColor: highlighted ? 'var(--accent-primary)' : 'transparent',
-        color: highlighted ? '#fff' : 'var(--accent-primary)',
-        border: highlighted ? 'none' : '1px solid var(--accent-primary)',
-        fontFamily: 'inherit',
-        transition: 'opacity 0.15s ease',
-      }}
-    >
-      {loading ? 'Redirecting...' : children}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={!available || loading}
+        style={{
+          display: 'block', width: '100%', textAlign: 'center',
+          padding: 'var(--space-3) var(--space-4)', borderRadius: '8px',
+          fontSize: '14px', fontWeight: 500, fontFamily: 'inherit',
+          cursor: !available || loading ? 'not-allowed' : 'pointer',
+          backgroundColor: highlighted && available ? 'var(--accent-primary)' : 'transparent',
+          color: !available ? 'var(--text-secondary)' : highlighted ? '#fff' : 'var(--accent-primary)',
+          border: '1px solid ' + (available ? 'var(--accent-primary)' : 'var(--border-subtle)'),
+        }}
+      >
+        {!available ? 'Checkout unavailable' : loading ? 'Opening checkout…' : children}
+      </button>
+      {error && <p role="alert" style={{ fontSize: 13, lineHeight: 1.5 }}>{error}</p>}
+    </>
   )
 }

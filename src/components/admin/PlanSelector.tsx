@@ -53,7 +53,7 @@ export default function PlanSelector({ userId, userEmail, currentPlan, onPlanCha
       <select
         value={selected}
         onChange={handleChange}
-        aria-label={`Change plan for ${userEmail}`}
+        aria-label={`Change manual grant for ${userEmail}`}
         style={{
           backgroundColor: 'var(--bg-elevated)',
           border: '1px solid var(--border-subtle)',

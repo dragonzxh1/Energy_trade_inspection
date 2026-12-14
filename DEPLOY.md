@@ -144,11 +144,13 @@ ADMIN_EMAILS=your@email.com
 # ============================================================
 # Stripe 支付（可稍后配置，留空应用仍可启动）
 # ============================================================
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
-STRIPE_PRICE_STARTER=
-STRIPE_PRICE_PROFESSIONAL=
+ETI_STRIPE_MODE=disabled
+ETI_STRIPE_ACCOUNT_ID=
+ETI_STRIPE_SECRET_KEY=
+ETI_STRIPE_WEBHOOK_SECRET=
+ETI_STRIPE_PRICE_STARTER=
+ETI_STRIPE_PRICE_PROFESSIONAL=
+ETI_STRIPE_PORTAL_CONFIGURATION=
 ```
 
 生成 AUTH_SECRET：
@@ -397,14 +399,11 @@ npm run db:validate-release -- --ready
 
 制裁同步计划为每 6 小时运行一次。交易筛查将超过 36 小时的必需名单快照视为过期。OpenSanctions 同步默认抽查两个 OFAC SDN 船舶 IMO。若官方正式移除其中一个抽查对象，复核原始公告后用 `OPENSANCTIONS_SDN_CONTROL_IMOS` 更新仍有效的样本，再重试同步。
 
-## Stripe 支付接入（后续）
+## Stripe 支付接入
 
-功能验证稳定后再配置：
+保持 `ETI_STRIPE_MODE=disabled`，直至 ETI 独立账户准备好并完成验收。旧的通用 Stripe 变量不生效。生产环境只支持 `https://etiverify.com` 下的正式账户，不支持沙盒。不要将其他应用的测试凭证转填到 ETI 变量。
 
-1. Stripe Dashboard 创建 Products → 获取 Price ID
-2. `.env.local` 填入 `STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`、`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`、`STRIPE_PRICE_STARTER`、`STRIPE_PRICE_PROFESSIONAL`
-3. Stripe Webhook 端点设置为 `https://etiverify.com/api/stripe/webhook`，事件选 `checkout.session.completed`、`customer.subscription.deleted`
-4. `pm2 restart eti`
+创建独立商品、价格、门户和事件端点后，按照 [ETI Stripe 账户隔离和验收](docs/eti-billing.md) 进行预检、沙盒联测和正式切换。正式环境不自动扣款测试。
 
 ---
 

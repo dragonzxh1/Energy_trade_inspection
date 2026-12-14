@@ -29,7 +29,6 @@ env -i \
   NEXT_TELEMETRY_DISABLED=1 \
   DATABASE_URL="postgresql://build:build@127.0.0.1:1/build" \
   AUTH_SECRET="build-only-not-a-secret" \
-  STRIPE_SECRET_KEY="sk_test_build_only_not_a_real_key_000000" \
   QWEN_API_KEY="build-only-not-a-real-key" \
   QWEN_BASE_URL="http://127.0.0.1:1/v1" \
   NEXT_PUBLIC_APP_URL="https://etiverify.com" \

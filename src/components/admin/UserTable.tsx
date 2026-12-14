@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import PlanSelector from '@/components/admin/PlanSelector'
 import type { UserAdminRow } from '@/lib/server/repository'
 
@@ -29,15 +30,11 @@ interface UserTableProps {
 
 export default function UserTable({ users }: UserTableProps) {
   const [search, setSearch] = useState('')
-  const [planMap, setPlanMap] = useState<Record<string, string>>({})
+  const router = useRouter()
 
   const filtered = users.filter((u) =>
     u.email.toLowerCase().includes(search.toLowerCase())
   )
-
-  function handlePlanChanged(userId: string, newPlan: string) {
-    setPlanMap((prev) => ({ ...prev, [userId]: newPlan }))
-  }
 
   const headerCell: React.CSSProperties = {
     color: 'var(--text-muted)',
@@ -99,12 +96,12 @@ export default function UserTable({ users }: UserTableProps) {
                 <th scope="col" style={{ ...headerCell, width: '110px' }}>Registered</th>
                 <th scope="col" style={{ ...headerCell, width: '110px' }}>Last Active</th>
                 <th scope="col" style={{ ...headerCell, width: '90px', textAlign: 'right' }}>Quota Used</th>
-                <th scope="col" style={{ ...headerCell, width: '120px' }}>Change plan</th>
+                <th scope="col" style={{ ...headerCell, width: '120px' }}>Manual grant</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((user, i) => {
-                const effectivePlan = planMap[user.id] ?? user.plan
+                const effectivePlan = user.plan
                 const quotaNearLimit = isNearLimit(user.quota_used, user.quota_limit)
                 const isPaid = effectivePlan !== 'free'
                 return (
@@ -128,6 +125,11 @@ export default function UserTable({ users }: UserTableProps) {
                         </span>
                       ) : (
                         <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Free</span>
+                      )}
+                      {user.stripe_plan && (
+                        <div style={{ fontSize: '11px', marginTop: '6px', color: 'var(--text-muted)' }}>
+                          Stripe {user.stripe_plan}
+                        </div>
                       )}
                     </td>
                     <td style={{
@@ -159,8 +161,8 @@ export default function UserTable({ users }: UserTableProps) {
                       <PlanSelector
                         userId={user.id}
                         userEmail={user.email}
-                        currentPlan={effectivePlan}
-                        onPlanChanged={(newPlan) => handlePlanChanged(user.id, newPlan)}
+                        currentPlan={user.manual_plan}
+                        onPlanChanged={() => router.refresh()}
                       />
                     </td>
                   </tr>

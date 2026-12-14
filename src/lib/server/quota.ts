@@ -8,13 +8,7 @@
 
 import { db } from './db'
 import { getPeriodBounds } from './repository'
-
-const PLAN_LIMITS: Record<string, number> = {
-  free:         5,
-  starter:      100,
-  professional: Infinity,
-  enterprise:   Infinity,
-}
+import { queryLimit } from './account'
 
 export const UNLIMITED_QUOTA = -1
 
@@ -35,7 +29,7 @@ export async function getQuotaStatus(
   plan: string
 ): Promise<QuotaStatus> {
   const { start, end } = getPeriodBounds()
-  const limit = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free
+  const limit = queryLimit(plan)
 
   if (!isFinite(limit)) {
     return { used: 0, limit: UNLIMITED_QUOTA, remaining: UNLIMITED_QUOTA, blocked: false, resetDate: end }
@@ -84,7 +78,7 @@ export async function consumeQuota(
   }
 
   const { start, end } = getPeriodBounds()
-  const limit = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free
+  const limit = queryLimit(plan)
 
   // Unlimited plans only log usage; they do not enforce a cap.
   if (!isFinite(limit)) {

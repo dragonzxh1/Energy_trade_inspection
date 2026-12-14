@@ -157,15 +157,19 @@ try {
   await assertSession(sessionCookie)
 
   const paidAccount = await request('/account')
-  assert.match(await paidAccount.text(), /<h1[^>]*>Account<\/h1>.*Manage billing/s)
+  const grantedHtml = await paidAccount.text()
+  assert.match(grantedHtml, /<h1[^>]*>Account<\/h1>.*Starter.*View plans/s)
+  assert.doesNotMatch(grantedHtml, /Manage billing/)
   await database.query("UPDATE users SET plan='free' WHERE id=$1", [userId])
   try {
     const freeAccount = await request('/account')
-    assert.match(await freeAccount.text(), /<h1[^>]*>Account<\/h1>.*Upgrade plan/s)
+    const freeHtml = await freeAccount.text()
+    assert.match(freeHtml, /<h1[^>]*>Account<\/h1>.*Free.*View plans/s)
+    assert.doesNotMatch(freeHtml, /Manage billing/)
   } finally {
     await database.query("UPDATE users SET plan='starter' WHERE id=$1", [userId])
   }
-  console.log('Account page renders the paid and free plan actions')
+  console.log('Manual grant and free account both exclude unowned billing portals')
 
   const oldToken = randomUUID()
   await database.query(`INSERT INTO sessions ("sessionToken","userId",expires) VALUES ($1,$2,NOW() + interval '2 hours')`,

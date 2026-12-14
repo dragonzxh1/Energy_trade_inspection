@@ -3,6 +3,7 @@ import { industryCoverage } from './fraud-check'
 import type { Company, RiskFlag, SearchResult, SanctionStatus, Terminal, Vessel } from '@/lib/types'
 import { riskLevel } from './scoring'
 import { db } from './db'
+import { billingConfig, planWithSubscription, queryLimit } from './account'
 import { normalizeEntityName } from './normalize'
 import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
 import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
@@ -2278,6 +2279,8 @@ export async function searchSanctionsEntries(query: string): Promise<SanctionHit
 // ─── Admin Dashboard Types ──────────────────────────────────────────────────
 
 export interface UserAdminRow {
+  manual_plan: string
+  stripe_plan: string | null
   id: string
   email: string
   plan: string
@@ -2369,27 +2372,42 @@ export async function getAdminSyncLogs(): Promise<AdminSyncLogRow[]> {
   return rows
 }
 
+// Only active ETI subscriptions are counted. Never infer revenue from a manual plan.
+const currentSubscriptionJoin = `
+  LEFT JOIN eti_billing_customers b ON b.user_id = u.id
+    AND b.account_id = $1 AND b.livemode = $2 AND b.paid_until > now()`
+
+function subscriptionScope() {
+  const config = billingConfig()
+  return [config?.accountId ?? null, config?.live ?? null]
+}
+
 /**
  * Returns all users joined with current billing-period quota usage.
  * quota_limit = -1 for unlimited plans.
  */
 export async function getAdminUsers(): Promise<UserAdminRow[]> {
-  const { rows } = await db.query<UserAdminRow>(`
+  const { rows } = await db.query<Omit<UserAdminRow, 'plan' | 'quota_limit'>>(`
     SELECT
       u.id,
       u.email,
-      u.plan,
+      u.plan AS manual_plan,
+      b.checkout_plan AS stripe_plan,
       u.created_at,
       u.last_active_at,
-      COALESCE(uqu.query_count, 0) AS quota_used,
-      COALESCE(uqu.quota_limit, 5) AS quota_limit
+      COALESCE(uqu.query_count, 0) AS quota_used
     FROM users u
+    ${currentSubscriptionJoin}
     LEFT JOIN user_query_usage uqu
       ON uqu.user_id = u.id
       AND uqu.period_start = date_trunc('month', NOW())::date
     ORDER BY u.created_at DESC
-  `)
-  return rows
+  `, subscriptionScope())
+  return rows.map(row => {
+    const plan = planWithSubscription(row.manual_plan, row.stripe_plan)
+    const limit = queryLimit(plan)
+    return { ...row, plan, quota_limit: Number.isFinite(limit) ? limit : -1 }
+  })
 }
 
 /**
@@ -2400,7 +2418,10 @@ export async function getAdminStats(): Promise<AdminStats> {
   const [totalRow, planRows, todayRow, thirtyDayRow, dailyRows, entityTypeRows,
          pvTotalRow, pvTodayRow, pvDailyRows, pvTopPages] = await Promise.all([
     db.query<{ total: string }>('SELECT COUNT(*)::text AS total FROM users'),
-    db.query<{ plan: string; count: string }>('SELECT plan, COUNT(*)::text AS count FROM users GROUP BY plan'),
+    db.query<{ plan: string; stripe_plan: string | null; count: number }>(`
+      SELECT u.plan, b.checkout_plan AS stripe_plan, COUNT(*)::int AS count
+      FROM users u ${currentSubscriptionJoin}
+      GROUP BY u.plan, b.checkout_plan`, subscriptionScope()),
     db.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM users WHERE created_at >= NOW() - INTERVAL '1 day'`),
     db.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM users WHERE created_at >= NOW() - INTERVAL '30 days'`),
     db.query<{ day: string; count: number }>(`
@@ -2444,8 +2465,8 @@ export async function getAdminStats(): Promise<AdminStats> {
 
   const planDistribution = { free: 0, starter: 0, enterprise: 0, professional: 0 }
   for (const row of planRows.rows) {
-    const key = row.plan as keyof typeof planDistribution
-    if (key in planDistribution) planDistribution[key] = parseInt(row.count, 10)
+    const key = planWithSubscription(row.plan, row.stripe_plan) as keyof typeof planDistribution
+    if (key in planDistribution) planDistribution[key] += row.count
   }
 
   return {

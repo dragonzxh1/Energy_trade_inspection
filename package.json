@@ -12,6 +12,9 @@
     "type-check": "tsc --noEmit",
     "db:reconcile-production": "node scripts/reconcile-production-migrations.mjs",
     "db:validate-release": "node scripts/validate-release-db.mjs",
+    "test:billing": "node --experimental-strip-types scripts/test-eti-billing.mjs",
+    "test:billing:http": "node scripts/test-eti-billing-http.mjs",
+    "billing:check": "node --experimental-strip-types scripts/check-eti-billing.mjs",
     "test:trade-screening": "node scripts/test-trade-screening.mjs"
   },
   "dependencies": {

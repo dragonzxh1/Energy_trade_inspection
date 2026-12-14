@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google'
 import Credentials from 'next-auth/providers/credentials'
 import PostgresAdapter from '@auth/pg-adapter'
 import { db } from '@/lib/server/db'
+import { billingAccess } from '@/lib/server/account'
 import { verifyPassword } from '@/lib/server/password'
 
 const adapter = PostgresAdapter(db)
@@ -105,7 +106,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           emailVerified?: Date | null
         }
         session.user.id            = dbUser.id
-        session.user.plan          = dbUser.plan ?? 'free'
+        session.user.plan          = (await billingAccess(db, dbUser.id, dbUser.plan ?? 'free')).plan
         session.user.emailVerified = dbUser.emailVerified ?? null
       }
       return session

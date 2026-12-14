@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from 'next'
 import Link from 'next/link'
+import { billingConfig } from '@/lib/server/account'
 import Header from '@/components/layout/Header'
 import CheckoutButton from '@/components/pricing/CheckoutButton'
 
@@ -36,7 +37,10 @@ const ALL_FEATURES = [
   'Private deployment',
 ]
 
+export const dynamic = 'force-dynamic'
+
 export default function PricingPage() {
+  const config = billingConfig()
   return (
     <>
       <Header />
@@ -57,6 +61,11 @@ export default function PricingPage() {
             Start free. Upgrade as your screening volume grows. All plans include
             sanction screening across OFAC, EU FSF, and UN consolidated lists.
           </p>
+          {!config?.live && (
+            <p role="status" style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: 'var(--space-4)' }}>
+              {config ? 'Sandbox checkout. Test cards only.' : 'Online checkout is currently unavailable. You can still use the free plan.'}
+            </p>
+          )}
         </div>
 
         {/* Plan grid */}
@@ -64,7 +73,7 @@ export default function PricingPage() {
           className="animate-fade-in-up-delay-1"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
             gap: 'var(--space-5)',
             marginBottom: 'var(--space-12)',
           }}
@@ -95,11 +104,10 @@ export default function PricingPage() {
             name="Starter"
             price="$99"
             period="mo"
-            annualNote="$990/year — save 2 months"
             description="100 queries/month. Full profiles for independent traders and small teams."
             features={ALL_FEATURES.map((label, i) => ({ label, included: i < 8 }))}
           >
-            <CheckoutButton plan="starter">
+            <CheckoutButton available={!!config} plan="starter">
               Get Starter
             </CheckoutButton>
           </PlanCard>
@@ -109,13 +117,12 @@ export default function PricingPage() {
             name="Professional"
             price="$299"
             period="mo"
-            annualNote="$2,988/year — save 2 months"
             description="Unlimited queries, AIS data, legal records, and contract analysis for compliance teams."
             highlighted
             badge="Most popular"
             features={ALL_FEATURES.map((label, i) => ({ label, included: i < 14 }))}
           >
-            <CheckoutButton plan="professional" highlighted>
+            <CheckoutButton available={!!config} plan="professional" highlighted>
               Get Professional
             </CheckoutButton>
           </PlanCard>
@@ -149,18 +156,18 @@ export default function PricingPage() {
             borderTop: '1px solid var(--border-subtle)',
             paddingTop: 'var(--space-10)',
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: 'var(--space-8)',
           }}
         >
           {[
             {
               q: 'What sanction lists do you screen against?',
-    a: 'All plans screen against OFAC (SDN + non-SDN), EU Financial Sanctions Framework, and UN consolidated lists — in a single query.',
+              a: 'All plans screen against OFAC (SDN + non-SDN), EU Financial Sanctions Framework, and UN consolidated lists — in a single query.',
             },
             {
-              q: 'Is there a free trial?',
-              a: 'Yes. Starter and Professional plans include a 14-day full-feature trial, no credit card required. Trial data is retained if you downgrade.',
+              q: 'How does monthly billing work?',
+              a: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars. Manage an active subscription from your account.',
             },
             {
               q: 'Can I export results?',
@@ -181,9 +188,9 @@ export default function PricingPage() {
 // 鈹€鈹€ Plan card shell 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 
 function PlanCard({
-  name, price, period, annualNote, description, highlighted, badge, features, children,
+  name, price, period, description, highlighted, badge, features, children,
 }: {
-  name: string; price: string; period?: string; annualNote?: string
+  name: string; price: string; period?: string
   description: string; highlighted?: boolean; badge?: string
   features: Array<{ label: string; included: boolean }>
   children: React.ReactNode
@@ -226,7 +233,6 @@ function PlanCard({
           </span>
           {period && <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>/{period}</span>}
         </div>
-        {annualNote && <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{annualNote}</p>}
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: 'var(--space-3)', lineHeight: '20px' }}>
           {description}
         </p>
