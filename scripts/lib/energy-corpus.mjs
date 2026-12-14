@@ -1,3 +1,4 @@
+import { applyOrderActions } from './energy-order-actions.mjs'
 import { gasCases } from './energy-gas-cases.mjs'
 import { readFile } from 'node:fs/promises'
 import { validateCases } from './energy-sources.mjs'
@@ -10,6 +11,8 @@ async function records(relative) {
 export async function readCorpus() {
   const editorial = await records('energy-cases.json')
   const ships = (await records('energy-evidence/ships.json')).map(shipCase)
-  const gas = gasCases(await records('energy-evidence/gas.json'),await records('energy-evidence/amendments.json'))
+  const grants = await records('energy-evidence/gas.json')
+  const gas = gasCases(grants,await records('energy-evidence/amendments.json'))
+  applyOrderActions(gas,grants,await records('energy-evidence/order-actions.json'))
   return validateCases([...editorial,...ships,...gas])
 }

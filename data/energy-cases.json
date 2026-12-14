@@ -12,7 +12,7 @@
     ],
     "entities": [],
     "title": "Can a tank sampling report prove that crude oil is for sale?",
-    "summary": "A buyer received reports supporting a proposed Rotterdam oil sale. In one defendant’s case, the court found document forgery but acquitted on the attempted fraud count.",
+    "summary": "Dutch prosecutors described a proposed sale of crude oil backed by sampling reports. The Rotterdam court convicted one defendant of falsifying documents and acquitted that defendant of attempted fraud.",
     "check": "Call the terminal using a number you obtain independently. Ask it to confirm the inspector’s authority, the tank number and the date of entry. Check the seller’s right to release the cargo separately.",
     "sources": [
       {
@@ -29,8 +29,8 @@
     "facts": [
       {
         "ref": "om",
-        "locator": "Opening account of the offer",
-        "fact": "Dutch prosecutors described an offer of two million barrels of crude oil. They reported that the prospective buyer made no payment.",
+        "locator": "Opening account and Valse documenten en bedrijfskleding",
+        "fact": "Dutch prosecutors said reports went to prospective buyers as evidence that the oil was for sale. They described an offer of two million barrels of crude oil and said the prospective buyer made no payment.",
         "id": "offer"
       },
       {
@@ -49,12 +49,15 @@
     "questions": [
       {
         "question": "Does a tank inspection prove a seller has the right to release oil?",
-        "answer": "No. A report may describe a sample without establishing authority to sell. Ask the terminal to confirm release rights for the named seller and tank.",
+        "answer": "No. The Rotterdam court found that this defendant lacked permission to sample. For a new deal, ask the terminal separately whether the named seller may release oil from that tank.",
         "evidence": "access",
         "guide": {
           "path": "/guides/fake-proof-of-product",
           "zh": "验罐能证明卖方有权放行油品吗？"
-        }
+        },
+        "support": [
+          "verdict"
+        ]
       },
       {
         "question": "How can I check a suspected fake tank sampling report in Rotterdam?",
@@ -241,7 +244,10 @@
         "guide": {
           "path": "/guides/how-we-verify",
           "zh": "油轮改名后，如何核对其制裁名单记录？"
-        }
+        },
+        "support": [
+          "complaint"
+        ]
       },
       {
         "question": "What should I verify if the tanker’s reported position conflicts with loading documents?",
@@ -361,7 +367,10 @@
       {
         "question": "Should I check the tanker even after screening the oil seller?",
         "answer": "Yes. The announcement addressed tankers as well as businesses. Check the vessel’s own identifiers and record the result independently.",
-        "evidence": "ship"
+        "evidence": "ship",
+        "support": [
+          "company"
+        ]
       },
       {
         "question": "Are all tankers in the same trading network automatically listed?",
@@ -652,7 +661,7 @@
       "Hin Leong Trading"
     ],
     "title": "Gasoil delivered without original bills of lading on Maersk Princess",
-    "summary": "A carrier delivered gasoil against an indemnity. The financing bank held the original bills and succeeded in a civil claim for misdelivery.",
+    "summary": "A carrier discharged gasoil without the original bills of lading under a letter of indemnity. The appeal court upheld the carrier’s civil liability.",
     "check": "Before authorising release, reconcile the holder of each original bill, the party demanding delivery and the issuer of each indemnity. Obtain transaction-specific advice on any gap.",
     "sources": [
       {
@@ -675,8 +684,8 @@
       },
       {
         "ref": "ca",
-        "locator": "[2025] SGCA 42, paragraphs 2–3 and 7",
-        "fact": "The appeal concerned 10 ppm gasoil on a Taiwan–Singapore voyage. One indemnity supported discharge and another supported payment under a documentary credit.",
+        "locator": "[2025] SGCA 42, paragraphs 2–3, 7 and 11–12",
+        "fact": "The appeal involved Maersk Princess carrying 10 ppm gasoil from Taiwan to Singapore. One indemnity supported discharge and another supported payment under a documentary credit.",
         "id": "roles"
       },
       {
@@ -689,12 +698,16 @@
     "questions": [
       {
         "question": "Does an indemnity remove the risk of delivering oil without original bills?",
-        "answer": "The carrier still faced a claim from the bill holder. Check the originals and the intended recipient before deciding whether to accept an indemnity.",
+        "answer": "No. The appeal court upheld the carrier’s liability despite the discharge indemnity. Confirm who has the original bills and who is entitled to delivery.",
         "evidence": "delivery",
         "guide": {
           "path": "/guides/fake-bill-of-lading",
           "zh": "没有正本提单就交付油品，保函能消除风险吗？"
-        }
+        },
+        "support": [
+          "roles",
+          "outcome"
+        ]
       },
       {
         "question": "Which letter of indemnity should a gasoil buyer check?",
@@ -905,7 +918,7 @@
         "id": "sentence",
         "ref": "judgment",
         "locator": "December update, opening, monthly returns, warning signs and scope of conviction",
-        "fact": "On 10 December EPPO reported a four-year sentence for one trader on eleven VAT evasion counts. The release notes the possibility of an appeal on points of law."
+        "fact": "On 10 December EPPO reported a four-year sentence for one trader on eleven VAT evasion counts. The release notes the possibility of an appeal on points of law. It also notes changing suppliers and contacts, unusually low prices and questionable delivery documents."
       },
       {
         "id": "routing",
@@ -1029,7 +1042,7 @@
     ],
     "entities": [],
     "title": "Chennai customs checks found diesel declared as mineral spirit",
-    "summary": "India’s Directorate of Revenue Intelligence described diesel in containers declared under a different product name. Officials also questioned the declared value.",
+    "summary": "The Indian Ministry of Finance reported a diesel seizure involving the Directorate of Revenue Intelligence. Officers questioned the product description and declared value.",
     "check": "Reconcile the container and seal list with the declaration. Obtain independent sample identification and compare the declared price with a benchmark for the confirmed grade.",
     "sources": [
       {
@@ -1391,7 +1404,7 @@
       "World Fuel Services (Singapore)"
     ],
     "title": "Why an authentic security document did not settle a bunker invoice dispute",
-    "summary": "A bank pursued invoices involving a bunker trader. The appeal separated the authenticity of the security document from the buyer’s ability to offset amounts.",
+    "summary": "CIMB pursued a bunker invoice claim. The court accepted the authenticity of the debenture and also upheld the right of WFS to set off amounts.",
     "check": "Collect the individual sales confirmations, any master agreement, the notice of assignment and the counterparty ledger. Ask for confirmation of the net balance for the specific invoices.",
     "sources": [
       {
@@ -1714,7 +1727,7 @@
       "SGS Nederland"
     ],
     "title": "What an SGS test established in a Light Cycle Oil classification dispute",
-    "summary": "The Amsterdam court reviewed laboratory evidence in a customs dispute. The scope of the sample and the choice of analytical method were separate issues.",
+    "summary": "In a customs appeal, the Amsterdam court reviewed laboratory evidence about Light Cycle Oil. The scope of the sample and the choice of analytical method were separate issues.",
     "check": "Verify the document with the issuer and then ask which cargo portions were sampled. Have a qualified laboratory assess whether the method answers the contractual question.",
     "sources": [
       {
@@ -1726,8 +1739,8 @@
     "facts": [
       {
         "ref": "record-1",
-        "locator": "Facts, item 9 on the June 2015 inspection report",
-        "fact": "The case file included an SGS Nederland report dated 30 June 2015 covering part of the oil in dispute.",
+        "locator": "Customs appeal, heading and pronouncement, facts item 9",
+        "fact": "The Amsterdam customs chamber pronounced its appeal decision on 27 September 2022. The evidence included an SGS Nederland report dated 30 June 2015 covering part of the oil.",
         "id": "record"
       },
       {
@@ -1763,7 +1776,8 @@
         "answer": "No. The challenge concerned suitability of a test. Authenticity requires a separate issuer check.",
         "evidence": "scope"
       }
-    ]
+    ],
+    "occurred": "2022-09-27"
   },
   {
     "event": "nl-rbrot-2017-1976",
@@ -1782,7 +1796,7 @@
       "SGS Nederland"
     ],
     "title": "Unsealed oil samples and the SGS analysis in the Santiago cargo dispute",
-    "summary": "A tanker contamination dispute brought several samples and inspection documents before a Rotterdam court. It illustrates the questions to ask when a report is challenged.",
+    "summary": "A Rotterdam court considered an objection to unsealed samples and examined SGS measurements in a dispute over a shipment of oil. The timing of sampling matters when comparing the results.",
     "check": "Ask the laboratory and sampling agent to reconcile seal numbers, collection location, sample IDs and the dates on the analysis. Record any missing handover.",
     "sources": [
       {
@@ -1794,8 +1808,8 @@
     "facts": [
       {
         "ref": "record-1",
-        "locator": "Discussion of Van Ameyde I, appendix 32-1",
-        "fact": "The court reviewed SGS measurements including a sample from LS Concorde before discharge in Rotterdam.",
+        "locator": "Factual background 2.1–2.4 and discussion of Van Ameyde I, appendix 32-1",
+        "fact": "The Santiago was to carry oil from LS Concorde in Rotterdam. The court considered SGS measurements including a sample from LS Concorde taken before discharge.",
         "id": "record"
       },
       {
@@ -1901,8 +1915,11 @@
       },
       {
         "question": "Does an email invoking SGS authenticate a change of cargo grade?",
-        "answer": "Verify the actual report, sample and scope with the inspector. This is a statement by a party, not an issuer confirmation.",
-        "evidence": "detail"
+        "answer": "Ask SGS to verify the report, sample and test scope. The appeal quoted correspondence citing inspection firms. Treat that correspondence as a claim by the writer.",
+        "evidence": "detail",
+        "support": [
+          "instructions"
+        ]
       },
       {
         "question": "Can a changed weight basis matter even when the net figure agrees?",
@@ -2191,7 +2208,7 @@
       "Hin Leong"
     ],
     "title": "Multiple parties claimed rights over oil in Singapore storage tanks",
-    "summary": "A Singapore appeal on creditor classification records how a terminal operator handled competing claims to stored oil. The existence of inventory left the question of entitlement unresolved.",
+    "summary": "A Singapore appeal described third-party claims to oil in specific tanks. The terminal operator sold the oil and paid the proceeds into court pending resolution of competing claims.",
     "check": "Request a current allocation and release confirmation for the precise tank and quantity. Establish whether a bank or other claimant must consent.",
     "sources": [
       {
@@ -2233,7 +2250,10 @@
         "guide": {
           "path": "/check/tank-storage-blacklist",
           "zh": "储罐收据能证明卖方拥有无争议的货权吗？"
-        }
+        },
+        "support": [
+          "scope"
+        ]
       },
       {
         "question": "Can a historical storage receipt establish that the same oil is available now?",
@@ -2353,7 +2373,7 @@
       {
         "ref": "record-1",
         "locator": "Seizure order and assets recovered",
-        "fact": "The notice distinguished an order for up to EUR 60 million from the smaller value of assets actually seized.",
+        "fact": "EPPO reported seizures worth over EUR 23.5 million under a court order permitting seizure of up to EUR 60 million.",
         "id": "scope"
       }
     ],
@@ -2370,7 +2390,7 @@
       },
       {
         "question": "Was the full value of the order seized in this announcement?",
-        "answer": "The release describes a ceiling of EUR 60 million and reports seizures of roughly EUR 23.5 million.",
+        "answer": "No. The order set a ceiling of EUR 60 million. EPPO reported seizures worth over EUR 23.5 million at the date of its announcement.",
         "evidence": "scope"
       }
     ]
@@ -2380,7 +2400,7 @@
     "path": "fuel-family-warehouse-control-and-invoices",
     "region": "Italy",
     "product": "Petroleum",
-    "stage": "Investigation",
+    "stage": "Mixed proceedings",
     "tags": [
       "Beneficial ownership",
       "Tank storage",
@@ -2891,7 +2911,7 @@
       {
         "ref": "record-1",
         "locator": "Trial evidence, 1988 to January 1993",
-        "fact": "Untaxed diesel was sold through a sequence of paper transactions involving wholesalers.",
+        "fact": "DOJ described sales of untaxed diesel through wholesalers using paper transactions from 1988 through 31 January 1993.",
         "id": "record"
       },
       {
@@ -2921,7 +2941,10 @@
       {
         "question": "Was the diesel scheme operating in the year of the press release?",
         "answer": "The described transactions ended in 1993. Distinguish the period of conduct from the later enforcement update.",
-        "evidence": "scope"
+        "evidence": "scope",
+        "support": [
+          "record"
+        ]
       }
     ]
   },
@@ -3234,7 +3257,10 @@
       {
         "question": "Does this filing establish that an aviation fuel batch failed inspection?",
         "answer": "No. It addresses alleged procurement conduct and property proceeds. Quality and grade require their own records.",
-        "evidence": "scope"
+        "evidence": "scope",
+        "support": [
+          "record"
+        ]
       }
     ]
   },
@@ -3947,7 +3973,10 @@
       {
         "question": "Does the sentencing release establish that the proposed oil cargo was delivered?",
         "answer": "The release describes an attempted transaction. Establish any actual movement separately through loading and discharge records.",
-        "evidence": "point-3"
+        "evidence": "point-3",
+        "support": [
+          "point-1"
+        ]
       },
       {
         "question": "Which document should I check for the appeal outcome in the Wang and Lane oil transaction case?",
@@ -4757,8 +4786,8 @@
         }
       },
       {
-        "question": "Can I treat the Prometheus arrest notice as a judgment against the terminal operator?",
-        "answer": "No. The December 2026 release describes an investigation, searches and an arrest. It does not establish the guilt of the operator or any person. Check for subsequent judicial decisions.",
+        "question": "Does the December 2026 Prometheus arrest notice establish guilt?",
+        "answer": "No. EPPO described the investigation as ongoing. The announcement reports searches and one arrest. Check later court records for any decision.",
         "evidence": "status"
       }
     ]

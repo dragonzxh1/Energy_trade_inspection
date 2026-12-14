@@ -1,8 +1,72 @@
 # ETI 能源案例采集、审稿与发布
 
-适用分支 `codex/eti-sanctions-release`。采集与发布相互独立，不需要模型密钥、编辑部投放或第三方广告预算。人力审核、商用权确认与运行环境仍有成本。
+适用分支 `codex/eti-sanctions-release`。日常检索和复核不需要模型密钥。个人订阅仅用作可选的第二次语义检查。
 
-本轮范围和新入口见[资料范围与验收](#2026-12-14-的资料范围与验收)及[固定搜索器](#固定搜索器)。
+当前规则见[自动复核与公开条件](#自动复核与公开条件)、[资料范围与验收](#2026-12-14-的资料范围与验收)及[固定搜索器](#固定搜索器)。旧批次数字保留作历史记录。
+
+## 自动复核与公开条件
+
+2026-12-14 起，日常复核不需要用户逐条签字。搜索只产生线索，自动复核只产出版本结论。发布和撤回走单独的数据库入口。相同名称、船舶历史记录和许可记录均不能直接写成欺诈指控。
+
+### 复核入口
+
+使用 Node 24、已应用 072 至 074 的独立 PostgreSQL 和受限缓存目录。先核对 DATABASE_URL。首次建立本地队列时按顺序运行下列命令。daily 会访问外部公开来源，已有近期采集结果时可直接复用。CACHE 和 NEW_DIR 是路径占位符。
+
+```sh
+node scripts/energy-cases.mjs daily
+node scripts/energy-cases.mjs stage
+node scripts/energy-evidence.mjs verify CACHE
+node scripts/energy-auto-review.mjs run CACHE
+node scripts/energy-auto-review.mjs status CACHE
+node scripts/energy-auto-review.mjs export CACHE NEW_DIR
+```
+
+- run 只读本机缓存及数据库里的观测记录，写入 case_auto_reviews。status 和 report 重新计算当前状态，后者逐行输出。export 创建新目录，写入 review.csv 和 summary.json，保留上次结果。错误页、缺件和失败来源不能当作本轮核实通过。
+- 每个版本分别记录通过 passed、证据冲突暂存 hold、资料不足或检查未完成 incomplete。内容检查和公开限制分列。indexed_reference 表示仅有索引或摘要，reuse_unconfirmed 表示再利用范围未确认，existing_page 表示同源页面尚未排除重叠。这些稿件不会进入自动审核批次。
+- 复核记录绑定稿件、来源、观测值、模型输入、规则和未解决信号。正文、案号、名单行、修订索引或检索状态变化时重新计算。watched-index.json 固定 283 条已核对的非船舶观测值。船舶正文内另有 1,304 条按 IMO 绑定的历史指纹。单纯重新 stage 不会把变化后的索引默认为新依据。
+- 案件资料按来源日期、文件身份、原文定位词、事实和问答核对。review-notes.json 是 Codex 对指定版本与来源的独立核对记录。阅读记录失配后不可复用。新稿须有对应材料，缺少合格语义依据就留在队列内。旧稿遇到更新信号不会被直接覆盖或下架。
+- 规则时效为 36 小时。发布时重新读取队列、缓存和采集健康状态，核对当前符合条件的完整集合。调度或模型任务运行中、检查过期、批次摘要变化或缓存类别损坏时拒绝批量发布。批量写入在同一事务内完成。独立命令 `node scripts/energy-auto-review.mjs publish-reviewed CACHE RELEASE_HASH` 只在另获生产发布授权时使用。摘要只防止选错批次，数据库权限仍由运行环境控制。旧的单条管理接口留作显式操作，不经过自动批次过滤。
+
+### 可选的 MiniMax 复核
+
+个人订阅只在用户授权的本地进程内使用。通过受保护的环境变量 `ETI_MINIMAX_PLAN_KEY` 传入订阅专用密钥，无需把密钥写入仓库、命令行参数、调度配置或生产服务器。接口说明见 [MiniMax M Plan](https://www.minimax.cn/m-plan) 和 [Anthropic 兼容接口](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)。
+
+```sh
+node scripts/energy-auto-review.mjs agent CACHE 1
+```
+
+1. 末尾数字限定本轮请求次数，允许 1 至 12。只处理当前待审、没有公开限制、唯一缺项为 semantic_pending 的案件。没有合适稿件时调用数为零。每次最多四稿。不会发送客户资料、未筛选的线索、网站全文、数据库原始字段或整份 PDF。
+2. 仅向固定接口发送公开材料整理出的事实、日期、定位、摘要和问答。每次核查订阅余量，短期或周剩余不超过 50% 时停止。相对本轮首次观察值，周降幅达到 3 个百分点或短期降幅达到 5 个百分点时不再发下一次请求。并发使用、统计延迟和最后一次调用可能影响实际消耗。该保护不能替代服务商账单上限。
+3. MiniMax-M4 只返回逐项代码。输出需包含四道校准题及全部稿件项目。截断时减少批量，连续两次未完成或一次校准失败即停止。无效整批不存为合格回执。case_semantic_checks 只保存模型、摘要及结构化结果。检查阶段、金额和归属冲突不能用二次阅读自动消除。只有 evidence 类疑点可由同一输入、同一问题的独立核对记录解释。
+
+### 缓存与版本管理
+
+- 资料缓存不是网站静态目录。原件、法院 XML、扫描件和受限正文不放进公开资料包。用 `node scripts/energy-evidence.mjs capture CACHE editorial` 读取已选的允许来源，遇到访问挑战或文件变化时保留异常，不能自行写入基准。仅有索引的来源不自动重抓或升级。EPA 和许可文件使用下文的独立命令。
+- `node scripts/energy-auto-review.mjs pins CACHE` 只把候选摘要打印到标准输出。检索和复核不会覆写 review-pins.json、watched-index.json、review-notes.json 或正式案例。不同的检索字段有不同含义，例如 EPA 索引更新时间与决定签发日分别保存。
+- 当官方数据发生变化时，用独立目录取新版本，比对原始条款、日期与来源，重新形成可追溯的新稿及核对记录后再 stage 和 run。无法确认的变更自动暂存，不发布推断性内容。日常任务不会替用户逐条撰写新稿，也不会把来源名单主动变成当前制裁结论。
+
+### 2026-12-14 本机验收
+
+|检查|实际结果|
+|---|---|
+|来源及稿件|72 个事件的 94 份依据中，54 份网页、7 份法院 XML、9 份 PDF 或其提取记录、24 份索引或摘要。仅索引的依据涉及 23 个事件。|
+|可选模型|当前版本有 27 份有效回执，共 113 项。17 个事件有 18 项 evidence 疑点，均保留逐项独立复查记录。其余 45 个没有合格的当前模型回执。试验期间出现输出不完整，最后一次校准失败后停止。|
+|规则与公开限制|1,161 条已记录。1,131 条通过，30 条暂存。通过项中 23 条受索引限制，20 条再利用条件未确认，两者有 1 条重合，共排除 42 条。|
+|隔离库演练|临时表内写入 1,089 条页面记录，包括 30 个事件、590 份船舶档案和 469 份许可档案。逐项校验 10,482 条事实和 6,120 个问答。拒绝重复发布，异常回滚通过。隔离库常规页面表前后均为 0。|
+
+回归命令如下。带 --postgres 的测试只用本机独立测试库，ETI_TEST_BASE_URL 留空时不测试浏览器。演练要求本地独立库中没有既有页面，队列和复核记录已齐备。所有演练写入只针对当前连接的临时表。
+
+```sh
+node scripts/test-energy-order-actions.mjs
+node scripts/test-energy-editorial-capture.mjs CACHE
+node scripts/test-energy-minimax.mjs
+node scripts/test-energy-auto-review.mjs --postgres
+node scripts/test-energy-watch.mjs --postgres
+node scripts/test-energy-cases.mjs --postgres
+node scripts/rehearse-case-review.mjs CACHE
+bash -n scripts/cron-runner.sh
+bash scripts/test-case-schedule.sh
+```
 
 ## 复用与去重
 
@@ -23,7 +87,7 @@
 
 采集范围只含石油、成品油、气体燃料等能源交易，查询和专题不扩展到其他大宗品类。自动入口只覆盖选定范围。没有设置生产定时任务。
 
-## 离线校验与人工审稿流程
+## 兼容旧批次的离线校验与单条管理
 
 使用 Node 24、项目依赖和独立 PostgreSQL 连接。所有有写入的步骤先核实 DATABASE_URL。迁移沿用项目现有入口。
 
@@ -37,10 +101,10 @@ node scripts/energy-cases.mjs queue
 ```
 
 1. check 离线校验 `data/energy-cases.json` 及 `data/energy-evidence/`。discover 与 collect 是原两来源的兼容入口。前者联网预览，后者才写线索库。来源不可用、结构无效或所有英国查询合并后无有效线索时，整批不写。未再次出现的线索保留，不能推断撤销。
-2. 逐条读取 unlinked 中的线索，排除会议、政策概述、非能源内容。对照原文和旧页，把事件、事实、定位、问题与核验建议写入 JSON。脚本不自动从网页生成指控。stage 校验后写入待审版本，同一版本重跑不重复。旧的 seed-case-studies.ts 仅可新增内部草稿，撞名跳过。
-3. 审稿人核实来源日期、正文段落、主体角色、被指控与已认定事项、后续裁判、匿名和商用条件。人工检查口径包括报价、涉案金额、损失、罚金的区别。注意旧航名、真实企业被冒用和独立货权。未经证实不得扩大到其他当事人或具体燃料规格。
-4. queue 提供完整待审稿、摘要值、同源页面和来源变更提示。仅采集器实际观察的字段能触发自动变更检测。人工来源逐次打开原文。来源更新后先重新核对再 stage。更新期间旧页保留，有风险时先撤回。
-5. 仅获授权的数据库操作员可逐条运行以下命令之一。操作者、备注是审计信息，脚本没有独立认证或双人审批，需要限制数据库权限。发布前复核 queue 中本次的完整哈希，不在无人值守任务中运行。
+2. unlinked 中的线索由 inbox 区分编号、IMO、同名提示及其他线索。排除会议、政策概述和非能源内容。同一版本重跑 stage 不重复。旧的 seed-case-studies.ts 仅可新增内部草稿，撞名跳过。
+3. 复核资料须区分来源日期、主体角色、起诉与认定、后续裁判、匿名和再利用范围，区分报价、涉案金额、损失及罚金。没有足够证据的稿件自动暂存。
+4. queue 提供完整待审稿、摘要、同源页面和来源变更提示。只有采集器实际观察的字段能触发自动变化检测。旧稿的相关变化不会自动回写已发布页。
+5. 保留以下显式单条管理操作，按数据库权限限制使用。该兼容接口不替代自动批次的公开条件。
 
 ```sh
 node scripts/energy-cases.mjs publish EVENT SHA256 REVIEWER "review record"
@@ -132,18 +196,19 @@ node scripts/energy-cases.mjs withdraw EVENT SHA256 REVIEWER "reason"
 |---|---:|---:|---:|---:|---|
 |案件及监管事件|72|94|236|240|同一事件合并起诉、裁判和上诉，保留各方角色|
 |能源运输船舶|590|3|3,951|3,440|按 IMO 合并英、加和部分美国记录，保留不同船名与建造年份|
-|美国天然气贸易许可|499|1,505|6,799|2,707|按规范化持有人名称归集，区分不同公司后缀、许可号、案号与变更|
-|合计|1,161|1,602|10,986|6,387|937 个条目含多份文件，1,560 个问答跨文件|
+|美国天然气贸易许可|499|1,545|6,839|2,747|按规范化持有人名称归集，区分不同公司后缀、许可号、案号与变更|
+|合计|1,161|1,642|11,026|6,427|954 个条目含多份文件，1,736 个问答跨文件|
 
-- 结构化问答按不同船舶、持有人和原始事实生成，部分使用同一问法。6,387 条均有问题、答案、事实、具体定位和官方链接。这项校验覆盖数据关系，仍须核对事实解读和公开权利。独立文件按规范 URL 计数，1,513 份还带有原件 SHA-256，相同摘要跨 URL 拒收。
+- 结构化问答按不同船舶、持有人和原始事实生成，部分使用同一问法。6,427 条均有问题、答案、事实、具体定位和官方链接。这项校验覆盖数据关系，仍须核对事实解读和公开权利。独立文件按规范 URL 计数，1,553 份还带有原件 SHA-256，相同摘要跨 URL 拒收。
 - 1,304 条船舶源记录来自[英国名单](https://www.gov.uk/government/publications/the-uk-sanctions-list)、[加拿大船舶表](https://www.international.gc.ca/world-monde/issues_development-enjeux_developpement/response_conflict-reponse_conflits/crisis-crises/ukraine-sanctions.aspx?lang=eng)和[美国财政部 2025 年 1 月的通报](https://home.treasury.gov/news/press-releases/jy2777)。对应的资料日期分别为 2026-12-11、2026-06-12、2025-01-10。124 艘同时出现在三份材料中。历史说明与实时筛查、船名、货物产地和港口国监督记录分开处理。
-- [美国能源部案卷](https://www.energy.gov/hgeo/articles/electronic-docket-room-e-docket-room)取自 2014 至 2026 年选定索引，覆盖 1,490 份通过规则校验的许可、10 份单独的撤销文件和 5 份人工补充的变更文件。319 份四页扫描件双读，194 份满足入库条件。年度通用解析器另排除 509 行，其中 2 行后来通过单独的修订文件核对，不能把这些数字相加算原件总数。472 个档案为许可记录，27 个有授权变更。许可本身不证明库存、代理权、实际交货或违法。
+- [美国能源部案卷](https://www.energy.gov/hgeo/articles/electronic-docket-room-e-docket-room)取自 2014 至 2026 年选定索引，覆盖 1,490 份通过规则校验的许可、10 份单独的撤销文件和 5 份已核变更和 40 份新确认的后续决定。319 份四页扫描件双读，194 份满足入库条件。年度通用解析器另排除 509 行，其中 2 行后来通过单独的修订文件核对，不能把这些数字相加算原件总数。435 个档案为许可记录，64 个有授权变更。许可本身不证明库存、代理权、实际交货或违法。
 - 5 份补充文件归回 4 个旧条目。例如，[2026 年索引](https://www.energy.gov/hgeo/articles/listing-doe-authorizationsordersnotices-issued-2026)将 5407 的新案号写为 25-139-LNG，[签署决定](https://www.energy.gov/sites/default/files/2026-04/ord5407_5259-B.pdf)封面写为 25-139-NG。核对了第 A、B、F 段和[更名决定](https://www.energy.gov/sites/default/files/2025-10/25-10amend%20.pdf)，保留 5259 的原期限并标注提前撤销。另见[5247-A](https://www.energy.gov/sites/default/files/2025-08/ord5247-A.pdf)、[5291 与 4985-A](https://www.energy.gov/sites/default/files/2025-05/25-36ord%20-%20Signed.pdf)、[5290 与 4990-A](https://www.energy.gov/sites/default/files/2025-05/25-35ord%20-%20Signed.pdf)。
-- 旧索引待核清单另有 73 行、72 份不同 PDF。64 行通过封面初筛，另 9 行涉及复用链接、案号或修订号差异。索引的 7 处案号不一致属于另一个检查维度，可能和这 9 行重叠。相应旧许可的原定截止日期最晚为 2026-10-31。人工对照签署条款后再写变更。这些候选没有进入公开内容或原件计数。
+- 历史修订索引共 73 行，涉及 72 份不同 PDF。40 份签署决定归入 39 份既有档案，包含 34 份撤销、5 份授权持有人名称变更及 1 份额度变更。关联的旧问答保留原始期限及后续变化。持有人名称变化不用于推定法人身份、股权关系或当前授权。剩余 33 行关联 30 份暂存档案，其中 7 行案号冲突。
+- 此次本地缓存中，216 份能源部 PDF 有完整原件，另有 1,329 份能源部和 8 份 EPA 文档只保留了提取文本及当时记录的原件摘要。只有留存原件的文件能本地重算字节摘要。
 
 ## 固定搜索器
 
-使用已应用 072、073 的 PostgreSQL。先确认连接目标并设置 DATABASE_URL。以下入口可独立执行。
+使用已应用 072、073 的 PostgreSQL。自动复核还需要 074。确认连接目标并设置 DATABASE_URL。以下入口可独立执行。
 
 ```sh
 node scripts/energy-cases.mjs daily
@@ -163,9 +228,9 @@ node scripts/energy-cases.mjs queue
 
 daily 独占一次运行，每个任务单独提交。失败来源记录原因，保留前次有效数据，继续运行其他来源，最后进程返回非零。非名单索引相对上次有效规模下降超过 30% 或最新日期倒退会拒收。名单中消失条数超过 5% 的整数部分时拒收，容许至少 1 条变动。这是检测异常批次的初始参数。两次自然观测尚不足以确定长期季节性，需按历史数据再校准。status 分开输出 never、failed、overdue 和 ok，距上次成功超过 36 小时为 overdue。来源文件日期单列，定期访问历史文件不会刷新其内容日期。
 
-digest 显示汇总，inbox 在此基础上列出版本变化、案号冲突、同许可号、同 IMO、标题中的完整名称和其他线索。优先处理已公开条目的变化，使用 queue 复核已保存的正文与完整摘要。人工确认后再更新资料并运行 stage。相同版本不会重复送审，曾被正式拒绝或撤回的版本不能自动恢复。
+digest 显示汇总，inbox 在此基础上列出版本变化、案号冲突、同许可号、同 IMO、标题中的完整名称和其他线索。优先处理已公开条目的变化，使用 queue 复核已保存的正文与完整摘要。核实依据后更新资料并运行 stage。相同版本不会重复送审，曾被正式拒绝或撤回的版本不能自动恢复。
 
-调度入口 scripts/cron-runner.sh case-search 先在 15 分钟内执行 daily，成功后用 5 分钟限时生成 digest。仅获准上线时才使用 `bash scripts/setup-crontab.sh --case-search-only`。该参数只维护 ETI_TASK:case-search，避免重启先前暂停的其他抓取。表达式为 `45 3 * * *`，实际时区以目标主机和 cron 对 CRON_TZ 的支持为准。部署时先检查已有任务、运行路径、日志与该时区。此轮仅用模拟 crontab 验收，未注册任务、发布或发送消息。
+调度入口 scripts/cron-runner.sh case-search 先在 15 分钟内执行 daily。已设置 ETI_CASE_REVIEW_CACHE 时，再用 5 分钟限时运行本地复核，随后生成 digest。部分检索失败时也会复算受影响稿件并返回非零。未设置缓存目录时记录未开启复核。该入口不使用 MiniMax、不发布、不重启其他采集。单独部署时可使用 `bash scripts/setup-crontab.sh --case-search-only`。表达式为 `45 3 * * *`，时区取决于主机和 cron 配置。本轮只验收了模拟 crontab。
 
 ## 原件复算与候选隔离
 
@@ -184,7 +249,7 @@ node scripts/energy-evidence.mjs verify CACHE
 
 - 2026 这一行只取单个年度，历史复算需逐年指定 2014 至 2026。日常增量监测不执行这批历史抓取。amendments 复取已选的后续文件。related 按原始编号筛选潜在修订，仅下载允许的官方 PDF，不根据文件名推断变更。
 - scan 可在 CACHE 后追加本地 Tesseract 可执行文件路径。两次不同渲染和分段模式必须对应相同原件。复核许可用完整数量单位、正文第 A 段、签发日期和申请案号交叉检查。文件不全时从原文补回并比对摘要，不接受仅靠文件名重建的记录。
-- NEW_OUTPUT 必须是未创建的路径。candidate 输出 gas.json、ships.json、excluded.json、related.json 和 amendment-review.csv。后两者仅供分拣。review_clause 表示仍需通读条款，shared_pdf 表示不同索引行复用同一 URL。其余标记提示检查封面、案号、扫描件或缺件。候选不会自动改稿。
+- NEW_OUTPUT 必须是未创建的路径。candidate 输出 gas.json、ships.json、excluded.json、完整的 related.json、证据充分的 order-actions.json 和列出暂存原因的 held-actions.json 及 amendment-review.csv。未核实条款、共享文件、编号或案号不符、签署日期冲突、双读差异及缺件会单独暂存。候选不会自动改稿。
 - 对照 data/energy-cases.json 和 data/energy-evidence 下的原始索引数据、变更文件、题库，在修改前核准相关主体、许可期限和文件链接。保留原有事件标识与路径。旧缓存部分文本 PDF 只有下载时的字节摘要与提取记录。verify 会复算现存原件，不能替代缺少原件时的独立重抓、全文审查及授权确认。
 
 ## 生成式搜索的两类测量
@@ -208,7 +273,7 @@ node scripts/energy-benchmark.mjs score-discovery DISCOVERY_CSV
 
 **2026-12-14 公开检索基线。** 按 discovery.csv 逐个语言提问，共 28 次。公开检索返回 515 条来源网址记录，跨题去重后为 485 个网址。出现 ETI 主域或 www 的问题为 0 个。检查了公网的[交易公司核验](https://etiverify.com/guides/fake-trading-company)、[公司黑名单](https://etiverify.com/check/company-blacklist)、[油库黑名单](https://etiverify.com/check/tank-storage-blacklist)和[抓取规则](https://etiverify.com/robots.txt)，独立浏览器均返回 200。访问成功不能推断已被索引。不同题库的数值不可直接比较。尚无外部模型产品端实测数据，也未测到上线后的增量。
 
-## 最终本地回归
+## 自动复核接入前的本地回归
 
 |检查|2026-12-14 的实际结果|
 |---|---|
@@ -221,4 +286,4 @@ node scripts/energy-benchmark.mjs score-discovery DISCOVERY_CSV
 |gstack /browse|用 82 个临时预览副本验收手机端与桌面端。中文油库指南可进入鹿特丹案第 2 个问题和相应依据。390 像素宽检索 IMO 8808525 仅返回一个结果，能定位英国、加拿大记录。桌面端验证 fake trading 问题。清理后页面无预览链接。|
 |最终库与源文件核对|两次正式格式的本地送审结果一致，1,161 个待审条目、533 个历史版本、0 个公开页。新增案号字段会产生版本，历史版本不能算新事件。没有临时案例残留，隔离服务已停止。|
 
-下一次发布前先做逐案人工复核，尤其是 73 行旧许可关联线索、权利条件和后续裁判。生产备份、迁移、定时任务启用、审稿发布及产品端测量均未在本轮执行。
+上表为此前批次的历史记录。现行复核已经改为按版本自动检查。生产备份、迁移、定时任务启用、正式发布和产品端引用测量均未在本轮执行。

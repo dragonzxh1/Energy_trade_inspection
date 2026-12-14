@@ -1,0 +1,602 @@
+{
+  "documents": {
+    "nl-rotterdam-barrel/om": {
+      "source": "90cf89d09c3eda339d43dcda66f6474c713cfd8c6460aab4c41dc950c690e454",
+      "method": "html",
+      "binding": "a2be3dd9d80ff9819ad84ffd16f7cee1c043e4685290107a9658f55229d6906e",
+      "fingerprint": "a888cea5524bad186a61d33c34e6f8b6c10a040b7dde51590784b234a60d7169"
+    },
+    "nl-rotterdam-barrel/court": {
+      "source": "4343590f364713c5c35e5058e170111f3319f2209789d8f69b0474bcd2e74297",
+      "method": "judgment_xml",
+      "binding": "5917479af072eb6d38fe8cda75d6dc7e3d3ca4fe48056e927bcbd951394f5d27",
+      "fingerprint": "9948318f81080680822dc55984ff50c0c1a71a2013c803f8387bc0de4be134f7"
+    },
+    "sg-ma-9228-2024/hc": {
+      "source": "8a975e1d82f0f7910a5e8b5bb96ce663b6f73d4aac46b33cbb81fb0616797fc4",
+      "method": "html",
+      "binding": "7d3322cf65bb88389dae1ccccbadaed0a62f135e014cea17f9bf193e9a00db2a",
+      "fingerprint": "f90b5acad015502f1c249213cc456995c9a55bf12255bf92d47e9163d71aa01d"
+    },
+    "sg-sgcai-2023-7/ca": {
+      "source": "dc10af51f6040513e95d607197c8d18ec559068b1b6b876c58ea447e2689743b",
+      "method": "html",
+      "binding": "7023f259645e0a99030e598be14fc2e83b327b9de4e6a578dba5aa690f930723",
+      "fingerprint": "32570e613445c24cfc23ae5e223cd28011a64cab3f154c76cc7800b6d1a6a263"
+    },
+    "us-dc-skipper-2026/doj": {
+      "source": "16174470cfa7a4d1f9e2f0796bc56b55f47b193cf5edd6deed8724407480c168",
+      "binding": "ea9562f5eb1fabd2827cfa321943d724ad661818d96dc4a4466e327c23e9048c",
+      "method": "indexed_reference",
+      "fingerprint": "9f53499a38ac4fff4b8a4b5fc5517802565672b63848dcc43cf0343b4c1ca5e3",
+      "retrieved": "2026-12-14"
+    },
+    "us-gillham-biofuel/doj": {
+      "source": "2e453dd13c98f34a6ada02bf7b716405707f54896ee9be419750eecec2ed1a55",
+      "method": "html",
+      "binding": "ba50f47992e787843943445244e49daad80c23bd5ca5e57f97da8eb8a059e93d",
+      "fingerprint": "a9979315591fa918f05bdb087445bbed009501afeab5658f52dc3272e0b78239"
+    },
+    "uk-fcdo-2026-10-08/gov": {
+      "source": "ebcdd4e0f1980a9c1196d02a04aa1489ba76e165abe605ae0201e02a602f9596",
+      "method": "html",
+      "binding": "440618b3fd1fc5180bf4db5eee4b9c704513923f2e66faaaf6ea96e48c50d319",
+      "fingerprint": "8ff968a5990fc692433c94ccde8eb793270fd7076062fd58e599db065206e7bc"
+    },
+    "us-sdny-tank-farm-2019/doj": {
+      "source": "829a5f32a8b68e085055f3934b6cd17a60bde46fe561907cd791def595071883",
+      "binding": "25a03f5d95686a2d6168e2aebd7447e718875feb68dac9531bd4549509971e5b",
+      "method": "indexed_reference",
+      "fingerprint": "e0d4b15eb1bf86aba37314dacffef189b86c052a2c67fa046944262b888b683f",
+      "retrieved": "2026-12-14"
+    },
+    "us-sdtx-bennu-payment-2023/doj": {
+      "source": "428598afa3cf9fbbf6ef4cd42983f0737f2b70f4cf7296e325a3fe6e2b14598c",
+      "binding": "c372f2fb6af45a275b4104b7f3623152139186f4be3808bc8d68f364a52d71a8",
+      "method": "indexed_reference",
+      "fingerprint": "a8a9e7fac506e9ebe2f0c5e8930e57d195de0c3a0aa17a0b981004a6cdd571c2",
+      "retrieved": "2026-12-14"
+    },
+    "us-edca-jet-notes-2024/doj": {
+      "source": "80fa4feab5776444b6d429162b991e54d41cdf4932e208a3d43fdf274584cafe",
+      "binding": "9465067f82a7d7609a9e4dc0a54043e9da1431f6b630ba2f1b6bd6b838a69b4d",
+      "method": "indexed_reference",
+      "fingerprint": "ec7205b3dd1216347e82cc62d3490767e1e02699a1007e5645357f8fab6908e2",
+      "retrieved": "2026-12-14"
+    },
+    "us-fl-butler-fuel-2026/verdict": {
+      "source": "b3a2e793523d73ddc0b2ef08f3343a68709d5db9c8d970b4f4cec16ff23aa08c",
+      "method": "html",
+      "binding": "5847ce0344ae348aedc724219122178f4dcfb65ab72ac8faa525792cd60485a1",
+      "fingerprint": "a00fc560fd0a2c970bd8f1fa78d23d69e04cfc2fb21105bb0d1f21559eb2307a"
+    },
+    "us-fl-butler-fuel-2026/sentence": {
+      "source": "e6a12a7aba3bdaf39fece521839895df385ddd73360552b62f35c82e2a9fdf9e",
+      "method": "html",
+      "binding": "eeac7c197d874b4217ee3c77419509925ed22e7878680a5ce45576f1976b019d",
+      "fingerprint": "761aa8cdfe15de329e130661680a347866c30c81486ac45cc36f78bd1938b8ea"
+    },
+    "sg-ca-69-70-2024/hc": {
+      "source": "b820c28aa65656c75b85762e762ac5c5500ae6606ff5436e3f3d9983a51d55a6",
+      "method": "html",
+      "binding": "dad203dc334e6db68352f536214cc6cdad95518acda3f825ee0ec95cf0b7c391",
+      "fingerprint": "2b443394ccbf5cb0a4c6230e4f8ee8b7b9f9605aa4bb4825ef5413a8c94c44a9"
+    },
+    "sg-ca-69-70-2024/ca": {
+      "source": "65e2b7907d304d064d618e723528960d7f89aa4a9371882dcb6c5379a80fbb6c",
+      "method": "html",
+      "binding": "5c60848e34f8dacc388f260957ad47ce09053814662f99b8637d456706cccacf",
+      "fingerprint": "d3f115f3e4dc12332499e84ddb107b7437d53bed45e07b527f2138745ae5add0"
+    },
+    "sg-sgca-2024-31/ca": {
+      "source": "8c64f375b5451a42ad0e9e1548d82c89fbad4197c7b90afea6293af079aa9d75",
+      "method": "html",
+      "binding": "6278f840b53f5d036ee6ba06bfba10dbdb68d4ea90a983b50d0d358f45ec7eb0",
+      "fingerprint": "57af0ba478d8c12146707e3bde655a61ec9e97b49811fdff2654db252cff08cf"
+    },
+    "sg-sgca-2025-33/hc": {
+      "source": "4f266343fb8a3745000a960efcd3469cae7f07edf065ca6355ec352599480df8",
+      "method": "html",
+      "binding": "c44b71a2c5ce7da294e7bd8a0369661c0158267126c5b87547a447338d1df487",
+      "fingerprint": "af70ed16613375b5f8c4d485d4cb3494248931f117bf15a7521be874c14b15ea"
+    },
+    "sg-sgca-2025-33/ca": {
+      "source": "4abb57e0dc955ab57bfc161038f52f3c9849bd63a0ef0bd3503c26513f0c95ef",
+      "method": "html",
+      "binding": "4977d9b18d1819d92e6a61ef2ccb8a2afe112b564f86f5e341ac0edfd8759b9e",
+      "fingerprint": "ba75a9dac72ab41c1456c58fc390c7de9a1fca3782ee211592936c7185466608"
+    },
+    "eu-eppo-water-into-wine/investigation": {
+      "source": "17b716839d08257faca7b966d14c544567d8848bcd5fcf9a644992f0bdb046bc",
+      "method": "html",
+      "binding": "8ae36b4f5a4d99e135c27d93e98140fe9b8220cfdd9651056ae605cca1a9dfba",
+      "fingerprint": "047ee0e75306b44e31019e690712e41854a60dfe9ee7bf5e1a4b940a33393b2a"
+    },
+    "eu-eppo-water-into-wine/charges": {
+      "source": "54a2973a7ff5f5693fb1b1ec407f02d488e046b91daad60cddb731df6a4be459",
+      "binding": "e82dfad6d215ca54e9bc67e5ea87768ddae9afdb448385e19ab547f94e20f94f",
+      "method": "indexed_reference",
+      "fingerprint": "5d64e9038440e970790fdad830472e51a8e9aa9d2364100654b86708859fa2f8",
+      "retrieved": "2026-12-14"
+    },
+    "eu-eppo-water-into-wine/searches": {
+      "source": "3b3e3c4eaf19168b88eb786bd6dafe868c60ca82a188e08b15dbc979d45623bf",
+      "method": "html",
+      "binding": "60e49011eb832ef1152a00a0a2878e4e6ca7d6ebe8c22456c8964e9f7ebc3f10",
+      "fingerprint": "28f2b0525e7d1e9cea26ed9b8be9744b3bcbbee433e1574169375b0afa01f89b"
+    },
+    "eu-eppo-water-into-wine/judgment": {
+      "source": "ee29b3861ec3dac098ba82cfbc48453bfe05da53f4915291add4561c8903ff20",
+      "method": "html",
+      "binding": "9ae9778481f59448734dc1d7b4e65874f68882bc89c32eadcdd22e0f0f8e424d",
+      "fingerprint": "6b63d7d6b782d0f119a9a69e9de8d84d0e77a521cd9a7c6138ccd1a3e6ca7894"
+    },
+    "eu-eppo-palermo-fuels-2022/eppo": {
+      "source": "3e4f6eccfcadefd6e16c813ab39473625e64d0469e9fa1cd85528ad95e40b850",
+      "binding": "038f86802dabc69d521d5d415a2f701ea00699aa030f9eb42460da87884100e6",
+      "method": "indexed_reference",
+      "fingerprint": "43172462d0063f129f6cefacc66b68ec03862eea273600d9e949568074ae3f73",
+      "retrieved": "2026-12-14"
+    },
+    "in-dri-chennai-diesel-2018/pib": {
+      "source": "054aa7cf51a853420c0ce2d55d9bd724c9f7c4b81418893493ec553e6ea317f4",
+      "binding": "cf52e3408ad0aea01494db880725af280d3f2baa321dd5117fbf8f9e82071f5d",
+      "method": "indexed_reference",
+      "fingerprint": "c62b151fb235a7a53d39c437b11c4dbb715f9ec023bcbac649590321560dcfbf",
+      "retrieved": "2026-12-14"
+    },
+    "hk-customs-lok-ma-chau-2022/customs": {
+      "source": "af809d99c284e45e6ea1061c55d6b55d974ab484e15cbd50b1632efe7d77bcb3",
+      "method": "html",
+      "binding": "e0a5d052747d88b2c6a298a4b48dbb5e366af87b6332ad95c1b5fbef58b05bf6",
+      "fingerprint": "76e0d17f6d52422373073b78175fe4c2434ddeaab88336b0cf9892322898bbfb"
+    },
+    "sg-chua-surveyors-2004/court": {
+      "source": "6526724686394b7c5b810d3e6baef66ea5e3ae9baeae7851a8c4f856abd9cf8c",
+      "method": "html",
+      "binding": "8aa014908f4db206c52bbbeb815c8d1db6f8d5733c91cc1cef8925acaf66ce1b",
+      "fingerprint": "dfc2aeae320c95d155634a8b4e93f7135555ac5fc8595865a010101e1e598e23"
+    },
+    "sg-prime-south-2021/surveys": {
+      "source": "da1fa742a8817c73dfc455307e029830094a612f824d29d540504be43fd58f24",
+      "method": "html",
+      "binding": "0f6954a1959e9950f92fc17ec0acab169e86d93e09d691dae6eb7017c612ef18",
+      "fingerprint": "5fdf8aa527c0e1723be6ded6c403cbfefc9656c1ac8c12b14ae6e53d90cca49a"
+    },
+    "sg-prime-south-2021/court": {
+      "source": "9ea7a1976798808dc13f45db815997c1e13c3ccf1b56ce84134147b2d7ee77e7",
+      "method": "html",
+      "binding": "71dd11fc826ee88fa2d420c5184e3d53e17a4e5fa8af9012509715a3df1f50b9",
+      "fingerprint": "7d04533687abf7201bda1ab6bcbea9918b776bd9b559c6584f758e98404dea51"
+    },
+    "sg-prime-south-2021/absence": {
+      "source": "9cbccf215662a0f449f1a6cd467e86afa5a25a4f0b470b75c6dc2d6449e44726",
+      "method": "html",
+      "binding": "e362a4831003b27f060b30bb06b8ec74cedbb319b8c34954c97af55ae7f3d9e1",
+      "fingerprint": "d283fe58bb373b1b11377b99462f7e7c8399d8c95a04fb74c89887b3825b75bb"
+    },
+    "sg-prime-south-2021/bukom": {
+      "source": "8210666dff3acb850b7340ddddd7cfe50f0f8d2d38cf78988371cc4ee0d26187",
+      "method": "html",
+      "binding": "8f804ccf824442d837d59e9935d17c7ba15b6b16d82b481bca5ca1bfd5ce7606",
+      "fingerprint": "e8c8fa84b718e65ac826b90f7e0d065482b093a48747e033b72de790e7e3f857"
+    },
+    "sg-prime-south-2021/clerks": {
+      "source": "e119b50dc108137d0cd9d7231561203ccc36414073ba86a29a7ad6d6a7143665",
+      "method": "html",
+      "binding": "3b0f13811745d43084b3ef9260e86ef9e7d6948f29356b2af2670ff91b4bcddb",
+      "fingerprint": "b5a40d36d368f39f58690b3e698c2ee66671011343e367707333996ea7a7ec59"
+    },
+    "sg-prime-south-2021/sentek": {
+      "source": "5d7ce8c19417f1af6f0abf3e39f123fc9cd9d5930cbe20bff5467947b28c2a2e",
+      "method": "html",
+      "binding": "504771c35400aa5ed24a4b677164f70d8eb434802c3396f1efad227ec25f1478",
+      "fingerprint": "3fe3152cdd9ba0c8eaafab821f6b960f828c43c234162e8a81ce85690ac0ef90"
+    },
+    "sg-prime-south-2021/broker": {
+      "source": "9dd7ffe9515321bdc1d992c8088d6a15eaafc146563b6d13827f6f2535080259",
+      "method": "html",
+      "binding": "3c1f60c55e12ccd3c4047e9db5b37be07519a347c7c40dc90408bc7007cd61af",
+      "fingerprint": "1b3d33a9aa238bb90d1f058c8c3ded47f45379e2481598c69c6d5b906a9a824f"
+    },
+    "sg-ca-107-2020/ca": {
+      "source": "4cc6548744c50c27f28e60b070fd34e3bfc0608313e18bf0f62fc513100505c2",
+      "method": "html",
+      "binding": "22202307a3acbc67b3163e2940f12fe5d264f08d8aa519b1600e7a4c93842283",
+      "fingerprint": "f6212128ccc2204fd2cf233288ee5e96c967e8cd7569ab637a37af3c6e762dd0"
+    },
+    "sg-coastal-production-2020/ca": {
+      "source": "da521383a227704ac7581246e2a324b9fefa23ff2acf926ac26736d9569a6130",
+      "method": "html",
+      "binding": "9b42b83524c3d562211e50398097948de43b794455c156494c010615824cb36b",
+      "fingerprint": "c16fd78b7b26bbbfb3e91ddaccd514257d8c0687d2bff3db7bfd03d48b04e32f"
+    },
+    "nl-rotterdam-licorne-en590/record-1": {
+      "source": "1c04d46ab946c8a1c975fb6b321545c2a7a899063fedcc2d6baad97e5258f4da",
+      "method": "judgment_xml",
+      "binding": "d43cb87b68a54ecb7389ef97bd70b3a251a158511e836c1af7921c102c7116ed",
+      "fingerprint": "6e4b4c7670debb1830e2dfc4cfcd1177b952a2011db8aa58ccdd4868a0c5dde2"
+    },
+    "nl-rotterdam-licorne-en590/record-2": {
+      "source": "c6d33df01f2fb2909a89e26863015f05c78166a0d2bd13595524dc530947c738",
+      "method": "judgment_xml",
+      "binding": "467e8afba06896bad1102cb20f54d624bb19f9b4a47458ba33080b2b8fe4bb25",
+      "fingerprint": "bdbc527b8ee269dc68bcb3aba453fc04f4f43d515142a0ac15afc3a9d9baa2ea"
+    },
+    "nl-rbrot-2026-5457/record-1": {
+      "source": "43dce50cf02f7c579212fd2192bcc31ea7b9e9bad914d66ec4e4e054de7ca6af",
+      "method": "judgment_xml",
+      "binding": "f820462632a3f5822ff370b536d6a3e4f96fbd29226f81cc320adcf74fd2d404",
+      "fingerprint": "21aa03413450b7353ccf15f23f04723b1e8c4f0f712a5dcd132c5352756cd29e"
+    },
+    "nl-ghams-2025-3803/record-1": {
+      "source": "0a188812d455c90a09d5766a7b45e6ddcc4180598620354a4e966fe47a31a352",
+      "method": "judgment_xml",
+      "binding": "124b61940c2870f0361ed7f1cc38c9e1f6b6ee263f8cc2ec397df0f64a8a4147",
+      "fingerprint": "478da3c30cb98ea6a5612f9a71b95f6fdecf612f5dbb5045dbc6c05694019c3b"
+    },
+    "nl-ghams-2022-3246/record-1": {
+      "source": "a771d612c5afb3ca58bd677faf9c67cb2f7fd0ca2c290da7863c92a5670ad109",
+      "method": "judgment_xml",
+      "binding": "c4a0b3011aacfae472a5604ef832566b2fd2e67bd932eab7c27ef4ea457e4b0e",
+      "fingerprint": "5e5646807a4cdc33b1665e0c48e9e91d3e19c0c5dd89f54b08c594b9d36abda4"
+    },
+    "nl-rbrot-2017-1976/record-1": {
+      "source": "d9bfc165bb0951299d8d536c04bb09e494abb789f4d8f4468da25371b58eae63",
+      "method": "judgment_xml",
+      "binding": "8fce885e6fd0b5e68c2b445f59ace315d644b3d8ca31e1c914b2dd04145e280f",
+      "fingerprint": "b134b6605fd6df8e396ec78742aa99ce1c5634cba2ec7dee4dab03c1fe6ab4b8"
+    },
+    "sg-sgca-2003-34/record-1": {
+      "source": "82b2190eb045efeb0b287a32c3c96b5122e5d26e5d08aaa1470068162073df26",
+      "method": "html",
+      "binding": "9a7a59b79d24f22e853c79b235182dc481364a0bb9e0e243e0c668de6af359f4",
+      "fingerprint": "5baf4e6df46461deb15c4cf15ee81b2256ea3951d988fc91de0689db2f6e1df1"
+    },
+    "sg-sgca-2003-34/trial": {
+      "source": "1ba93daff71070725ab6866683eb1872b2966e9ba40446c151e9fffa328835dd",
+      "method": "html",
+      "binding": "a8aff117f24d585c7a946d9d3b05494c0a4c22cb37ed289ebc815d96068a1aa6",
+      "fingerprint": "5e18500202f79bd7e765ab0a3e05461f7c59d7a4ae5fda29f69933ba94f79bab"
+    },
+    "sg-sghc-2004-72/record-1": {
+      "source": "5417c92941d95e6af73bb1ecbc1168199e5b6557468d25c191f7d822772d0fa1",
+      "method": "html",
+      "binding": "7d1373a3e92ee12915da43f104ad4273f3342a8fa0687b739ae722511f28b962",
+      "fingerprint": "d5bc931dbcf0564a2138e406ab2a2d848c8206c858e62793c8a1256077734c2f"
+    },
+    "sg-sghc-1999-169/record-1": {
+      "source": "8d36eb4dc0f5969b2d27897ea8565be5ed700f99a35abd4a0badadd61b0817bd",
+      "method": "html",
+      "binding": "004335305d4857175011cdc856e21b190fe6d3c105b107b5adeee42a68839a95",
+      "fingerprint": "2662aee601ee420913f6eb6697ef723ee4ef7707ddbbfe6e5d36166813fa5594"
+    },
+    "sg-sghc-2020-242/record-1": {
+      "source": "0bbda8d4c42d4809598a988426bbe6be9f3688390fdb87c3596904d71027c22a",
+      "method": "html",
+      "binding": "cf0a11bd1421d5bab04145379298ae784376a1a8636df527d84d78983040f46e",
+      "fingerprint": "d3676bbcd9d0ddbc1b4b139def975551336315971365e4fbe0ccc6303681abec"
+    },
+    "sg-sgca-2023-41/record-1": {
+      "source": "8d3d6e0fa192dd7ad070208574707d202de72f8a17268c5dfe1f67947c9cfc6a",
+      "method": "html",
+      "binding": "e66a51c316175e02a1b89daa32ca4d922612b5ae6a8c1e8fa775e87cedae3c20",
+      "fingerprint": "ae7a822372cc6d0b4e0da2a4c3bed687817d617de74c3180c66af79026a55cfc"
+    },
+    "sg-sgca-2025-17/record-1": {
+      "source": "71d0ca384466c4049e79a16e7c2e16edd8fb6cc6f6b32400d94f9a4d80d3d9c2",
+      "method": "html",
+      "binding": "621a95c8b1b8b1acde0be3e3328131c7844f25cd20a9a68b94040be12368ee22",
+      "fingerprint": "2ff1d09e8109e5902980d31bd2057ab449a242a037a523e8c6e6d166405c0f46"
+    },
+    "sg-italmatic-panoil-2021/record-1": {
+      "source": "2baffaa2ca2098f1814cfbbb013f0eda00d899bd5be9a4193d62691d2da29ba5",
+      "method": "html",
+      "binding": "75bc07a1474239ef66a408e431316ea242856f1dcfe2d81f33f7b231ec8172d5",
+      "fingerprint": "02525bf178fda42cc5b63e431ede8b8975c6b7933398910854be9551633fc135"
+    },
+    "sg-italmatic-panoil-2021/record-2": {
+      "source": "c28995d155f98492de9899d027ad0d6ecd2427a4cfd39242ba006728052f7c02",
+      "method": "html",
+      "binding": "cf05c9cda1f41f0d66ae6a030a51ef9334af2cde82c3998c07af88c7f7cda56b",
+      "fingerprint": "4743591af6a22f2dc0b7eb88c99c5e8855002ce082bbcfb2f7dfb2c53e3d0e12"
+    },
+    "it-milan-warehouse-2026/record-1": {
+      "source": "7d3f1cd3e18ecbdcb1c576ac343d0327bbcaf961f9aab79e44a52b43ad1ced0b",
+      "method": "html",
+      "binding": "96268d77255b9e54ac12be1d3a25f5c869a8d2545aef8399f3401b02f0d1cb5b",
+      "fingerprint": "19671015b821c35e9550c6c54c05f428dae7ebb5bf830a8c94a91a8eca287237"
+    },
+    "it-fuel-family-2025/record-1": {
+      "source": "0de47a75a0ca005b8de46acb9890e433e0dcf9c77daa3ebc6c5a89654576bb5d",
+      "method": "html",
+      "binding": "f79217460dd50bdcf5cc8445bb9e8761df2fddfd5a68f151d87498f5cdfdb267",
+      "fingerprint": "2df0d434e0a71d4403a7b2e902257111b46165932fb82634bb02776376371e97"
+    },
+    "it-parma-fuel-imports-2024/record-1": {
+      "source": "b49fe7783e8b647e077ac5aa579b4022edfea4eab78a1a740cca73d43b5f024e",
+      "method": "html",
+      "binding": "76a5151fd62a46f1259032b5f962ad9fb2d719205523ec3a077492295120ccf0",
+      "fingerprint": "11d5295ca3bcb6415bf5876a1eef6245a215470cb110e26cb531f6a4c8f64edc"
+    },
+    "us-dc-croatian-storage-2025/record-1": {
+      "source": "f5d2e16d1838ec537758d7bb353eac593fb7e6eda54c1f4205489d1eae24a13b",
+      "method": "html",
+      "binding": "db68e123ad2178af0f23a9f017dc5dc66a2d90d490bcadf6a981ae3a91255b61",
+      "fingerprint": "7d260ef8a4071b641baf7351d44d0a195918c81e90ac0817716de66be384989c"
+    },
+    "us-tx-eagle-ford-2020/record-1": {
+      "source": "dd49f6d3efbb4d0771911c1426a5b5748b74dd8992a61033a16db18aca91ca42",
+      "binding": "bc3635ff2b622831917f355da0299ab3217d7b59133ba656e609d3dac50b8596",
+      "method": "indexed_reference",
+      "fingerprint": "c6815fff183af1845a850b10adf57c5d222932d2282ed80148808011654b94f1",
+      "retrieved": "2026-12-14"
+    },
+    "us-tx-vallee-2026/record-1": {
+      "source": "5f3ec56ac878b94c8c4bc4c8ddbeb623c3b87b109f826b155e206e0eea190030",
+      "binding": "c7bfb5b572f027c0b637e016791874b7638b2747991cbf86167d5641b8a65df4",
+      "method": "indexed_reference",
+      "fingerprint": "393739b95355f701fb3cbec9cb426c593a6da968be191da7d269abbf3fe9958c",
+      "retrieved": "2026-12-14"
+    },
+    "us-permian-pleas-2026/record-1": {
+      "source": "26fe0dabb2f1a6f26dfb28f18ff859612e13ada07ed316ee67ab36eecf743130",
+      "binding": "5539b9d52c74edb8e985bc339850d35eb05e6aefb962555680c0110c375e8d6b",
+      "method": "indexed_reference",
+      "fingerprint": "bd7daec54a64004e5fde6e9e2f84f9e22229f92185d3cbc86e041604e9ac4725",
+      "retrieved": "2026-12-14"
+    },
+    "us-gen-x-biodiesel-2016/record-1": {
+      "source": "b52fe35901096ed89d3acaebb00c4c72932ab391de43dd1629d91c0a115d8549",
+      "binding": "e1a7da3e3503cb292141b637ed3f6addeeceee7deb6920c8e8525428bdb1dd14",
+      "method": "indexed_reference",
+      "fingerprint": "bb0f5b98497853f7bba006d8e62eb1b994dcf554983517246e2a2900b25bfeb3",
+      "retrieved": "2026-12-14"
+    },
+    "us-washakie-2023/record-1": {
+      "source": "50f59dd07c7ed7fb219efc2e7dcde8b7b8d9964c545e51d084dc5b9996a3cee7",
+      "binding": "c59a17f380a81a530f3babc9931c336bd62e957af6eec8acf97c3ca8227faf9f",
+      "method": "indexed_reference",
+      "fingerprint": "53428138f4ce22ab0853e502659f0861c21842a35c9a912dc3a55f4f9261c1c3",
+      "retrieved": "2026-12-14"
+    },
+    "us-misulovin-diesel-1996/record-1": {
+      "source": "ecde2ae3e77d5e3dbe72e2969f12ad20c49b6ecbdd155eb18dbf54d69c55dea6",
+      "binding": "853b1b2ba83bc0b799238957cea6b400f4318ffc7920712366ea9bd21d95c9f9",
+      "method": "indexed_reference",
+      "fingerprint": "00a4de1ac4da0a5de4858ddd147dc097311b580338aa37a7dcbd196925757679",
+      "retrieved": "2026-12-14"
+    },
+    "us-trafigura-brazil-2024/record-1": {
+      "source": "eecf73acf68dda3a5951fafa6c2b4c98148e364be7a7baf83e9398bbedb4adee",
+      "binding": "3e386288265643c9a647cc0445e76816252425e74e68a28fe95b956cd22d6f4f",
+      "method": "indexed_reference",
+      "fingerprint": "10f7687bf1566fc28d4f0cba777a76ef8d9467239c848a42019e3c10c37a3129",
+      "retrieved": "2026-12-14"
+    },
+    "us-aguilar-2026/record-1": {
+      "source": "2a9f2a1f88b3b2ec43cd3c85a381c0fa1da608db71c00764391f980aed6d946b",
+      "binding": "83a6786560e126abe45ac382c2f88baa8f9eeb1009515b18ea1c95c05874e086",
+      "method": "indexed_reference",
+      "fingerprint": "d462dfbf24bfffc6e5f6b2374839b113818cbf0d8e2bda58f75e519cf5fcfcb6",
+      "retrieved": "2026-12-14"
+    },
+    "us-glencore-pricing-2022/record-1": {
+      "source": "ccd0e3124996ee1a6f5a20b25e717158e7c804bae694410073c1fde890c33a12",
+      "binding": "50110f7c91a9d93bc61160fefc7ff6aac7ab13aaeca5e9f577785c106d941226",
+      "method": "indexed_reference",
+      "fingerprint": "cdb8d182c90ca74edb84f9291cbc7e5cba6da994c174757d0d270275be152c31",
+      "retrieved": "2026-12-14"
+    },
+    "us-cftc-8834-23/record-1": {
+      "source": "1aa608b855705e4ff4c95d3aac67e0b6f075cc9b1e50a6bd6a9847a87af7121d",
+      "method": "html",
+      "binding": "0856c7290d635747dfc077f241dde5f2b42841d7e30aac21c33d5151913d6816",
+      "fingerprint": "6e6ecfbe1192ce4c3a85f23808eef3e8250a12962bb130bba48f679d5adbf65c"
+    },
+    "us-erbil-fuel-2026/record-1": {
+      "source": "ab04b7dd316b301b8449746b07fd533739649bdae41c16625fa8ed6658d50dff",
+      "method": "html",
+      "binding": "a85293771d462958724a2a5029346caf70dd5e958b163d14f7c9ea0bb8fe6b0e",
+      "fingerprint": "a1ee872e529e0a1043489254fd2e4c5a59027d6c3373f61b2511b3f018b77def"
+    },
+    "us-ryan-fuel-2011/record-1": {
+      "source": "21c62e2bc46151f64a7a85cbf294e906b17a34eae488282f6ccbd4069d859b0b",
+      "method": "html",
+      "binding": "135ed734dad8ddf1fb5f2e5aedb1739218be75655f4fdbd2836c026bbc67d1bf",
+      "fingerprint": "154d1d9fce8c5c07d5963ac32dbfdb7a9b102b3a66209edcd6ff8f1669ac2779"
+    },
+    "us-mina-red-star-2025/record-1": {
+      "source": "9ae3feabcd8a65ae1f0b4fbf2eae103439813a5ec2c15fbe063f86174d274347",
+      "method": "html",
+      "binding": "177326805e99f855ed151c2a6655b69af0a2522067d6fc2c3f21f00482e0c80f",
+      "fingerprint": "9adaaf87cb23fcbcb89787ea22cf342d1bc7e6f0bb9f5e5ae149e99861acf7fc"
+    },
+    "sg-a70-2019/ref-1": {
+      "source": "6fa01227c470496d2a8f34ccfbd73032b4a52e036568f99745fe5b54e34bd5e5",
+      "method": "html",
+      "binding": "1772750f1f249696433bf04fbd56f829231068c4d4a001ad68588c86e3738a9d",
+      "fingerprint": "bfdea896867791c71fc0d37620c27ff7f072704d4f42872d75bcd76405cd2858"
+    },
+    "sg-sakura-princess-2014/ref-1": {
+      "source": "82f5b3bcb69340d33086ebaa18188ec628ae3684d11a014186926640da7d5cfe",
+      "method": "html",
+      "binding": "c4a8f9b832a51c3360593b43a1a1edc6ac4ee9b3f01e76bb9f077f8fd5acf619",
+      "fingerprint": "9f19e635b41d88bd1eb570a5a2b59b2514c9a98a5eff19a8fcaff8e2b2d19a81"
+    },
+    "sg-vermont-buyback/ref-1": {
+      "source": "e3bf47448a8cfc89e374fd2e5b98f1cbe0dc3b60bb460fd13f4571ddae7bbd6b",
+      "method": "html",
+      "binding": "3500e2ecdfa3acacb9455ad7fef71c06c46d41a5fe39db5315b5e81b4cccdbc6",
+      "fingerprint": "a67809564883c79020cb5a336019e4bd5caaaf320b4bb017ef866e04a8ed2cca"
+    },
+    "sg-vermont-buyback/ref-2": {
+      "source": "750c54c1a5b0c7b26ba62396024a6aa79f6b6bb4aa21820a367f97090db4a412",
+      "method": "html",
+      "binding": "bc9c514d55fd31692201f403d325eb79b6c4876f997a905929fd22c7270c5abc",
+      "fingerprint": "ce2bc1e3edca96c77c92889fdfba834d10d9c2c02e62d746a43726674e329ffa"
+    },
+    "sg-vermont-buyback/ref-3": {
+      "source": "a158b35c13fb8d23c4f457b0b76c84a05f2d9b0de17db6e9d86dd25d636a30e8",
+      "method": "html",
+      "binding": "612956969dd5be7e8c891c45dd56ff9c24841f8dc137b2735fcda98af6ebf7a9",
+      "fingerprint": "851de522cc4d6223998fa1ee621a9a70d06d7c7fb0e3623132898ee03f6233b5"
+    },
+    "sg-ivory-2013/ref-1": {
+      "source": "42b373a60568ad351d820136e34f22029a182ad8f4bfd5f79c5c825318beed80",
+      "method": "html",
+      "binding": "e21a77a73ac2d657ac8a45a6a39c5e5ee82737c0f6b452de262cdb00b3c963f2",
+      "fingerprint": "08416ed4751719ff96b7a57aeb5e073329d051e8f1b09cd3fa6b7ead488992c5"
+    },
+    "sg-bunker-nominations-2021/ref-1": {
+      "source": "84b037b165f8c2bae24dcba789b5a006b970288ceb3eb3108e2121dfd6a899d6",
+      "method": "html",
+      "binding": "1920bfecd908c8c440b80778ea90218f1720604a68bad5989cb19883d74ec587",
+      "fingerprint": "ec1512cb6f5b33bfd5d41f79cc6403a8d1d8e24178516a932387b073faf2229d"
+    },
+    "sg-bunker-gratification-2022/ref-1": {
+      "source": "aef1e6b767a134f4bb2eb1f8347c5293dc0c5a40a1239467308368f7a3a5dc8e",
+      "method": "html",
+      "binding": "3823d4280fe675e1bea0244ac793685f6c252a87bb3ff93898a44f1bce47c7e0",
+      "fingerprint": "85d91d4fb99299eaecfef7f9eea6bdf9e9d458a02469deff25a68a0d2f165cd7"
+    },
+    "us-kgta-2016/ref-1": {
+      "source": "189be32b61f0c09be5fb1fe5493bd28d96e0c6b246ca8f49288131d6913b2ffd",
+      "binding": "914d8d7a7eca246ab289b3b4531b61323f458cbb457cd846d92578d1638ad243",
+      "method": "indexed_reference",
+      "fingerprint": "474bd12dfe0f975d118b8bf3c145f617805d65bf6bba15256c9014dd0e3d1dee",
+      "retrieved": "2026-12-14"
+    },
+    "us-kgta-2016/ref-2": {
+      "source": "da9cd66d586e995aafca999083d728307b9d2a0d28272ba6f3d3da28c6515f59",
+      "binding": "385bc75f158ccd364971a0dfc87651cf35f609b8001c3968fd3ae9f478e6bf13",
+      "method": "indexed_reference",
+      "fingerprint": "80bd904ee5e7f7b771cee33c5ff12258dc287c26612f240336b872e9eba3374c",
+      "retrieved": "2026-12-14"
+    },
+    "us-iran-brokerage-2025/ref-1": {
+      "source": "f986a4d4e3b987a4f6987094fe34bc30a6939407d4b55b383ebd6f58011e19e6",
+      "binding": "4cab3e29faac0f1f86f989992299ca99304d8870dfba58e2e72f90fc5ccf73d4",
+      "method": "indexed_reference",
+      "fingerprint": "efa5ca8ea5b663eb9e18d41dfbb1fff41ade31b993f844a872c054421da428f1",
+      "retrieved": "2026-12-14"
+    },
+    "us-iran-brokerage-2025/ref-2": {
+      "source": "7e4ca8e313725db8208184fb6e1a3646f4575cbe429d138e5055e8f413153baf",
+      "method": "pdf",
+      "binding": "788ae5cd7dbace0587bce93643a461b63ac0b7b78a8c814688627858e09e5985",
+      "fingerprint": "4752e81597695235d96cea1760dc160feda169f3c0aeef95649f82c5db4fee0c",
+      "bytesHash": "4c6a8c12bc73ca754d84ff20db7f603c66cbab8e0a0daeffc8306994cb030c72"
+    },
+    "us-iowa-oil-futures-2019/ref-1": {
+      "source": "30370111447045eca3bf70d1bff7967c48f457200fbc0302c4d72894fc3eac8c",
+      "binding": "8260dbc76f4a9915772ce380ff63b21414b7853b4597af85c5886e315367806c",
+      "method": "indexed_reference",
+      "fingerprint": "b734169e739e4ef9f6bad63d2ea5502764c13d93f4453d5ec6a6ce3403b89446",
+      "retrieved": "2026-12-14"
+    },
+    "us-epa-caa-hq-2025-8715/ref-1": {
+      "source": "fdc10ee2a53c14e7b3331942baea12cdcaae4bfeb5174fb257d9dee414fec8c6",
+      "method": "pdf",
+      "binding": "59eb859af36356621712ba235c0bc56d5afb31f4d56271a7faed83ce19ea7d43",
+      "fingerprint": "f12443c9f298580e1c66076d774c0abe1e7387a17c0071fb0f0fda2175fad954",
+      "bytesHash": "79163a447d3b2be1ac596131c4cee4b48fcfc564b33600a3ac5f1256ce752fa9"
+    },
+    "us-epa-caa-2025-8714/ref-1": {
+      "source": "ef558c98905b80656b2bb0818cf24ce20ae250b280ab7d79fe3a467590714d86",
+      "method": "pdf",
+      "binding": "923638a424481f1f39287179d98f87819f712dbae5ca250fc7f764653c52f1d3",
+      "fingerprint": "0dc84578b25747d2549680f8b19c278f28acf3e245790387e2ecbc8e8ca2062f",
+      "bytesHash": "a9ecf492c0c74042ab7c21bf3a45a5105e6fad839ddfee2c2584a69d6f077d2c"
+    },
+    "us-epa-caa-2024-8457/ref-1": {
+      "source": "10efaa0ff0f3cd591ace3b4defb63fdb2840e5c56deff30a77722a4c01aec7a7",
+      "method": "pdf",
+      "binding": "88d7c6fa081d2d63bca0e47bd415ed9adf2ada063c832d69865543ff89b02526",
+      "fingerprint": "38bae9a5988e60570fd71d773bfd5c02bc6ad78fde8d8bdd4eb3da75e00be5aa",
+      "bytesHash": "2200f968a8a5606b33cf5cb5f5ba2c061adb50fbd2b21025049c3c33693f2d05"
+    },
+    "us-epa-caa-hq-2024-8445/ref-1": {
+      "source": "40b7161b6a05e770bb57f7b19bb487e9c18a69aab6f2684da1224c8930e67227",
+      "method": "pdf",
+      "binding": "9d3889c4bad4a08ee15b32981c614314cfcb17fdefbb3597022e7b256bcea637",
+      "fingerprint": "44dcc1a4632129cb6a5d5e5bb46764eadd0d4ba09d0330e7b0a0416b1492fb40",
+      "bytesHash": "99d204c5960172cda52d64326a753cc57ff5f0f78ce04ebd0e929cb06ba82c4e"
+    },
+    "us-epa-caa-hq-2024-8458/ref-1": {
+      "source": "96466f4fcc2506b8a5582456a3c89799c1e98f709a050cc84d58f47b640260e7",
+      "method": "pdf",
+      "binding": "6af9a4717bb15e199f21a3237e72f50056895d30e87a2d2336eabc42e53c23f0",
+      "fingerprint": "563676562c04b2dec90cfc3ec494aeacc2aed6ef7bc997ac5b024313181c0962",
+      "bytesHash": "e7ad7952e9fc7494242a7de1d4a51ff7d81ef20ce5b64cec72eb2be9dbcb69e2"
+    },
+    "us-epa-caa-hq-2023-8425/ref-1": {
+      "source": "641d27cd81d3fccf7cc8a9e3a415765fd4ca2bb854cf051145edd0d45b62e951",
+      "method": "pdf",
+      "binding": "141423a8e70231eb4e65bb2319aa5f0e66f59b2318adbc9d1a31c514d8cdbb0c",
+      "fingerprint": "156a35c9fd499bffa7b5d52f7e0c49d1f245a93cd5a82f0aa92e52fe3746c0a9",
+      "bytesHash": "88c988340d3217c47090ca8ff0c48419b528804ad2c1ea365860cb0cefc09066"
+    },
+    "us-epa-caa-hq-2021-8410/ref-1": {
+      "source": "77f03db84148a9a2f66bfd03ce5708185a9011c3adcaaec85a5cd95525b9ee3c",
+      "method": "pdf",
+      "binding": "1a437ad23e4890b8310c6f09db354581d05785cad2aeed3a647b546173d4e0a4",
+      "fingerprint": "f3b1870b8be0c3442eb185f1fa1a6f760e8dc4595f81c73b81d57c3d8629a2ed",
+      "bytesHash": "87d5609df2ff9099f6854e522128024593973a0b93f1d115c97424490509ce2b"
+    },
+    "us-epa-caa-hq-21-8418/ref-1": {
+      "source": "49cd881395dc764243952c8d3d0cba9780e2385de343db89fad36e52088acbb7",
+      "method": "pdf",
+      "binding": "57b3c4f4be2938aabec8f616bd8a0e8f33c3cf38f9b93139fc83248904592704",
+      "fingerprint": "ae659ffc6aabfba89d59345661028aa7b64948cbe6a427c97bd3c88d0b33860b",
+      "bytesHash": "ace0f473c21e0ddadfbc712dee05cee8f4bbffb268ca73fd6c87701521b7b376"
+    },
+    "sg-bp-bunker-appeal/news": {
+      "source": "6d80bb575e47a619b53d1273aa3e1232f06bcdc65e7c92902e84cb17f882e029",
+      "method": "html",
+      "binding": "c8dec48f1e571a6910ef7671b21222e0b30ab0906aa2588ae0870963658852a0",
+      "fingerprint": "9bcd4da96441ea2ac12a004c8c759583e9864056e10bb7089533bedf30a4cb4c"
+    },
+    "sg-bp-bunker-appeal/appeal": {
+      "source": "6d81d0dd16a2a418988c4879b325adb13234316cfa45dac6281edb64b087f46a",
+      "method": "html",
+      "binding": "6dbf95ce1316294baf26d98543e6bef5fb52e0af515d78917e098d3dcba671cf",
+      "fingerprint": "9f40cbdacffe8d5def4d31332e68cfa01ea093f0a54579752b374404cbf2bdc2"
+    },
+    "cy-eppo-prometheus/opening": {
+      "source": "5b09a9c9e6a0d56604eb9a1111e61f9323416a137da90a18a4704528d27320f0",
+      "binding": "9fa8f46f1907e5d9065b946a5fe7f0254600c14bf61af43ccfa13a2c25eff930",
+      "method": "indexed_reference",
+      "fingerprint": "c36f34ed98f21a8134d0bb1e770ea4a9fb696f27955c23922d66c086b947a209",
+      "retrieved": "2026-12-14"
+    },
+    "cy-eppo-prometheus/update": {
+      "source": "a144bacd258c0f20b9869fa2cf606ebf74c81f2f4de6a351192e64a589791926",
+      "method": "html",
+      "binding": "860d915f13d7b43cd8c2dffba51353e92f5bf3bd1211458a6525d8c095f5fb13",
+      "fingerprint": "b6dff4eeea59d2038edb0bca1a0fb077cab8eeab8686a0e2c86a6640de44add5"
+    },
+    "us-md-cleangreen-2013/notice": {
+      "source": "0180b07926fc6c2eae25f1f65c50a51ba8591b7afb7229a88603a9826885157a",
+      "binding": "1a3fd021115b72366f9829b9d10a61f87f1bf17148b2da499c436373e2af2e41",
+      "method": "indexed_reference",
+      "fingerprint": "e7476984fc63812d5b5e2c2de92a1830ecf1b8389f17e8d1d5c35e13c4ee88f0",
+      "retrieved": "2026-12-14"
+    },
+    "us-nj-fuel-routing-2021/plea": {
+      "source": "570dabb309d98871a39f34912b5a9be54e4dbfb53adacea6a3aaa18753c8404c",
+      "binding": "94bb93ad979de41f9288b9920bf45ee004b1eb0e9ad5e916a5b691873e1d4b9f",
+      "method": "indexed_reference",
+      "fingerprint": "ad62af2efd86176492df93fae8e023a041d48ef4c1e5cd67c5f9ce61c7c20512",
+      "retrieved": "2026-12-14"
+    },
+    "us-tn-pilot-rebates-2014/company": {
+      "source": "aefe8c4eae00e76feb12d0ebc03f9105ba6d7c5fe018d52fb1d0245d0bef1cb0",
+      "binding": "b04084bd7e3d29b5ae03b4a0a30d2370fd8bf5cc5799e4d0e45971737e9e5229",
+      "method": "indexed_reference",
+      "fingerprint": "db663541dffabbb13f0928b885ef3f956775a0ac4de49b79f827c017d13f1a1b",
+      "retrieved": "2026-12-14"
+    }
+  },
+  "related": "c1cdc75ff5bbaeccc3fa78f5cd9e78d2ef3313116e437e4c358961a10a42f516"
+}

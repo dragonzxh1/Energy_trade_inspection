@@ -1,0 +1,507 @@
+[
+  {
+    "source": "16174470cfa7a4d1f9e2f0796bc56b55f47b193cf5edd6deed8724407480c168",
+    "date": "2026-02-27",
+    "retrieved": "2026-12-14",
+    "binding": "ea9562f5eb1fabd2827cfa321943d724ad661818d96dc4a4466e327c23e9048c",
+    "matches": [
+      "complaint",
+      "forfeiture",
+      "tanker",
+      "skipper",
+      "million",
+      "barrels",
+      "prosecutors",
+      "alleged"
+    ],
+    "anchors": [
+      "skipper",
+      "barrels",
+      "forfeiture"
+    ]
+  },
+  {
+    "source": "829a5f32a8b68e085055f3934b6cd17a60bde46fe561907cd791def595071883",
+    "date": "2019-04-25",
+    "retrieved": "2026-12-14",
+    "binding": "25a03f5d95686a2d6168e2aebd7447e718875feb68dac9531bd4549509971e5b",
+    "matches": [
+      "messages",
+      "offering",
+      "stored",
+      "indictment",
+      "alleged",
+      "accounts",
+      "presented",
+      "investment"
+    ],
+    "anchors": [
+      "Russian oil tank farms",
+      "upfront",
+      "3.5 million"
+    ]
+  },
+  {
+    "source": "428598afa3cf9fbbf6ef4cd42983f0737f2b70f4cf7296e325a3fe6e2b14598c",
+    "date": "2023-05-15",
+    "retrieved": "2026-12-14",
+    "binding": "c372f2fb6af45a275b4104b7f3623152139186f4be3808bc8d68f364a52d71a8",
+    "matches": [
+      "offshore",
+      "vendor",
+      "651",
+      "125",
+      "portugal",
+      "company",
+      "224",
+      "000"
+    ],
+    "anchors": [
+      "financial director",
+      "Portugal",
+      "651",
+      "224"
+    ]
+  },
+  {
+    "source": "80fa4feab5776444b6d429162b991e54d41cdf4932e208a3d43fdf274584cafe",
+    "date": "2024-07-18",
+    "retrieved": "2026-12-14",
+    "binding": "9465067f82a7d7609a9e4dc0a54043e9da1431f6b630ba2f1b6bd6b838a69b4d",
+    "matches": [
+      "investment",
+      "45",
+      "million",
+      "purported",
+      "variously",
+      "contracts",
+      "pleaded",
+      "guilty"
+    ],
+    "anchors": [
+      "investment",
+      "purported",
+      "contracts"
+    ]
+  },
+  {
+    "source": "54a2973a7ff5f5693fb1b1ec407f02d488e046b91daad60cddb731df6a4be459",
+    "date": "2026-11-16",
+    "retrieved": "2026-12-14",
+    "binding": "e82dfad6d215ca54e9bc67e5ea87768ddae9afdb448385e19ab547f94e20f94f",
+    "matches": [
+      "november",
+      "company",
+      "fictitious",
+      "invoices",
+      "diesel",
+      "deliveries",
+      "reported",
+      "indictment"
+    ],
+    "anchors": [
+      "indictment",
+      "fictitious",
+      "invoices"
+    ]
+  },
+  {
+    "source": "3e4f6eccfcadefd6e16c813ab39473625e64d0469e9fa1cd85528ad95e40b850",
+    "date": "2022-11-25",
+    "retrieved": "2026-12-14",
+    "binding": "038f86802dabc69d521d5d415a2f701ea00699aa030f9eb42460da87884100e6",
+    "matches": [
+      "documents",
+      "warehouses",
+      "italian",
+      "provinces",
+      "products",
+      "storage",
+      "investigation",
+      "suspected"
+    ],
+    "anchors": [
+      "warehouses",
+      "Palermo",
+      "storage"
+    ]
+  },
+  {
+    "source": "054aa7cf51a853420c0ce2d55d9bd724c9f7c4b81418893493ec553e6ea317f4",
+    "date": "2018-04-21",
+    "retrieved": "2026-12-14",
+    "binding": "cf52e3408ad0aea01494db880725af280d3f2baa321dd5117fbf8f9e82071f5d",
+    "matches": [
+      "14",
+      "containers",
+      "declared",
+      "mineral",
+      "spirit",
+      "diesel",
+      "release",
+      "263"
+    ],
+    "anchors": [
+      "Directorate of Revenue Intelligence",
+      "14",
+      "mineral",
+      "diesel"
+    ]
+  },
+  {
+    "source": "dd49f6d3efbb4d0771911c1426a5b5748b74dd8992a61033a16db18aca91ca42",
+    "date": "2020-01-27",
+    "retrieved": "2026-12-14",
+    "binding": "bc3635ff2b622831917f355da0299ab3217d7b59133ba656e609d3dac50b8596",
+    "matches": [
+      "approximately",
+      "33",
+      "000",
+      "barrels",
+      "stolen",
+      "2013",
+      "2016",
+      "collection"
+    ],
+    "anchors": [
+      "33,000",
+      "Cotulla",
+      "stolen"
+    ]
+  },
+  {
+    "source": "5f3ec56ac878b94c8c4bc4c8ddbeb623c3b87b109f826b155e206e0eea190030",
+    "date": "2026-09-29",
+    "retrieved": "2026-12-14",
+    "binding": "c7bfb5b572f027c0b637e016791874b7638b2747991cbf86167d5641b8a65df4",
+    "matches": [
+      "company",
+      "receive",
+      "produced",
+      "authority",
+      "purchase",
+      "indictment",
+      "locations",
+      "scheme"
+    ],
+    "anchors": [
+      "produced water",
+      "authority",
+      "purchase"
+    ]
+  },
+  {
+    "source": "26fe0dabb2f1a6f26dfb28f18ff859612e13ada07ed316ee67ab36eecf743130",
+    "date": "2026-07-16",
+    "retrieved": "2026-12-14",
+    "binding": "5539b9d52c74edb8e985bc339850d35eb05e6aefb962555680c0110c375e8d6b",
+    "matches": [
+      "defendants",
+      "pleaded",
+      "guilty",
+      "admitted",
+      "producers",
+      "eastern",
+      "mexico",
+      "selling"
+    ],
+    "anchors": [
+      "10,975",
+      "164,625",
+      "888,975"
+    ]
+  },
+  {
+    "source": "b52fe35901096ed89d3acaebb00c4c72932ab391de43dd1629d91c0a115d8549",
+    "date": "2016-11-08",
+    "retrieved": "2026-12-14",
+    "binding": "e1a7da3e3503cb292141b637ed3f6addeeceee7deb6920c8e8525428bdb1dd14",
+    "matches": [
+      "florida",
+      "received",
+      "prison",
+      "121",
+      "135",
+      "months",
+      "biodiesel",
+      "scheme"
+    ],
+    "anchors": [
+      "121",
+      "135",
+      "feedstock"
+    ]
+  },
+  {
+    "source": "50f59dd07c7ed7fb219efc2e7dcde8b7b8d9964c545e51d084dc5b9996a3cee7",
+    "date": "2023-04-07",
+    "retrieved": "2026-12-14",
+    "binding": "c59a17f380a81a530f3babc9931c336bd62e957af6eec8acf97c3ca8227faf9f",
+    "matches": [
+      "fraudulent",
+      "claims",
+      "billion",
+      "refundable",
+      "renewable",
+      "credits",
+      "511",
+      "million"
+    ],
+    "anchors": [
+      "511 million",
+      "invoices",
+      "Washakie"
+    ]
+  },
+  {
+    "source": "ecde2ae3e77d5e3dbe72e2969f12ad20c49b6ecbdd155eb18dbf54d69c55dea6",
+    "date": "2015-07-21",
+    "retrieved": "2026-12-14",
+    "binding": "853b1b2ba83bc0b799238957cea6b400f4318ffc7920712366ea9bd21d95c9f9",
+    "matches": [
+      "untaxed",
+      "diesel",
+      "through",
+      "transactions",
+      "1988",
+      "31",
+      "1993",
+      "excise"
+    ],
+    "anchors": [
+      "1993",
+      "untaxed",
+      "diesel"
+    ]
+  },
+  {
+    "source": "eecf73acf68dda3a5951fafa6c2b4c98148e364be7a7baf83e9398bbedb4adee",
+    "date": "2024-03-28",
+    "retrieved": "2026-12-14",
+    "binding": "3e386288265643c9a647cc0445e76816252425e74e68a28fe95b956cd22d6f4f",
+    "matches": [
+      "agreement",
+      "20",
+      "barrel",
+      "bribes",
+      "products",
+      "petrobras",
+      "scheme",
+      "involved"
+    ],
+    "anchors": [
+      "Petrobras",
+      "barrel",
+      "bribes"
+    ]
+  },
+  {
+    "source": "2a9f2a1f88b3b2ec43cd3c85a381c0fa1da608db71c00764391f980aed6d946b",
+    "date": "2026-09-18",
+    "retrieved": "2026-12-14",
+    "binding": "83a6786560e126abe45ac382c2f88baa8f9eeb1009515b18ea1c95c05874e086",
+    "matches": [
+      "agreement",
+      "officials",
+      "obtain",
+      "300",
+      "million",
+      "purchase",
+      "contract",
+      "scheme"
+    ],
+    "anchors": [
+      "300 million",
+      "invoices",
+      "48 months"
+    ]
+  },
+  {
+    "source": "ccd0e3124996ee1a6f5a20b25e717158e7c804bae694410073c1fde890c33a12",
+    "date": "2022-05-24",
+    "retrieved": "2026-12-14",
+    "binding": "50110f7c91a9d93bc61160fefc7ff6aac7ab13aaeca5e9f577785c106d941226",
+    "matches": [
+      "glencore",
+      "guilty",
+      "conspiracy",
+      "manipulate",
+      "commodity",
+      "prices",
+      "separate",
+      "bribery"
+    ],
+    "anchors": [
+      "Glencore Ltd",
+      "commodity price manipulation",
+      "Los Angeles"
+    ]
+  },
+  {
+    "source": "189be32b61f0c09be5fb1fe5493bd28d96e0c6b246ca8f49288131d6913b2ffd",
+    "date": "2016-07-15",
+    "retrieved": "2026-12-14",
+    "binding": "914d8d7a7eca246ab289b3b4531b61323f458cbb457cd846d92578d1638ad243",
+    "matches": [
+      "2016",
+      "release",
+      "guilty",
+      "guaranteed",
+      "payments",
+      "percent"
+    ],
+    "anchors": [
+      "KGTA",
+      "purchasers",
+      "guaranteed"
+    ]
+  },
+  {
+    "source": "da9cd66d586e995aafca999083d728307b9d2a0d28272ba6f3d3da28c6515f59",
+    "date": "2016-10-20",
+    "retrieved": "2026-12-14",
+    "binding": "385bc75f158ccd364971a0dfc87651cf35f609b8001c3968fd3ae9f478e6bf13",
+    "matches": [
+      "company",
+      "agreements",
+      "october",
+      "31",
+      "million",
+      "17",
+      "investors",
+      "prison"
+    ],
+    "anchors": [
+      "agreements",
+      "31 million",
+      "17 million",
+      "sentenced"
+    ]
+  },
+  {
+    "source": "f986a4d4e3b987a4f6987094fe34bc30a6939407d4b55b383ebd6f58011e19e6",
+    "date": "2024-06-11",
+    "retrieved": "2026-12-14",
+    "binding": "4cab3e29faac0f1f86f989992299ca99304d8870dfba58e2e72f90fc5ccf73d4",
+    "matches": [
+      "conceal",
+      "iranian",
+      "origin",
+      "buyers",
+      "2019",
+      "february",
+      "2020",
+      "contracts"
+    ],
+    "anchors": [
+      "Iranian",
+      "45 months",
+      "China"
+    ]
+  },
+  {
+    "source": "30370111447045eca3bf70d1bff7967c48f457200fbc0302c4d72894fc3eac8c",
+    "date": "2019-11-25",
+    "retrieved": "2026-12-14",
+    "binding": "8260dbc76f4a9915772ce380ff63b21414b7853b4597af85c5886e315367806c",
+    "matches": [
+      "november",
+      "2019",
+      "futures",
+      "scheme",
+      "trader",
+      "admitted",
+      "experience",
+      "falsely"
+    ],
+    "anchors": [
+      "futures",
+      "550,000",
+      "experience"
+    ]
+  },
+  {
+    "source": "5b09a9c9e6a0d56604eb9a1111e61f9323416a137da90a18a4704528d27320f0",
+    "date": "2024-07-25",
+    "retrieved": "2026-12-14",
+    "binding": "9fa8f46f1907e5d9065b946a5fe7f0254600c14bf61af43ccfa13a2c25eff930",
+    "matches": [
+      "procurement",
+      "contract",
+      "following",
+      "cyprus",
+      "office",
+      "report",
+      "january",
+      "2024"
+    ],
+    "anchors": [
+      "Cyprus",
+      "542 million",
+      "101 million"
+    ]
+  },
+  {
+    "source": "0180b07926fc6c2eae25f1f65c50a51ba8591b7afb7229a88603a9826885157a",
+    "date": "2013-02-22",
+    "retrieved": "2026-12-14",
+    "binding": "1a3fd021115b72366f9829b9d10a61f87f1bf17148b2da499c436373e2af2e41",
+    "matches": [
+      "35",
+      "million",
+      "renewable",
+      "identification",
+      "numbers",
+      "23",
+      "gallons",
+      "claimed"
+    ],
+    "anchors": [
+      "35 million",
+      "23 million",
+      "151 months"
+    ]
+  },
+  {
+    "source": "570dabb309d98871a39f34912b5a9be54e4dbfb53adacea6a3aaa18753c8404c",
+    "date": "2021-08-10",
+    "retrieved": "2026-12-14",
+    "binding": "94bb93ad979de41f9288b9920bf45ee004b1eb0e9ad5e916a5b691873e1d4b9f",
+    "matches": [
+      "supplier",
+      "delaware",
+      "stations",
+      "jersey",
+      "drivers",
+      "deliver",
+      "19",
+      "million"
+    ],
+    "anchors": [
+      "Delaware",
+      "New Jersey",
+      "19 million"
+    ]
+  },
+  {
+    "source": "aefe8c4eae00e76feb12d0ebc03f9105ba6d7c5fe018d52fb1d0245d0bef1cb0",
+    "date": "2014-07-14",
+    "retrieved": "2026-12-14",
+    "binding": "b04084bd7e3d29b5ae03b4a0a30d2370fd8bf5cc5799e4d0e45971737e9e5229",
+    "matches": [
+      "2014",
+      "agreement",
+      "diesel",
+      "discounts",
+      "deceptively",
+      "employees",
+      "hundreds",
+      "customers"
+    ],
+    "anchors": [
+      "discounts",
+      "56 million",
+      "92 million"
+    ]
+  }
+]

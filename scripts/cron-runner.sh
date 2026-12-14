@@ -190,8 +190,16 @@ case "$TASK" in
 
   case-search)
     cd "$APP_DIR"
-    timeout 15m node scripts/energy-cases.mjs daily >> "$LOG_FILE" 2>&1
+    CASE_RC=0
+    timeout 15m node scripts/energy-cases.mjs daily >> "$LOG_FILE" 2>&1 || CASE_RC=$?
+    # Refresh local checks even on partial feed failure. No subscription calls in server cron.
+    if [ -n "${ETI_CASE_REVIEW_CACHE:-}" ]; then
+      timeout 5m node scripts/energy-auto-review.mjs run "$ETI_CASE_REVIEW_CACHE" >> "$LOG_FILE" 2>&1 || CASE_RC=$?
+    else
+      echo "[$TIMESTAMP] case review inactive, ETI_CASE_REVIEW_CACHE unset" >> "$LOG_FILE"
+    fi
     timeout 5m node scripts/energy-cases.mjs digest >> "$LOG_FILE" 2>&1
+    test "$CASE_RC" -eq 0
     echo "[$TIMESTAMP] case-search done" >> "$LOG_FILE"
     ;;
 

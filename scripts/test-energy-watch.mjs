@@ -87,7 +87,9 @@ const runner = await readFile(new URL('../scripts/cron-runner.sh',import.meta.ur
 const action = runner.match(/^  case-search\)([\s\S]*?);;/m)[1]
 assert.match(action,/energy-cases\.mjs daily/)
 assert.match(action,/energy-cases\.mjs digest/)
-assert.doesNotMatch(action,/publish|telegram|stage|send/)
+assert.match(action,/energy-auto-review\.mjs run "\$ETI_CASE_REVIEW_CACHE"/)
+assert.match(action,/test "\$CASE_RC" -eq 0/)
+assert.doesNotMatch(action,/publish|telegram|stage|send|agent|MINIMAX/)
 console.log('PASS official hosts, date parsing, IMO identity, count guards, record fingerprints and daily entry')
 
 if (process.argv[2] === '--postgres') {

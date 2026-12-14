@@ -1,0 +1,1044 @@
+{
+  "reviewer": "Codex",
+  "checked": "2026-12-14",
+  "entries": {
+    "nl-rotterdam-barrel": {
+      "sources": {
+        "om": [
+          "rapport",
+          "2 miljoen"
+        ],
+        "court": [
+          "valsheid",
+          "vrijspraak",
+          "toestemming"
+        ]
+      },
+      "note": "检方指控与法院判决分列。取样权限、伪造文件和企图欺诈是三个不同问题。",
+      "draft": "d4d0584cf4f55df98f5ad4377e36d4e0c75de18a40842a454c428e582aa689bb",
+      "documents": "144b15138f0fec1dedfa1a14f3f791365533c1f4b87ff01c3cf7f9c8780a8a27"
+    },
+    "sg-ma-9228-2024": {
+      "sources": {
+        "hc": [
+          "10 ppm",
+          "13 years",
+          "17 years",
+          "Hin Leong"
+        ]
+      },
+      "note": "虚构邮件用于融资。上诉保留定罪，合并刑期从十七年半减至十三年半。",
+      "draft": "2a6dc86ab27572f47233c3a1f27b7cf47ad5ad754c223097f0f780aca8369c0c",
+      "documents": "c6328dae91ebf680be3c2df1d57eefb590b3ccb30124809652258f740771088a"
+    },
+    "sg-sgcai-2023-7": {
+      "sources": {
+        "ca": [
+          "Zenrock",
+          "US$3.6",
+          "marketable title",
+          "Djeno"
+        ]
+      },
+      "note": "每桶 7.20 美元是贴水与升水之差。信用证付款义务、货权保证和实际损失分开判断。",
+      "draft": "a0708ebf31945f9bb45c73c26c17dd61d8ac93827d85d485a0550d613352ecf5",
+      "documents": "09a0a1a17b386341dbe3bc35628dbc3213c8b6d7b59479137c0a610b28211f22"
+    },
+    "us-dc-skipper-2026": {
+      "sources": {
+        "doj": [
+          "skipper",
+          "barrels",
+          "forfeiture"
+        ]
+      },
+      "note": "诉状追索船舶和原油。曾用名只帮助识别，不能推出已作出终局没收决定。",
+      "draft": "b43337cd656f579f0ab083df1c5a2e67b633a1b82db93b270db3b1807f182167",
+      "documents": "a301815fa0c650f6f8e20e10e684b941265dbb02f96bb2596d408ccef00a7605"
+    },
+    "us-gillham-biofuel": {
+      "sources": {
+        "doj": [
+          "37 months",
+          "biodiesel",
+          "auditors"
+        ]
+      },
+      "note": "企业产量和客户资料与给审计人员的信息分别核对，37 个月刑期只适用于受判人。",
+      "draft": "0c0a6d3bbdf85baeec21b61b13a2c6ae34b1d201741667664413031215656963",
+      "documents": "e4f1b0fe88e87cf2590fc711384bddeb9e8cb94806f1454e434441f3b362cfef"
+    },
+    "uk-fcdo-2026-10-08": {
+      "sources": {
+        "gov": [
+          "Zarubezhneft",
+          "INK Capital",
+          "12 oil tankers"
+        ]
+      },
+      "note": "公告同时列出石油企业和油轮，日期限定在该轮行动。当前名单状态另查。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "a300844d1f5b60d912dcf41536060aed24e1f54311cef6095c1a3316adcf9147",
+      "documents": "2c5eb94d887b779086ffdf6638899a0e6772784f49bb5b8142b1e1ecd638205a",
+      "semanticInput": "e9a886795e9d06298e805fd6773267a5a03dc63855d9813d8b0ca6389cb6c357"
+    },
+    "us-sdny-tank-farm-2019": {
+      "sources": {
+        "doj": [
+          "Russian oil tank farms",
+          "upfront",
+          "3.5 million"
+        ]
+      },
+      "note": "俄方罐区库存和预付款是起诉公告所述投资推介。350 万美元以上为三类安排合计，不能全算作石油交易损失。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "7cbb93a4d4bf4312755d80653b794c64a72cbb6f62cfa89e5c6d7fa1fa4dd18d",
+      "documents": "d31a9214dcd29ce9826b99670693e07b1b06b3acb8fb48d21c2d9833fdb1e1c5",
+      "semanticInput": "62490d17d5dcef38ebec22d772bd168fd8de2dd3e975b8bf2e5222c7f384fea8"
+    },
+    "us-sdtx-bennu-payment-2023": {
+      "sources": {
+        "doj": [
+          "financial director",
+          "Portugal",
+          "651",
+          "224"
+        ]
+      },
+      "note": "冒用供应商财务负责人身份的是邮件发送者。汇往葡萄牙的 651125 美元与最终损失 224000 美元分开。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "d5345643cd8d78e7558f73639a08f725ec19637420e10ab8da61acd56bd32887",
+      "documents": "a16e7f4c3131f369c22cbc0447c08845b19c6eca518a23d71994f3c379fef0dd",
+      "semanticInput": "4b2d6a0bb1d4c67b2325970b5dd21468a196c9be36033bdfa8faf0590f960d70"
+    },
+    "us-edca-jet-notes-2024": {
+      "sources": {
+        "doj": [
+          "investment",
+          "purported",
+          "contracts"
+        ]
+      },
+      "note": "虚构票据与航空燃料交易宣传有关，原文没有落实特定燃料牌号。",
+      "draft": "e854ed06f7bae4d1ea0e4142d96414e65f556ccc6c4be48f9687612fe2eb9beb",
+      "documents": "7fb780cbc6410afa324a6116095c83802dd1009c33b8b3e52f47f40721dbb556"
+    },
+    "us-fl-butler-fuel-2026": {
+      "sources": {
+        "verdict": [
+          "invoices",
+          "fuel",
+          "wire"
+        ],
+        "sentence": [
+          "fuel",
+          "months",
+          "4.5 million"
+        ]
+      },
+      "note": "两份美司法部公告分别记录裁决与量刑。核对虚列开支与实际判处的刑期。",
+      "draft": "eb47506dde0cb9cb9e975c789d3152736ddce4667be8c8591209fd0a8b36ef07",
+      "documents": "336946299b84c1e848ea38a84e95bd2a818fb4337a6257e772e6ac9c1081b919"
+    },
+    "sg-ca-69-70-2024": {
+      "sources": {
+        "hc": [
+          "bills of lading",
+          "maersk princess"
+        ],
+        "ca": [
+          "10ppm",
+          "39,372,300",
+          "discharge LOI"
+        ]
+      },
+      "note": "未交正本提单放货与信用证付款涉及两份不同保证。民事赔偿与制裁罚款分开。",
+      "draft": "1fea7d87067ac100d128f62548868a75c15fb580dbd515e21593772f88f80749",
+      "documents": "cbee7c2e575b74b2ba8ff5cc8f0eabf4362d81216be98877a9436d4f04f353b6"
+    },
+    "sg-sgca-2024-31": {
+      "sources": {
+        "ca": [
+          "Ocean Voyager",
+          "Ocean Taipan",
+          "dismiss"
+        ]
+      },
+      "note": "两份信用证所述船舶和装货证据是争点，仅凭改船名无法认定欺诈。",
+      "draft": "d8146db33231cd02feeb375b2ac938d8d413df6fbb0bc67b5ecb33fd431a8c04",
+      "documents": "8a6e22796e5a2dcc8de68ec33a39574bd21c97d59e439e2e91cbcbd61309ab98"
+    },
+    "sg-sgca-2025-33": {
+      "sources": {
+        "hc": [
+          "260,000",
+          "500 ppm"
+        ],
+        "ca": [
+          "fraudulent",
+          "dismiss"
+        ]
+      },
+      "note": "先核融资申请和替代单据，再核上诉裁判。循环交易本身不足以证明虚假陈述。",
+      "draft": "eb137376f0ef4505bcb149e72b34f6cc9792268f5a70fd008c08673a16fc52e5",
+      "documents": "6c2181c429be69938cbb2bfc6138bcd949b60150769aa46d00e250279305351c"
+    },
+    "eu-eppo-water-into-wine": {
+      "sources": {
+        "investigation": [
+          "Poland",
+          "diesel"
+        ],
+        "charges": [
+          "indictment",
+          "fictitious",
+          "invoices"
+        ],
+        "searches": [
+          "Poland",
+          "lubricating"
+        ],
+        "judgment": [
+          "contacts",
+          "low prices",
+          "delivery documents"
+        ]
+      },
+      "note": "首份调查、起诉、跨境搜查和单人判决分开。判决通报列明接洽人变化、低价和可疑送货单。",
+      "draft": "978110037fb4490fe3928dab56e4d9e402a52f08f2d5ae14e5b6004e7973db97",
+      "documents": "5dbfe9d3fc5a75dcd64282299747a8f839f81e13f47924f5182827f1b4f9295c"
+    },
+    "eu-eppo-palermo-fuels-2022": {
+      "sources": {
+        "eppo": [
+          "warehouses",
+          "Palermo",
+          "storage"
+        ]
+      },
+      "note": "文件所列仓库与检方所指实际去向不同。扣押标的价值不能当成涉案油价或已判损失。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "4cc2d54371956de71ac7150ce5ea4466ba38e6f60c69b960a874e1326335813b",
+      "documents": "b7ed3e8996aa0ca826596c5480636fba0639f907dd7beb03dec9c67345561134",
+      "semanticInput": "05667b5596258a7f73f2ecde420e1b106467c6e68345014992f029c3aaa969d0"
+    },
+    "in-dri-chennai-diesel-2018": {
+      "sources": {
+        "pib": [
+          "Directorate of Revenue Intelligence",
+          "14",
+          "mineral",
+          "diesel"
+        ]
+      },
+      "note": "印度财政部发布的通报明确写明 DRI 海得拉巴和金奈部门参与查验。申报品名和估值分别核查，仍按查扣阶段表述。",
+      "draft": "f402b952d81c852f4ce30079206ceb09772ab8c533ea64636b2b979981882106",
+      "documents": "c5041c494e19a613e31aa3956164d777b950a7847fc9890ffb84d079075deaa7"
+    },
+    "hk-customs-lok-ma-chau-2022": {
+      "sources": {
+        "customs": [
+          "three outbound",
+          "2 900",
+          "1.25 million"
+        ]
+      },
+      "note": "香港海关估值同时覆盖车辆与怀疑走私的柴油，不能按油量反推单价。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "74ed05436908f91ef9165a838378c85ec1b1e4bdb426123b078b6bca5311a1a3",
+      "documents": "9080db8d9338cbdc3af604c0743fa86ab82f0fabc6113b004751eb7bb4f6292c",
+      "semanticInput": "d76ea57a58b12bebb91cf0adebc1bf4f1ccb3080308d950b1db62211e9818391"
+    },
+    "sg-chua-surveyors-2004": {
+      "sources": {
+        "court": [
+          "surveyor",
+          "bunker",
+          "76"
+        ]
+      },
+      "note": "短供与换用低价品种属于不同做法。十项定罪和量刑时考虑的另七十六项指控分别列示。",
+      "draft": "e0585cc36686c61a36cdfc7bdab110d620349d5088b497fb5b9764cbdc3ee401",
+      "documents": "846f5bd291512f27fb492ac434c915e31625eb718b40410911df6177fad7668b"
+    },
+    "sg-prime-south-2021": {
+      "sources": {
+        "surveys": [
+          "survey",
+          "shell"
+        ],
+        "court": [
+          "Prime South",
+          "forfeiture"
+        ],
+        "absence": [
+          "Singapore",
+          "clerks"
+        ],
+        "bukom": [
+          "ullage",
+          "SGS"
+        ],
+        "clerks": [
+          "Sentek",
+          "clerks"
+        ],
+        "sentek": [
+          "118,131",
+          "Sentek 22"
+        ],
+        "broker": [
+          "20 charges",
+          "39"
+        ]
+      },
+      "note": "多份文件涉及同一炼厂的不同程序。船舶没收、个人指控、认罪与其他船舶数量均须按船和人分开。",
+      "draft": "62d6ddd407d186a9a98b232bae6b8be9d24a0f9e002f3031647fdee2f55375ee",
+      "documents": "913f4d3bca6554b9cb47e821f8af05b3c3f8a3e472fdcd647e8dc4182794bb7a"
+    },
+    "sg-ca-107-2020": {
+      "sources": {
+        "ca": [
+          "CIMB",
+          "WFS",
+          "Debenture",
+          "set-off",
+          "dismissed"
+        ]
+      },
+      "note": "CIMB 依据担保主张应收款，WFS 主张抵销。法院采信担保文件真实性，同时承认抵销并驳回上诉。",
+      "draft": "b0718904316e417ab3caa769863104caf66769c89e04f076de09340e48fb2668",
+      "documents": "40d7e905840367371cd5f67cb807e60bf99a6009c029876a1206ef96b7f6ba52"
+    },
+    "sg-coastal-production-2020": {
+      "sources": {
+        "ca": [
+          "Coastal Oil",
+          "production orders",
+          "undertaking"
+        ]
+      },
+      "note": "撤销交件令处理的是取证范围。顾问转述的陈述不能直接归责给所有交易伙伴。",
+      "draft": "0f2e0c67e80c5e9fa0a1c120f1ccec6b777d34843799c4a9f8ba800c92f122e0",
+      "documents": "fcf0f6eb5ad8121b3b12c277055b9a5454610ff219243cd8a1f8c68660f3d72f"
+    },
+    "nl-rotterdam-licorne-en590": {
+      "sources": {
+        "record-1": [
+          "EN590",
+          "1.700",
+          "Licorne"
+        ],
+        "record-2": [
+          "Licorne",
+          "niet in is geslaagd te bewijzen"
+        ]
+      },
+      "note": "初审所载实货提名和纸货对冲数量分开。后续判决未认定电话指令的方向，不能据此推断货物虚构。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "03955d2186dea306bde3c2c6cd4010cf1f48286dd2dc2221badc0be3173e20d3",
+      "documents": "c3a19aadc78084b26a6909f79ae781f3402113aa61712c61776185e68985e799",
+      "semanticInput": "f6a175bb57f73242f31d223a3d6b81f1243f712c350f1ef716a30cac8bc8cf09"
+    },
+    "nl-rbrot-2026-5457": {
+      "sources": {
+        "record-1": [
+          "Partita",
+          "EN 590",
+          "0,123",
+          "200.000"
+        ]
+      },
+      "note": "裁判对含硫量与 EN 590 的比较指向处理过程中的特定馏分。刑罚针对废弃物运输。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "9c2fc2fb24abf55546fb218ba3474a7d3290c9c57c840f3809e2ff1ab45a175f",
+      "documents": "dcfeac1ebbb3abd12b80d431c7b7c80d35745c34e82e23946739e4c21514c3e7",
+      "semanticInput": "9beec1811f0b2250ac362b5582d452447e99d13b6017b2b2118e908befd78c04"
+    },
+    "nl-ghams-2025-3803": {
+      "sources": {
+        "record-1": [
+          "UN 1863",
+          "Jet A1",
+          "6 en 7 april 2022 werd gelost",
+          "resten"
+        ]
+      },
+      "note": "判决引述的卸货记录明确写明 2022 年 4 月 6 日和 7 日卸下 Jet A1，裁判另行认定运输中涉及残留物，不能据此证明现货可售。",
+      "draft": "4b73c7204de55a42daaae15e8dc5b0fd68cc3b7b620829d8ac0994904d849db5",
+      "documents": "5474e4ba8aee642581ae689066bc3e69ffc5197141b4c027ad1e21a493b0022b",
+      "rechecked": [
+        "overview"
+      ],
+      "semanticInput": "bd0e94e93de11f00b5b072d9eaf59de59f39be11f019bceb28d874068d9e8917"
+    },
+    "nl-ghams-2022-3246": {
+      "sources": {
+        "record-1": [
+          "hoger beroep",
+          "SGS",
+          "27 september 2022"
+        ]
+      },
+      "note": "海关上诉审理的是检验方法与取样范围。正文宣判日与法院的元数据日期分开保留。",
+      "draft": "eaa4d2aac7b50b0146c1743e934c5dbdf78e3ad117c90dc6461269f94c30c88c",
+      "documents": "bef4a73b09e01dbcb65eac29020e6d89c4d583dc4b69866e18a90982d3b8df0b"
+    },
+    "nl-rbrot-2017-1976": {
+      "sources": {
+        "record-1": [
+          "Santiago",
+          "Concorde",
+          "SGS",
+          "verzegeld"
+        ]
+      },
+      "note": "诉讼涉及装卸前后的取样，法院在本案证据下拒绝仅以缺铅封否定样品价值。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "3098a28562ffb216fe50a6a6397df3d7e2e463d78cfd05147a1ecb83f4d8dd03",
+      "documents": "a8a1c73a3f0a3e669381d0615269d16a48b8d6b8db38265feb0208bdb7e4b689",
+      "semanticInput": "db966400b72ba5e89bfa4b7eba69bc9cd5974ee8275527b31247c93ff85fe2f4"
+    },
+    "sg-sgca-2003-34": {
+      "sources": {
+        "record-1": [
+          "Daphne L",
+          "Saybolt",
+          "SGS"
+        ],
+        "trial": [
+          "SGS",
+          "fuel oil"
+        ]
+      },
+      "note": "区分原提单、换单、当事人援引检验公司的通信及实际出具的报告。",
+      "draft": "19232411c29bbb518056ad49483030492baee242f924ffd039dc819f4dba4962",
+      "documents": "43e3ede6faf73f074d5b083e5aff88744ebffc207c13b5525a2392c5537b83cc"
+    },
+    "sg-sghc-2004-72": {
+      "sources": {
+        "record-1": [
+          "six charges",
+          "surveyors",
+          "sentence"
+        ]
+      },
+      "note": "六项定罪涉及特定交付中的虚假证明，须以收货船实测核实数量。",
+      "draft": "24cd4900fe2829c57e832e1365298bdec946abeced9aa3f410d7294a7cce7bfb",
+      "documents": "312d92dfe70ba5edf1875ae4cc23c921b426eda5e646aa2f2c62a062dd7e49cb"
+    },
+    "sg-sghc-1999-169": {
+      "sources": {
+        "record-1": [
+          "Shravan",
+          "Fujairah",
+          "ASTM D95"
+        ]
+      },
+      "note": "水分上限和 ASTM 方法来自本笔合同。买方获判金额分两个币种记录。",
+      "draft": "7fa46c503b1b3e8a36dcbd12f6ee97adabeda60aeddde7e90a9eb5299a90ad69",
+      "documents": "c78ad4c3e57e91c37f75b46233d50f92cbd91249470d12784b57807842aa841c"
+    },
+    "sg-sghc-2020-242": {
+      "sources": {
+        "record-1": [
+          "Goodwood",
+          "2 July 2015",
+          "guarantee"
+        ]
+      },
+      "note": "买方提出虚假合同抗辩，法院认定合同真实。两笔同日交易应各自对账。",
+      "draft": "09abd3a8c24277449e0687803bc87d6b72547316ecd805ba2ed7c028671f1b48",
+      "documents": "d9ce7a20427e169225378acd3ff8992e69a5ea6f424f904d726f9af0355c0f62"
+    },
+    "sg-sgca-2023-41": {
+      "sources": {
+        "record-1": [
+          "150,000",
+          "Glencore",
+          "dismissed the appeal"
+        ]
+      },
+      "note": "销售和同期回购涉及同一批燃料油，银行的欺诈主张被驳回，不能重复计算库存。",
+      "draft": "194e6faa006eb4015f0a3c85663eb0ce90ded88f57d5460e1f450e9d1993d8f6",
+      "documents": "fb420dd57e68e5ec8e25e8af963772d1b59c5fbf8c5d2f9e520d2ba2ac6061e2"
+    },
+    "sg-sgca-2025-17": {
+      "sources": {
+        "record-1": [
+          "classification",
+          "third parties",
+          "tanks"
+        ]
+      },
+      "note": "油罐内的存货和提货权分开。争议油品变卖款由法院保管，仍需核查权益。",
+      "draft": "1675b21be2c6b36f7d2793881ca1262fc8dc241d55442618f6953245f2ebc4d2",
+      "documents": "bfc88bb1e5332d1fce890393a2adf5d48e160230f014444a73592ef671d428ff"
+    },
+    "sg-italmatic-panoil-2021": {
+      "sources": {
+        "record-1": [
+          "Panoil",
+          "delivery note"
+        ],
+        "record-2": [
+          "Panoil",
+          "cancellation",
+          "dismissed"
+        ]
+      },
+      "note": "七笔交货、应收款转让和撤销抗辩分开，上诉裁判没有采纳撤销抗辩。",
+      "draft": "d7a24855fdb3521a2dc06d06998aec8e2f6ec46f47d7be39ebb70c9a4b99c8b7",
+      "documents": "ca25726b7f20eceb7709d3cdd0f8ffeea76c04cfe415df45c377d9732f28f60f"
+    },
+    "it-milan-warehouse-2026": {
+      "sources": {
+        "record-1": [
+          "188 million",
+          "23.5 million",
+          "60 million",
+          "below-market"
+        ]
+      },
+      "note": "执法通报同时列明扣押令上限与已扣押财产金额。涉嫌漏税与定罪严格区分。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "e07267c568056b363f37846596654a65185acb3aa08ca2bc70aa054d960cc744",
+      "documents": "e097c8a46745876363d7ae7a59a8c847164eb8d40632a8285fa658c3f94ad436",
+      "semanticInput": "1a90af4240fccaab4d7ca867e5587af6e9bd34a5c3737e45279c34c64c0f9f9c"
+    },
+    "it-fuel-family-2025": {
+      "sources": {
+        "record-1": [
+          "Magenta",
+          "spouse",
+          "first instance"
+        ]
+      },
+      "note": "仓库公司登记名义与控制权需要分开。通报的一审判决指向个人，不能外推至公司。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "cf591f00a3597dc3c580fdaa0eedf8669ee0551cfa0dabe110768753f7f41bba",
+      "documents": "334145d21fb1edb1facdf09014f545aff51b78de4f8da78d10990300c261edcf",
+      "semanticInput": "c54464e42813e18f2537991e630017f9335db6a2828e0e5ed6712eca3280b4e7"
+    },
+    "it-parma-fuel-imports-2024": {
+      "sources": {
+        "record-1": [
+          "Parma",
+          "Bucharest",
+          "18"
+        ]
+      },
+      "note": "原产地、开票链和接货地分开核实。18 处扣押资产并不等于 18 座油库。",
+      "draft": "4034410ec7acca6702d71b45350c5318aa1fd60284f9fb7ce65e409888fee588",
+      "documents": "3f311f1c55061a16c7739dffc3a1511b0b434f502db69287f7bec3e33dadf2c6"
+    },
+    "us-dc-croatian-storage-2025": {
+      "sources": {
+        "record-1": [
+          "Croatia",
+          "47 million",
+          "Malaysian"
+        ]
+      },
+      "note": "起诉材料涉及原产地申报和航行记录，4700 万美元为销售收益。申请没收与最终裁决分开。",
+      "draft": "8fe61d457934ebe41f3f70a1fa3cae99e8d1ae7c2fc020e8926d32887b0ad868",
+      "documents": "d00e4832368471a6138fda2f64e5c18f0d77c55cf37726af6238f5c5871cf54a"
+    },
+    "us-tx-eagle-ford-2020": {
+      "sources": {
+        "record-1": [
+          "33,000",
+          "Cotulla",
+          "stolen"
+        ]
+      },
+      "note": "提取地、储油点和收集站分开核对。约三万三千桶为定罪通报描述的涉案数量。",
+      "draft": "db36a5fd0d32699d88a7a027e2be1e9cc60681783b91d6d5793f11657e71234b",
+      "documents": "0c354f981e88e1ab434873e6121c9e4f60c60cd4ab09bc91dbbf1793c903e1f7"
+    },
+    "us-tx-vallee-2026": {
+      "sources": {
+        "record-1": [
+          "produced water",
+          "authority",
+          "purchase"
+        ]
+      },
+      "note": "获准接收采出水不能推出可采购原油。低价和盗窃内容仍按指控处理。",
+      "draft": "b475641c6ac33710cb407826f3914c898caf37185ebd6271c0c5896e9fe90649",
+      "documents": "320667228dc0dc7f6df500c7f16cd94cb74f70a33b6fc5cd581a799f39990930"
+    },
+    "us-permian-pleas-2026": {
+      "sources": {
+        "record-1": [
+          "10,975",
+          "164,625",
+          "888,975"
+        ]
+      },
+      "note": "所举一笔的每桶价格为 164625 除以 10975。认罪范围限六名被告。",
+      "draft": "0715241f824431b9d54f6aa346f0b3ba13ed1a38c28e5f713a30c895115fd3e5",
+      "documents": "01dc30d9a597685eced0aa5931658776be1a80c91297ed526187e296506eab8e"
+    },
+    "us-gen-x-biodiesel-2016": {
+      "sources": {
+        "record-1": [
+          "121",
+          "135",
+          "feedstock"
+        ]
+      },
+      "note": "两位被告刑期分别记录。回购的燃料原料与重新申领的识别码不能重复计算产量。",
+      "draft": "324eb38db04bf517b5748a3e27e48ca40cb5ae6d2ea745ce651f77654eb7720e",
+      "documents": "86e8d4d352f256823b26a4c3f123275815b950e7c513278f4c3b2a7b5d524d3f"
+    },
+    "us-washakie-2023": {
+      "sources": {
+        "record-1": [
+          "511 million",
+          "invoices",
+          "Washakie"
+        ]
+      },
+      "note": "十亿美元以上为申报口径，超过 5.11 亿美元为支付口径，两者分开。",
+      "draft": "197b9832112102dcf18149d8d1ec540eefa6bfa22fb1e037cc9aed9ed45a73c3",
+      "documents": "e372c6c2a52d9f349534ca8e622b699b29af20795e550ec5e1e33b9f82ee3cf2"
+    },
+    "us-misulovin-diesel-1996": {
+      "sources": {
+        "record-1": [
+          "1993",
+          "untaxed",
+          "diesel"
+        ]
+      },
+      "note": "交易持续至 1993 年 1 月，定罪在 1996 年，2015 年为移交服刑进展。",
+      "draft": "8275c08a7a210d8b78800463b4f03dd0de57cac40bddf0e3e6fa172163b176d5",
+      "documents": "1605c0bc735d5ac73b4d423f3a8aa1d7f0c0834c860109c270eb9c4f714ea98a"
+    },
+    "us-trafigura-brazil-2024": {
+      "sources": {
+        "record-1": [
+          "Petrobras",
+          "barrel",
+          "bribes"
+        ]
+      },
+      "note": "每桶数值为行贿安排的上限，罚金与没收款分别列示。",
+      "draft": "c096fb8d9b07c9b87a217ae011f9fd3edb233c14ce2c7a04724a1f860fa58f61",
+      "documents": "032475cbec994497ebd51e87e026a0d59fdb1fb6466db17e68ea949d12d51f7b"
+    },
+    "us-aguilar-2026": {
+      "sources": {
+        "record-1": [
+          "300 million",
+          "invoices",
+          "48 months"
+        ]
+      },
+      "note": "采购合约金额与判刑分别核对。刑期对应个人参与的多个关联事项。",
+      "draft": "1e5138b4b77dccedb64b30d054be3f0d391761621672d9e8f1a2d9c9a9685f18",
+      "documents": "ad03a1a187d43a01aafa006b18b77808919257505023cc0c10f23d159eb7e1b5"
+    },
+    "us-glencore-pricing-2022": {
+      "sources": {
+        "record-1": [
+          "Glencore Ltd",
+          "commodity price manipulation",
+          "Los Angeles"
+        ]
+      },
+      "note": "价格操纵与行贿解决程序分列。基准评价受到影响不能证明所有现货交易虚假。",
+      "draft": "04a4f8ce3b004d6b472d6293598a2a6d4e8176487df7a31c74f5ea887a916f7e",
+      "documents": "a50634ebf61d55efbd3189319eb5a82f62bb9065ec4abf43fab2f10075a2be5c"
+    },
+    "us-cftc-8834-23": {
+      "sources": {
+        "record-1": [
+          "Freepoint",
+          "91 million",
+          "disgorgement"
+        ]
+      },
+      "note": "监管令同时涉及民事罚款和追缴。竞价信息来源与获授权范围单独核查。",
+      "draft": "79db01756484851db4ed603cfff605907ee0ad2e166dafc30f3f53a891974b65",
+      "documents": "2e18a502b3993df7d748259f4aef474c5f2346186acb0d0cc611fc39ffa21dc4"
+    },
+    "us-erbil-fuel-2026": {
+      "sources": {
+        "record-1": [
+          "Erbil",
+          "jet fuel",
+          "forfeiture"
+        ]
+      },
+      "note": "案件涉及供油准入和房地产没收申请。每升支付指控不能说明燃料质量。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "8db1db5f8b16793f6b8d9178834de2594034c259722be1f69be935fbb698873f",
+      "documents": "f86a32a487303816194132b684c7e3561bb6e2c4ece3f8e1df0501cf4b4f3b2b",
+      "semanticInput": "c7bff53d3e523e81dae06d4fdf5f4dfb0de9790449ede0ef85b527b1a6375059"
+    },
+    "us-ryan-fuel-2011": {
+      "sources": {
+        "record-1": [
+          "Ryan",
+          "130,000",
+          "23 months"
+        ]
+      },
+      "note": "供油回扣与地勤项目分开，23 个月量刑归属于该名原燃料供应商所有人。",
+      "draft": "856b9194e05f96fc9c4928ad24d6632ef6666805e09d8bd0fa0d30817bf71f51",
+      "documents": "58669163dad14cb2ef5f61e0e44871fbc8a28e5302548541dc740d141f96a8e9"
+    },
+    "us-mina-red-star-2025": {
+      "sources": {
+        "record-1": [
+          "jet fuel",
+          "50% ownership",
+          "tax"
+        ]
+      },
+      "note": "实益权益与名义登记分开，认罪指向税务事项，不能认定燃料交付虚假。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "0dbd10f18ddc30fe8cb2ebf35887fa2fd20c0270b995064a180700d61a3422f1",
+      "documents": "8ee89f0200bf4062d29f6e5d0f15ea3227481a74124e5cf1199383a017314ff7",
+      "semanticInput": "b6bae8830bd5f41e46ec4443d4290e0195203e0b74e767315c2709315c9e2a08"
+    },
+    "sg-a70-2019": {
+      "sources": {
+        "ref-1": [
+          "A70",
+          "surveyor",
+          "did not accept"
+        ]
+      },
+      "note": "2019 年通报是指控。验船人员拒绝收款，不能把提出行贿写成收受贿赂。",
+      "draft": "26f5a9bdef0fb9fea53ffde7cfdda4c4671ebd9cdedb015c2b433caedfb964ab",
+      "documents": "23f590af438337da7f8d329d1d7c53e8729df7e5ba9f3ff7d32d747be902ff25"
+    },
+    "sg-sakura-princess-2014": {
+      "sources": {
+        "ref-1": [
+          "Sakura Princess",
+          "500",
+          "200"
+        ]
+      },
+      "note": "500 吨订单与 200 吨回购分别对应，比例为四成。刑事裁判限轮机长。",
+      "draft": "d83a6ca65fab5f4879172a8e8054e6be361c153bd136787044bd02f66eb08939",
+      "documents": "76421199b291243c403e976fb468df9f1cb8f68d9f867f890f24abdf28f1fda5"
+    },
+    "sg-vermont-buyback": {
+      "sources": {
+        "ref-1": [
+          "Vermont",
+          "bunker"
+        ],
+        "ref-2": [
+          "Vermont",
+          "27 April 2016"
+        ],
+        "ref-3": [
+          "52",
+          "80 months"
+        ]
+      },
+      "note": "许可证日期、52 笔交易、客户多付及供应商内部虚报分开，80 个月为该名货运员的上诉结果。",
+      "draft": "92582946100d6e8d4b84ef4381452d927963fede86e6e972abd89d618ef302d7",
+      "documents": "98efe6be628db5eed15d95d15d591f8b9c4217d0fa629715629b091576c7766e"
+    },
+    "sg-ivory-2013": {
+      "sources": {
+        "ref-1": [
+          "Ivory",
+          "2662.389",
+          "bunker"
+        ]
+      },
+      "note": "交货单记载数量与实际短供量分开。承认短交和虚假计量是两项不同指控。",
+      "draft": "706a9405178b7e6f87cb3c3b2a7ba37617b591d0369667b2e5ea2ea530db7056",
+      "documents": "3ee8d553058b208a749a5679c1840af7fd5884f82a2c258ad298329bfc9670f9"
+    },
+    "sg-bunker-nominations-2021": {
+      "sources": {
+        "ref-1": [
+          "191,250",
+          "nominating",
+          "2018"
+        ]
+      },
+      "note": "同一交易员的涉嫌收款与付款时间段不同，不将两笔累计或相抵。",
+      "draft": "e57c1cd701cd3d0f2612be767942e0eb91f0b6a020db3709a82ebeea46ed70eb",
+      "documents": "ea935bf001496cbb677b377cb7e5640fd923a2c5e3c6e860279278aa6fba99c7"
+    },
+    "sg-bunker-gratification-2022": {
+      "sources": {
+        "ref-1": [
+          "95,000",
+          "15,000",
+          "2020"
+        ]
+      },
+      "note": "两项案件分开，既有付款和承诺收款也分别记录。",
+      "draft": "986033331215426c485ca3f87326c3256f6a4209cd3b0d8b5c645b598acdd01e",
+      "documents": "8c5aeb64d3b3fef66f7afe35ed4814905e6e98e09cb90110e36d54627d6d266c"
+    },
+    "us-kgta-2016": {
+      "sources": {
+        "ref-1": [
+          "KGTA",
+          "purchasers",
+          "guaranteed"
+        ],
+        "ref-2": [
+          "agreements",
+          "31 million",
+          "17 million",
+          "sentenced"
+        ]
+      },
+      "note": "同案认罪和后续量刑分列。融资总额和损失口径不同，承诺回报不能替代下游采购协议。",
+      "rechecked": [
+        "overview"
+      ],
+      "draft": "8f10463f1a6ffde2b6232d25c3c3473bf9f2ac05d500a65966443aaba1a9ada2",
+      "documents": "72455f9d36f26fa00b781dec3b737bc684b8639a2f3925451e88c120c3c9b22b",
+      "semanticInput": "b7cac490c9468b51648f74fee819ccf2c55dee96a422d5d19815006fc6ed4a30"
+    },
+    "us-iran-brokerage-2025": {
+      "sources": {
+        "ref-1": [
+          "Iranian",
+          "45 months",
+          "China"
+        ],
+        "ref-2": [
+          "24-2111",
+          "November 19, 2025",
+          "affirm"
+        ]
+      },
+      "note": "起诉背景与量刑、两名上诉人的裁判分开，第三巡回法院维持原判。拟议买卖没有被表述为实际交货。",
+      "rechecked": [
+        "overview",
+        "q4"
+      ],
+      "draft": "efd7e16e11ac953806d17547c2019d80c6e4e37466af382616ace313ebb07d27",
+      "documents": "cff07c6d7086561258dafb456b8b9784ea47e10e5f1053ff7a5d5ed98b884542",
+      "semanticInput": "b9f0c3fce9d7d03f538582823b0736ef6c780affe585df1f3dbd80adb8d4cacb"
+    },
+    "us-iowa-oil-futures-2019": {
+      "sources": {
+        "ref-1": [
+          "futures",
+          "550,000",
+          "experience"
+        ]
+      },
+      "note": "期货账户与实货交付分开，约四十名受害人与损失下限分别记录。",
+      "draft": "724acf94ea6ecaaa7f8ee4c65e6c753505777931a5afaf9c966ac0dcdf158c1c",
+      "documents": "f529e59675bd5b717fa79bb96e5e651479ff03c6cb6bef6797077e32e278ca3c"
+    },
+    "us-epa-caa-hq-2025-8715": {
+      "sources": {
+        "ref-1": [
+          "Delta Western",
+          "importer",
+          "sampling"
+        ]
+      },
+      "note": "进口燃料登记、进口人登记与取样时序必须分别核验。保留未承认亦未否认的措辞。",
+      "draft": "d4b2bb3ffc8d8098fe9cb99e7435a89cf639e31209f494f064c1bae54c4f4dd5",
+      "documents": "375d12235eb6848c8d43dcad2fcd5342276f7935c97e693fce3668726446f919"
+    },
+    "us-epa-caa-2025-8714": {
+      "sources": {
+        "ref-1": [
+          "Iowa Falls",
+          "D4951",
+          "203,555"
+        ]
+      },
+      "note": "检测程序资格与数值是否超标分列。罚款金额来自协议。",
+      "draft": "f4e67e427ad648c7128618de34c5675ae6ca5b8e6f05d3de99f7bbb1c5cb9147",
+      "documents": "91e535440db97b05af46d21f069a4537094c27dbe572332a9485a4152194f16c"
+    },
+    "us-epa-caa-2024-8457": {
+      "sources": {
+        "ref-1": [
+          "Cape Cod",
+          "19,450",
+          "30,000"
+        ]
+      },
+      "note": "基准温度、相关可再生燃料识别码数量和检测覆盖期间分开。",
+      "draft": "dc42aa8a07683269969119253883c83bc603014cc402150063a2089dfcd43eb6",
+      "documents": "5fc2c7fecaff48b8569a201f2e302d634e38b9ee12fad52822360efd3438339f"
+    },
+    "us-epa-caa-hq-2024-8445": {
+      "sources": {
+        "ref-1": [
+          "Rodeo",
+          "1,000",
+          "292,595"
+        ]
+      },
+      "note": "推定含硫量用于申报，不能当作实测值，批次均匀性另核。",
+      "draft": "b916820a66c76aafa73771597b7c0c1a1b9950bbcff93746f9d8e628d95f254c",
+      "documents": "7d5954741244b3d9a15da6c75699d496878ca77873974a21c7951a3927bc0a9f"
+    },
+    "us-epa-caa-hq-2024-8458": {
+      "sources": {
+        "ref-1": [
+          "Whiting",
+          "94.6",
+          "1,023,690"
+        ]
+      },
+      "note": "汽油苯含量与柴油含硫量为不同项目，罚款不能只分配给其中一项。",
+      "draft": "816f08bac1f27b2d88aeca3ba14a485100e03aabb0f4ead9314a300316558732",
+      "documents": "45db731eb10d5bc6e006fa8acb1b8dbfb348891e90f50e8679530e7a908aa71f"
+    },
+    "us-epa-caa-hq-2023-8425": {
+      "sources": {
+        "ref-1": [
+          "Suncor",
+          "32,101,398",
+          "1,162,762",
+          "160,660"
+        ]
+      },
+      "note": "修订令区分东厂苯含量与西厂蒸气压，保留生效日期和合计罚款。",
+      "draft": "bd4074083614c773e0bf5b27970c37785a315093050e40b8e5df6dc2e4bc3f71",
+      "documents": "febeb82c35b204c4e665e1460b3b39a8dc1018f19188da3e93e3d3f73a5ba80d"
+    },
+    "us-epa-caa-hq-2021-8410": {
+      "sources": {
+        "ref-1": [
+          "19-075",
+          "9.07",
+          "9.12",
+          "647,988"
+        ]
+      },
+      "note": "两组蒸气压分别对应各自批次，不能交换时间或测量结果。",
+      "draft": "853771978318ba74d4a5fd107b4c19c729e7f7837e4b0ab4d583800e1d9e9cab",
+      "documents": "ed5e6cfab638ecabc12238815d6ac0892351ae2880f15e3ef8a05f4712e6d032"
+    },
+    "us-epa-caa-hq-21-8418": {
+      "sources": {
+        "ref-1": [
+          "Bradford",
+          "43,236,309",
+          "1.36",
+          "220,000"
+        ]
+      },
+      "note": "期间平均苯含量不同于单船或单批检测，07726 是炼厂标识。",
+      "draft": "88dc25ad15b1f8ee129b7712a43c3f4575e7cf0bf34adaa9f62721646e493b78",
+      "documents": "25704fb9cc21d166df44186aeae8f5eaa89dbadd8aa43486f79de5a26316d256"
+    },
+    "sg-bp-bunker-appeal": {
+      "sources": {
+        "news": [
+          "Pacific Prime Trading",
+          "BP"
+        ],
+        "appeal": [
+          "80 months",
+          "54 months",
+          "19",
+          "20th"
+        ]
+      },
+      "note": "一审每人 54 个月。第 20 项上诉成功，法院保留其余 19 项定罪并将各自合并刑期改为 80 个月。",
+      "rechecked": [
+        "q4"
+      ],
+      "draft": "748dd374e80ac5d10a4bcf5863922af7ea449e81f573bbfc2e9b5585ccddfb2b",
+      "documents": "177dbba71eeca2ea5d2c263c32703be9e7ae041d0f4e9cb492eef50ffbd1fd42",
+      "semanticInput": "bc8e1a1a215ff5609e4103d843f072e4b06044161ac214021df4b3ab6aef8523"
+    },
+    "cy-eppo-prometheus": {
+      "sources": {
+        "opening": [
+          "Cyprus",
+          "542 million",
+          "101 million"
+        ],
+        "update": [
+          "Prometheus",
+          "arrest",
+          "ongoing"
+        ]
+      },
+      "note": "12 月通报明说仍在调查，记录搜查和一人被捕，不能据此认定运营方有罪。开案通报另列项目成本及资金构成。",
+      "rechecked": [
+        "q4"
+      ],
+      "draft": "2e42f87c0a770c7344877bfa08c6556b25b0dab745ff9d7c29a8c69d86d69e6f",
+      "documents": "c0375409419e993e3bcb72b8ece27f3943bb1c90635905406c43deb46328ff3e",
+      "semanticInput": "bba27108828bbb674c67304d23656d43e24b2b6ec1a7d4979239ccc9d6cfac53"
+    },
+    "us-md-cleangreen-2013": {
+      "sources": {
+        "notice": [
+          "35 million",
+          "23 million",
+          "151 months"
+        ]
+      },
+      "note": "燃料识别码、申报加仑数和实际产量分别核验，定罪年份与量刑年份分开。",
+      "draft": "bc9da6569b199e501f3f407afe1af31792b19455b94ea29a23c11386e8f47a04",
+      "documents": "f4ee74d6875dae8868da6b3e13f929229180999c401563d57dd587290e0574bb"
+    },
+    "us-nj-fuel-routing-2021": {
+      "sources": {
+        "plea": [
+          "Delaware",
+          "New Jersey",
+          "19 million"
+        ]
+      },
+      "note": "提货后变更送货地与税务后果单独核对，价差本身不能证明所有折价交易违法。",
+      "draft": "34d0a83c0c824cf25b2159142eac9e5d7e497f3f569b2548a10aaa87793e9c06",
+      "documents": "01067c36bbe65f29c5406d562dd3eee2d2dea7a9333493e6f1c968ff0ee74491"
+    },
+    "us-tn-pilot-rebates-2014": {
+      "sources": {
+        "company": [
+          "discounts",
+          "56 million",
+          "92 million"
+        ]
+      },
+      "note": "损失、对客户的赔付与支付给政府的款项不能合并，使用公司协议的程序状态。",
+      "draft": "ddb2eca65cbcc1820080b272293244177fb1bf08bfdff29e24f91168e464c6fc",
+      "documents": "ed17fc7abf0ba84aa4c5047d44ff420bb80f19aa2ec14c79054f4228e9925c63"
+    }
+  }
+}

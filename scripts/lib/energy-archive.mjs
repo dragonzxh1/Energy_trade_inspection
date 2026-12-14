@@ -1,3 +1,4 @@
+import { applyOrderActions, checkRelated } from './energy-order-actions.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -104,7 +105,7 @@ function officialDocument(href,legacy=false) {
   if(publisher(url)==='US Department of Energy')return url
 }
 
-function verifyAmendment(dir,change) {
+export function verifyAmendment(dir,change) {
   const key='us-doe-'+sha(change.url).slice(0,12)
   const doc=json(dir,key+'.json')
   const raw=join(dir,key+'-orig.pdf')
@@ -197,10 +198,12 @@ export function reconcileGas(dir) {
   return {orders,excluded}
 }
 
-export function compareEvidence(dir,ships,orders,editorial,supplements=[]) {
-  validateCases(gasCases(orders,supplements))
+export function compareEvidence(dir,ships,orders,editorial,supplements=[],actions=[]) {
+  validateCases(applyOrderActions(gasCases(orders,supplements),orders,actions))
   for(const change of supplements)verifyAmendment(dir,change)
   const leads=relatedDecisions(dir,orders,supplements)
+  const {verified,held}=checkRelated(dir,leads,orders)
+  check(digest(verified)===digest(actions),'Follow-up decisions do not reproduce the reviewed records')
   const replay=reconcileGas(dir)
   const actual=reconcileShips(dir)
   check(digest(ships)===digest(actual),'Vessel records do not match local source snapshots')
@@ -211,11 +214,13 @@ export function compareEvidence(dir,ships,orders,editorial,supplements=[]) {
   }))
   const epa=editorial.flatMap(i=>i.sources.filter(s=>publisher(s.url)==='US EPA'))
   for(const src of epa)check(pdfs.get(src.url)?.hash===src.sha256 && pdfs.get(src.url)?.pages?.length,'Missing EPA extraction '+src.url)
-  return {shipProfiles:ships.length,registerRows:ships.flat().length,gasPDFs:orders.length+supplements.length,
+  return {shipProfiles:ships.length,registerRows:ships.flat().length,gasPDFs:orders.length+supplements.length+actions.length,
+    automaticChanges:actions.length,byAction:Object.fromEntries([...Map.groupBy(actions,a=>a.action)].map(([k,v])=>[k,v.length])),
+    relatedLeads:leads.length,
     supplements:supplements.length,relatedPDFs:new Set(leads.map(x=>x.sha256).filter(Boolean)).size,
     relatedReview:Object.fromEntries([...Map.groupBy(leads,x=>x.review)].map(([k,v])=>[k,v.length])),
-    unresolvedRelatedRows:leads.length,unresolvedDocketConflicts:leads.filter(x=>x.priority==='docket_conflict').length,
-    dualReadScans:orders.filter(r=>r.scanHashes).length,vacaturs:orders.filter(r=>r.effective).length,
+    unresolvedRelatedRows:held.length,unresolvedDocketConflicts:held.filter(x=>x.row.priority==='docket_conflict').length,
+    dualReadScans:orders.filter(r=>r.scanHashes).length,vacaturs:orders.filter(r=>r.effective).length+[...supplements,...actions].filter(a=>a.action==='vacate').length,
     excludedIndexRows:replay.excluded.length,epaPDFs:epa.length}
 }
 
@@ -297,16 +302,18 @@ export async function recognize(dir,binary,onlyKey) {
     if(onlyKey && name!==onlyKey+'.json')continue
     const file=json(dir,name),key=name.slice(0,-5)
     const related=key.startsWith('related-')
-    if((related?file.total<1||file.total>6:file.total!==4) || file.pages.join('').trim() || existsSync(join(dir,'scan2-'+name)))continue
+    if((related?file.total<1||file.total>6:file.total!==4) ||
+       (related ? file.pages.length!==file.total || file.pages.every(p=>p.trim()) : file.pages.join('').trim()) ||
+       (existsSync(join(dir,'scan1-'+name)) && existsSync(join(dir,'scan2-'+name))))continue
     check(publisher(file.url)==='US Department of Energy','Untrusted scan')
     const raw=readFileSync(join(dir,key+'-orig.pdf'))
     check(sha(raw)===file.hash,'Scan hash mismatch')
     const parser=new PDFParse({data:Uint8Array.from(raw),isEvalSupported:false,verbosity:0})
     try {
-      const pagesNeeded=related?Array.from({length:file.total},(_,i)=>i+1):null
+      const pagesNeeded=related?file.pages.flatMap((p,i)=>p.trim()?[]:[i+1]):null
       for (const [prefix,scale,psm,pages] of [['scan1-',2.8,3,pagesNeeded??[1,2,3]],['scan2-',3.55,6,pagesNeeded??[1,3]]]) {
         if(existsSync(join(dir,prefix+name)))continue
-        const output=Array(related?file.total:3).fill('')
+        const output=related?[...file.pages]:Array(3).fill('')
         for (const n of pages) {
           const [image]=(await parser.getScreenshot({partial:[n],scale,imageDataUrl:false,imageBuffer:true})).pages
           const result=spawnSync(binary,['stdin','stdout','-l','eng','--psm',String(psm),'--dpi',String(Math.round(scale*72))],

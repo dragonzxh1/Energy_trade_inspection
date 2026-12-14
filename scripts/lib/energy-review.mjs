@@ -129,6 +129,10 @@ function pinnedMismatch(item, records) {
   return item.sources.some(s=>s.key && !records.some(r=>s.url===r.url && s.key===r.key && s.fingerprint===r.fingerprint))
 }
 
+export async function currentSource(db,{item,observations}) {
+  return !pinnedMismatch(item,observations) && digest(await snapshots(db,item))===digest(observations)
+}
+
 export async function queue(db) {
   const revisions = await db.query(`SELECT event_key,digest,state,payload
     FROM case_revisions WHERE state IN ('pending','published') ORDER BY event_key,state`)
@@ -142,7 +146,7 @@ export async function queue(db) {
   }
   const linked = new Map()
   for (const rev of revisions.rows) {
-    const {item,observations}=rev.payload
+    const {item}=rev.payload
     const related=new Set()
     for (const s of item.sources) {
       if (!linked.has(s.url)) linked.set(s.url,new Set())
@@ -153,7 +157,7 @@ export async function queue(db) {
       }
     }
     rev.check_related_pages=[...related].sort()
-    rev.source_changed=pinnedMismatch(item,observations) || digest(await snapshots(db,item))!==digest(observations)
+    rev.source_changed=!(await currentSource(db,rev.payload))
   }
   const docs = await db.query(`SELECT DISTINCT ON(url) url,title,source_date::text,fingerprint
     FROM case_leads ORDER BY url,last_seen DESC`)
