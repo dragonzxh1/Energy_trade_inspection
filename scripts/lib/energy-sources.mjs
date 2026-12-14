@@ -1,3 +1,4 @@
+import { UK_SHIPS, CANADA_SHIPS, US_TANKERS } from './energy-endpoints.mjs'
 import { createHash } from 'node:crypto'
 import { setTimeout as pause } from 'node:timers/promises'
 import { load } from 'cheerio'
@@ -15,12 +16,17 @@ function canonical(x) {
 export const digest = item => createHash('sha256').update(JSON.stringify(canonical(item))).digest('hex')
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const text = (s, min = 1) => typeof s === 'string' && s.trim().length >= min && s.length <= 1200
-function validDate(date) {
+export function validDate(date) {
   return /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date))
     && new Date(date).toISOString().slice(0, 10) === date && Date.parse(date) <= Date.now()
 }
 
 const publishers = [
+  [/^https:\/\/www\.cpib\.gov\.sg\/press-room\/[a-z0-9-]+\/$/, 'Singapore CPIB'],
+  [/^https:\/\/www\.govinfo\.gov\/content\/pkg\/USCOURTS-ca3-24-02111\/pdf\/USCOURTS-ca3-24-02111-0\.pdf$/, 'US Court of Appeals, Third Circuit'],
+  [/^https:\/\/www\.energy\.gov\/sites\/(?:prod|default)\/files\/(?:19|20)\d{2}(?:-|\/)\d{2}\/(?:f\d+\/)?[\w.,()&%+-]+\.pdf$/i, 'US Department of Energy'],
+  [/^https:\/\/www\.epa\.gov\/(?:sites\/default\/files\/\d{4}-\d{2}\/documents|system\/files\/documents\/\d{4}-\d{2})\/[\w.-]+\.pdf$/i, 'US EPA'],
+
   [/^https:\/\/www\.cftc\.gov\/PressRoom\/PressReleases\/\d{4,5}-\d{2}$/, 'US CFTC'],
   [/^https:\/\/www\.justice\.gov\/archives\/opa\/pr\/[a-z0-9-]+$/, 'US DOJ archive'],
   [/^https:\/\/www\.justice\.gov\/archive\/usao\/fls\/PressReleases\/2011\/111028-01\.html$/, 'US DOJ archive'],
@@ -28,12 +34,13 @@ const publishers = [
   [/^https:\/\/www\.pib\.gov\.in\/PressReleasePage\.aspx\?PRID=[0-9]+$/, 'Press Information Bureau, India'],
   [/^https:\/\/www\.customs\.gov\.hk\/en\/customs-announcement\/press-release\/index_id_\d+\.html$/, 'Hong Kong Customs'],
   [/^https:\/\/www\.gov\.uk\/government\/news\/[a-z0-9-]+$/, 'GOV.UK'],
-  [/^https:\/\/www\.om\.nl\/actueel\/nieuws\/\d{4}\/\d\d\/\d\d\/[a-z0-9-]+$/, 'Dutch Public Prosecution Service'],
+  [/^https:\/\/www\.om\.nl\/actueel\/nieuws\/\d{4}\/\d\d\/\d\d\/[a-z0-9-]+(?:\.[a-z0-9-]+)*$/, 'Dutch Public Prosecution Service'],
   [/^https:\/\/uitspraken\.rechtspraak\.nl\/details\?id=ECLI:NL:[A-Z0-9]+:\d{4}:\d+$/, 'Rechtspraak'],
   [/^https:\/\/www\.elitigation\.sg\/gd\/(?:s|sic)\/\d{4}_SG[A-Z]+_\d+$/, 'Singapore Courts'],
   [/^https:\/\/www\.justice\.gov\/(?:usao-[a-z]+|opa)\/pr\/[a-z0-9-]+$/, 'US DOJ'],
 ]
-export const publisher = url => typeof url === 'string' && !/\s/.test(url) && publishers.find(([pattern]) => pattern.test(url))?.[1]
+const registers = new Map([[UK_SHIPS, 'UK FCDO'], [CANADA_SHIPS, 'Global Affairs Canada'], [US_TANKERS, 'US Treasury']])
+export const publisher = url => registers.get(url) ?? ( typeof url === 'string' && !/\s/.test(url) && publishers.find(([pattern]) => pattern.test(url))?.[1])
 
 export function validateCases(items) {
   requireValue(Array.isArray(items) && items.length > 0, 'Empty batch')
@@ -43,11 +50,11 @@ export function validateCases(items) {
     requireValue([event, path].every(s => text(s) && slug.test(s)) && !keys.has(event) && !slugs.has(path), 'Invalid or repeated event/slug')
     keys.add(event)
     slugs.add(path)
-    requireValue(['Crude oil','Gasoil','Biodiesel','Petroleum','Jet fuel','LNG','LPG','Fuel oil','Diesel'].includes(product), 'Unsupported energy product')
+    requireValue(['Crude oil','Gasoil','Biodiesel','Petroleum','Jet fuel','LNG','LPG','Natural gas','Gasoline','Fuel oil','Diesel'].includes(product), 'Unsupported energy product')
     requireValue(['Mixed verdict','Criminal appeal','Civil appeal','Civil complaint','Sentencing','Sanctions announcement',
       'Guilty plea','Criminal charges','Investigation','Customs seizure','Forfeiture review',
       'Civil judgment','Criminal judgment','Customs appeal','Interim civil ruling',
-      'Sentence enforcement','Regulatory settlement','Mixed proceedings'].includes(stage), 'Missing legal stage')
+      'Sentence enforcement','Regulatory settlement','Corporate agreement','Mixed proceedings','Ship specification','Trade authorization','Authorization change'].includes(stage), 'Missing legal stage')
     requireValue(text(item.region) && text(item.title, 16) && text(item.summary, 35) && text(item.check, 35), 'Incomplete case ' + event)
     for (const fields of [tags, entities]) requireValue(Array.isArray(fields) && fields.every(x => text(x)) && new Set(fields).size === fields.length, 'Invalid tags or entities')
     requireValue(tags.length && Array.isArray(sources) && sources.length, 'Missing sources or tags')
@@ -59,6 +66,16 @@ export function validateCases(items) {
       }
       if (publisher(s.url) === 'Rechtspraak') {
         requireValue(s.url.split(':').at(-2) === s.date.slice(0,4), 'Dutch judgment year mismatch ' + event)
+      }
+      if (registers.has(s.url)) requireValue(/^[1-9]\d{6}$/.test(s.key) && /^[a-f0-9]{64}$/.test(s.fingerprint), 'Missing register record or fingerprint')
+      else requireValue(s.key === undefined, 'Unexpected record key')
+      if (['US Department of Energy','US EPA'].includes(publisher(s.url)))
+        requireValue(/^[a-f0-9]{64}$/.test(s.sha256),'Missing original PDF hash')
+      if(s.docket!==undefined || s.replacement!==undefined) {
+        const docket=/^\d\d-\d{1,3}-(?:NG|LNG|CNG)$/
+        requireValue(publisher(s.url)==='US Department of Energy' && docket.test(s.docket) &&
+          (s.replacement===undefined || (/^\d{4}$/.test(s.replacement?.number) && docket.test(s.replacement?.docket))),
+          'Invalid US gas docket '+event)
       }
       urls.add(s.url)
       refs.add(s.id)
@@ -77,10 +94,16 @@ export function validateCases(items) {
     for (const [tag, pattern] of [['EN590', /\bEN\s?590\b/i], ['Jet A-1', /\bJet\s?A-?1\b/i], ['SGS reports', /\bSGS\b/i]]) {
       if (tags.includes(tag)) requireValue(facts.some(f => pattern.test(f.fact)), 'Unsupported evidence tag ' + tag)
     }
+    if (item.occurred) requireValue(validDate(item.occurred) && sources.some(s=>s.date>=item.occurred), 'Invalid event date')
     const questions = new Set()
     requireValue(Array.isArray(item.questions) && item.questions.length > 0, 'Missing questions')
     for (const q of item.questions) {
       requireValue(text(q.question, 12) && text(q.answer, 30) && factIds.has(q.evidence), 'Invalid question or missing evidence')
+      if (q.support !== undefined) requireValue(Array.isArray(q.support) && q.support.length>0 && q.support.every(id=>factIds.has(id)) && new Set([q.evidence,...q.support]).size===1+q.support.length, 'Invalid supporting evidence')
+      if (q.guide!==undefined) {
+        requireValue(typeof q.guide?.path==='string' && /^\/(?:guides|check)\/[a-z0-9-]+$/.test(q.guide.path) &&
+          text(q.guide.zh,5) && /[\u3400-\u9fff]/.test(q.guide.zh),'Invalid related guide')
+      }
       const normalized = q.question.trim().toLowerCase()
       requireValue(!questions.has(normalized), 'Duplicate question')
       questions.add(normalized)
@@ -92,15 +115,15 @@ export function validateCases(items) {
   return items
 }
 
-async function download(url) {
-  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15000),
+export async function download(url, cap = 3_000_000) {
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(cap > 3_000_000 ? 60000 : 15000),
     headers: { 'User-Agent': 'ETI-CaseReview/1.0 (+https://etiverify.com)' } })
   requireValue(response.ok, 'Source HTTP ' + response.status)
   const chunks = []
   let bytes = 0
   for await (const chunk of response.body) {
     bytes += chunk.length
-    requireValue(bytes <= 3_000_000, 'Source too large')
+    requireValue(bytes <= cap, 'Source too large')
     chunks.push(chunk)
   }
   return Buffer.concat(chunks).toString('utf8')

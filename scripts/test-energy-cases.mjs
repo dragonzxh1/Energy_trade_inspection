@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readCorpus } from './lib/energy-corpus.mjs'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { load } from 'cheerio'
 import { digest, publisher, validateCases, ukLeads, courtLead } from './lib/energy-sources.mjs'
 import { decide, observe, stage, queue, transact } from './lib/energy-review.mjs'
 
-const items = validateCases(JSON.parse(await readFile(new URL('../data/energy-cases.json', import.meta.url),'utf8')))
+const items = await readCorpus()
 const barrel = items.find(x=>x.event==='nl-rotterdam-barrel')
 assert.equal(barrel.stage,'Mixed verdict')
 assert.match(barrel.facts.at(-1).fact,/acquitted/)
 assert.match(items.find(x=>x.event==='sg-ma-9228-2024').facts.at(-1).fact,/13 years/)
 const diesel = items.find(x=>x.event==='eu-eppo-water-into-wine')
 assert.equal(diesel.stage, 'Mixed proceedings')
-assert.deepEqual(diesel.sources.map(s=>s.date), ['2026-06-29','2026-11-16','2026-12-10'])
-assert.equal(diesel.facts.at(-1).ref,'judgment')
-assert.match(diesel.facts.at(-1).fact,/one trader/)
+assert.deepEqual(diesel.sources.map(s=>s.date), ['2026-06-29','2026-11-16','2026-12-04','2026-12-10'])
+assert.equal(diesel.facts.find(f=>f.id==='sentence').ref,'judgment')
+assert.match(diesel.facts.find(f=>f.id==='sentence').fact,/one trader/)
+assert.deepEqual(diesel.questions.at(-1).support,['sentence'])
 const en590=items.find(x=>x.event==='nl-rotterdam-licorne-en590')
 assert.equal(en590.sources.length,2)
 assert.equal(en590.facts.at(-1).ref,en590.sources.at(-1).id)
@@ -46,6 +47,7 @@ for (const event of ['hk-customs-lok-ma-chau-2022','in-dri-chennai-diesel-2018',
   assert.ok(!publisher(source.url.replace('.gov.', '.gov.example.').replace('.europa.eu/', '.europa.eu.example/')))
 }
 const invalid = [
+  { questions:[{...barrel.questions[0],guide:{path:'//example.org',zh:'invalid'}}] },
   { questions:[{...barrel.questions[0],evidence:'wrong'}] },
   { questions:[barrel.questions[0],barrel.questions[0]] },
   { product:'Copper' }, { sources:[{...barrel.sources[0],url:'https://www.om.nl.example.org/'}] },
@@ -75,6 +77,12 @@ if (process.argv[2] === '--postgres') {
   const inspect = async () => (await client.query('SELECT * FROM seo_content WHERE slug=$1',[trial.path])).rows[0]
   const tx = fn=>transact(client,fn)
   try {
+    // Local test inventory pinned to the fixture. This must also work on a database with no live feed history.
+    await client.query('CREATE TEMP TABLE case_register_versions (LIKE public.case_register_versions INCLUDING ALL)')
+    const records=items.flatMap(i=>i.sources.filter(s=>s.key).map(s=>({...s,title:i.title})))
+    await client.query(`INSERT INTO case_register_versions(url,record_key,title,source_date,fingerprint,present)
+      SELECT url,key,title,date,fingerprint,true FROM jsonb_to_recordset($1::jsonb)
+        AS x(url text,key text,title text,date date,fingerprint text)`,[JSON.stringify(records)])
     // Exercise failure paths in a rollback-only transaction, including source drift.
     await client.query('BEGIN')
     try {
@@ -90,6 +98,9 @@ if (process.argv[2] === '--postgres') {
       const [rev] = await stage(client,[trial])
       await assert.rejects(decide(client,'publish',trial.event,old.digest,...args),/stale/)
       await assert.rejects(decide(client,'publish',trial.event,rev.digest,'',''),/Reviewer/)
+      const [reopened] = await stage(client,[{...trial,title:trial.title+' revision'}])
+      assert.equal((await stage(client,[trial]))[0].state,'pending')
+      await assert.rejects(decide(client,'publish',trial.event,reopened.digest,...args),/stale/)
       await decide(client,'publish',trial.event,rev.digest,...args)
       const first = await inspect()
       assert.equal(first.verified_facts[1].source_index,1)
@@ -103,6 +114,7 @@ if (process.argv[2] === '--postgres') {
       assert.equal((await inspect()).published,false)
       const [next] = await stage(client,[{...trial,title:trial.title+' rejected'}])
       await decide(client,'reject',trial.event,next.digest,...args)
+      assert.equal((await stage(client,[{...trial,title:trial.title+' rejected'}]))[0].state,'rejected')
       await assert.rejects(decide(client,'publish',trial.event,next.digest,...args),/stale/)
       await assert.rejects(stage(client,[{...trial,path:trial.path+'-moved'}]),/immutable/)
     } finally { await client.query('ROLLBACK') }
@@ -119,6 +131,8 @@ if (process.argv[2] === '--postgres') {
       const route='/case/'+trial.path
       const pending = await tx(()=>stage(client,trials))
       await get(route,404)
+      const pendingGuide=await get('/guides/fake-proof-of-product')
+      assert.equal(pendingGuide('#case-examples a[href^="'+route+'#"]').length,0)
       await tx(async()=>{
         for (const rev of pending) await decide(client,'publish',rev.event,rev.digest,...args)
       })
@@ -137,13 +151,48 @@ if (process.argv[2] === '--postgres') {
         i.questions.forEach((q,j)=>{
           const panel = $('#question-'+(j+1))
           const n = i.facts.findIndex(f=>f.id===q.evidence)+1
+          if(q.guide)assert.equal($('section[aria-label="Related verification guides"] a[href="'+q.guide.path+'"]').length,1)
           assert.ok(panel.text().includes(q.answer))
           assert.equal(panel.find('a').attr('href'),'#fact-'+n)
           assert.equal(article.hasPart[j].acceptedAnswer.text,q.answer)
-          assert.equal(article.hasPart[j].acceptedAnswer.citation,$('#fact-'+n+' a').attr('href'))
+          const indexes = [n,...(q.support||[]).map(id=>i.facts.findIndex(f=>f.id===id)+1)]
+          assert.deepEqual(panel.find('a').toArray().map(a=>$(a).attr('href')),indexes.map(k=>'#fact-'+k))
+          const links = [...new Set(indexes.map(k=>$('#fact-'+k+' a').attr('href')))]
+          assert.deepEqual(article.hasPart[j].acceptedAnswer.citation,links.length===1 ? links[0] : links)
         })
         assert.deepEqual(JSON.parse($('script[type="application/ld+json"]').first().text()).citation,i.sources.map(s=>s.url))
       }
+      const examples=trials.flatMap(i=>i.questions.flatMap((q,n)=>q.guide?[{
+        path:q.guide.path, href:'/case/'+i.path+'#question-'+(n+1), en:q.question, zh:q.guide.zh
+      }]:[]))
+      const guidePaths=[...new Set(examples.map(x=>x.path))]
+      assert.equal(guidePaths.length,14)
+      for(const path of guidePaths) {
+        for(const [prefix,lang] of [['','en'],['/zh','zh']]) {
+          const guide=await get(prefix+path)
+          const links=guide('#case-examples a')
+          const expected=examples.filter(x=>x.path===path)
+          assert.equal(links.length,Math.min(2,expected.length),path)
+          for(const a of links.toArray()) {
+            const row=expected.find(x=>x.href===guide(a).attr('href'))
+            assert.ok(row,prefix+path+' '+guide(a).attr('href'))
+            assert.equal(guide(a).text().trim(),row[lang],row.href)
+          }
+        }
+      }
+      console.log('PASS localized guide examples, approved revision and exact answer anchors')
+      const index=await get('/case')
+      const picks=index('section[aria-label="Energy trade questions"] a[href*="#question-1"]')
+      assert.equal(picks.length,6)
+      for (const anchor of picks.toArray()) {
+        const href=index(anchor).attr('href')
+        const page=await get(href.split('#')[0])
+        assert.ok(page('#question-1').text().includes(index(anchor).text()))
+      }
+      const sitemap=await get('/sitemaps/case-1.xml')
+      const mapped=new Set(sitemap('loc').toArray().map(el=>new URL(sitemap(el).text()).pathname))
+      for (const item of trials) assert.ok(mapped.has('/case/'+item.path))
+      console.log('PASS public question shortcuts and case sitemap')
       // The dedicated tag isolates these records from other local cases.
       const paths = new Set()
       let path = '/case?risk_type='+prefix+'&order=year&dir=DESC'
@@ -151,6 +200,8 @@ if (process.argv[2] === '--postgres') {
       for (let page=1; paths.size<trials.length; page++) {
         const $ = await get(path)
         const cards = $('article')
+        assert.ok($('nav[aria-label="Case pages"] a').length<=7)
+        assert.equal($('nav[aria-label="Case pages"] a[aria-current=page]').text().trim(),String(page))
         assert.equal(cards.length,Math.min(20,trials.length-paths.size))
         for (const card of cards) {
           const href = $(card).find('a').first().attr('href')
@@ -169,6 +220,33 @@ if (process.argv[2] === '--postgres') {
         }
       }
       console.log('PASS filtered pagination and question links for',paths.size,'events')
+      const vessel=trials.find(t=>t.event.includes('-uk-ship-'))
+      const permit=trials.find(t=>t.event.includes('-us-doe-gas-'))
+      const search=async(q,group)=>get('/case?'+new URLSearchParams({q,group,risk_type:prefix}))
+      const defaultOptions=await get('/case?'+new URLSearchParams({
+        q:'IMO'+vessel.sources[0].key,group:'ships',dir:'DESC',risk_type:'',year:'',order:'year'
+      }))
+      assert.equal(defaultOptions('a[href="/case/'+vessel.path+'"]').length,1)
+      const hull=await search('IMO'+vessel.sources[0].key,'ships')
+      assert.equal(hull('article').length,1)
+      assert.match(hull('body').text(),/1 matching record containing/)
+      assert.equal(hull('article a').first().attr('href'),'/case/'+vessel.path)
+      assert.equal(hull('input[name=q]').val(),'IMO'+vessel.sources[0].key)
+      assert.equal((await search(vessel.sources[0].key,'gas'))('article').length,0)
+      const docket=permit.facts.find(f=>f.id.endsWith('-holder')).fact.match(/docket (\d+-\d+-[A-Z]+)/)[1]
+      const filing=await search(docket.toLowerCase(),'gas')
+      assert.equal(filing('article a').first().attr('href'),'/case/'+permit.path)
+      const decisions=await search('KGTA','decisions')
+      assert.ok(decisions('article a').first().attr('href').includes('kgta'))
+      assert.equal((await search("%' OR true --",'decisions'))('article').length,0)
+      const results=await search('tanker','ships')
+      assert.equal(results('article').length,20)
+      const next=new URL(results('a').filter((_,a)=>results(a).text().trim()==='2').attr('href'),base)
+      assert.equal(next.searchParams.get('q'),'tanker')
+      assert.equal(next.searchParams.get('group'),'ships')
+      assert.equal(next.searchParams.get('risk_type'),prefix)
+      assert.equal((await get(next))('article').length,20)
+      console.log('PASS literal case search, IMO, company, docket, group and filtered links')
       const list = await get('/case?risk_type=Tank+storage&year=2026')
       assert.equal(list('a[href="'+route+'"]').length,1)
       assert.equal(list('a[href="'+route+'#question-2"]').length,1)
@@ -176,6 +254,12 @@ if (process.argv[2] === '--postgres') {
       assert.equal(list('a[href="/case/'+trials[1].path+'"]').length,0)
       await tx(()=>decide(client,'withdraw',trial.event,pending.find(r=>r.event===trial.event).digest,...args))
       await get(route,404)
+      const withdrawnGuide=await get('/zh/check/tank-storage-blacklist')
+      assert.equal(withdrawnGuide('#case-examples a[href^="'+route+'#"]').length,0)
+      const afterWithdrawal=await get('/sitemaps/case-1.xml')
+      assert.ok(!afterWithdrawal('loc').toArray().some(el=>new URL(afterWithdrawal(el).text()).pathname===route))
+      const afterIndex=await get('/case')
+      assert.equal(afterIndex('a[href="'+route+'#question-1"]').length,0)
       console.log('PASS application case pages, source links, Article citations, year/risk filter and withdrawal')
     }
   } finally {

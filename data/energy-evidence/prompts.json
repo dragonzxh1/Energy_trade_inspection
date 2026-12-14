@@ -1,0 +1,362 @@
+{
+  "nl-rotterdam-barrel": {
+    "n": 2,
+    "zh": "荷兰油库发来取样报告，我怎么确认检验员真的进过罐区？",
+    "en": "A Rotterdam tank report came through a broker. How can I confirm the sampler really entered the terminal?"
+  },
+  "sg-ma-9228-2024": {
+    "n": 2,
+    "zh": "卖家转发一封写着 10 ppm 的柴油成交邮件，能证明是 EN590 真货吗？",
+    "en": "The diesel seller emailed a sulfur figure of ten parts per million. Is that enough to accept the offer as EN590?"
+  },
+  "sg-sgcai-2023-7": {
+    "n": 1,
+    "zh": "原油融资合同里 Brent 的加减号不同，怎么核实是不是改过？",
+    "en": "The pricing line on a crude sale confirmation looks different. How do I trace it to the agreed contract?"
+  },
+  "us-dc-skipper-2026": {
+    "n": 1,
+    "zh": "油轮换名字后搜黑名单没结果，还应该查什么？",
+    "en": "The crude carrier has changed its name. Which identifier lets me find it on a historical blacklist?"
+  },
+  "us-gillham-biofuel": {
+    "n": 1,
+    "zh": "生物柴油供应商报的产量可信吗？怎么核对燃料信用凭证？",
+    "en": "A biodiesel plant claims a much higher output than I expected. How can I check its reported volume?"
+  },
+  "uk-fcdo-2026-10-08": {
+    "n": 2,
+    "zh": "英国制裁公告里既有石油公司又有油轮，只查卖方够不够？",
+    "en": "The oil company cleared my name search. Does its nominated ship need a separate sanctions check?"
+  },
+  "us-sdny-tank-farm-2019": {
+    "n": 1,
+    "zh": "对方说有俄罗斯油罐里的现货，要求先电汇才能参与，这类骗局有公开案例吗？",
+    "en": "A storage company wants money before it releases my oil. What can I verify about the advance fee?"
+  },
+  "us-sdtx-bennu-payment-2023": {
+    "n": 1,
+    "zh": "油气供应商突然发邮件要求换境外收款账户，即使发票是真的也会被骗吗？",
+    "en": "An invoice uses a genuine offshore contractor’s name. How can I check who actually requested the transfer?"
+  },
+  "us-edca-jet-notes-2024": {
+    "n": 1,
+    "zh": "有人推销航空燃油短期融资票据，怎么判断是不是虚构的？",
+    "en": "Someone is offering a note tied to trading aviation fuel. How do I check it exists before funding it?"
+  },
+  "us-fl-butler-fuel-2026": {
+    "n": 1,
+    "zh": "船燃供应商发来付款水单，要我报销额外港口费用，怎么验？",
+    "en": "The payment reference says marine fuel surcharge. Can it establish what the money was for?"
+  },
+  "sg-ca-69-70-2024": {
+    "n": 1,
+    "zh": "没有正本提单，只凭保函就把柴油交了，银行还可能追索吗？",
+    "en": "What risk remains if a shipowner accepts an indemnity to release oil without the original bills of lading?"
+  },
+  "sg-sgca-2024-31": {
+    "n": 2,
+    "zh": "信用证交单时油轮名字换了，说是内部笔误，怎么查货有没有装过？",
+    "en": "Minutes before discharge the receiver changed the vessel on its indemnity. How do I rule out a paperwork mismatch?"
+  },
+  "sg-sgca-2025-33": {
+    "n": 3,
+    "zh": "柴油做了循环贸易，交易对方一定是骗子吗？有没有法院驳回指控的例子？",
+    "en": "A fuel parcel returned to an earlier seller in the chain. Is the circular structure enough to label the supplier a scam?"
+  },
+  "eu-eppo-water-into-wine": {
+    "n": 1,
+    "zh": "进口资料是润滑油，转卖时发票却写柴油，欧洲有这样的案例吗？",
+    "en": "My diesel cargo comes with an invoice for lubricating oil. What should I reconcile first?"
+  },
+  "eu-eppo-palermo-fuels-2022": {
+    "n": 1,
+    "zh": "燃油进口单据上的仓库和实际卸货地不一致，怎么查有没有假仓单？",
+    "en": "How could a fuel buyer verify actual delivery to the warehouse shown on import papers?"
+  },
+  "in-dri-chennai-diesel-2018": {
+    "n": 1,
+    "zh": "进口申报为矿物溶剂，实货可能是柴油，怎么验证？",
+    "en": "Customs paperwork describes the cargo differently from the product certificate. How do I resolve the discrepancy?"
+  },
+  "hk-customs-lok-ma-chau-2022": {
+    "n": 2,
+    "zh": "海关公布的走私柴油案值能直接除以升数算单价吗？",
+    "en": "A customs release lists the litres and estimated value of seized diesel. Is their ratio a usable market quote?"
+  },
+  "sg-chua-surveyors-2004": {
+    "n": 1,
+    "zh": "船燃检验员已经签字，还是可能少供油吗？",
+    "en": "The surveyor signed the bunkering figures. Should the crew still check for a shortage?"
+  },
+  "sg-prime-south-2021": {
+    "n": 1,
+    "zh": "有正规炼厂采购单，但船上多出一批柴油，能一并认定货权吗？",
+    "en": "A refinery confirms its order but the vessel took on additional product. Does the order cover that volume too?"
+  },
+  "sg-ca-107-2020": {
+    "n": 3,
+    "zh": "船燃应收账款的担保文件是真的，为什么银行还是收不回全款？",
+    "en": "My fuel supplier showed me a signed debenture. Does that settle the amount due on a disputed invoice?"
+  },
+  "sg-coastal-production-2020": {
+    "n": 1,
+    "zh": "供油商出现在另一家油企清算判决里，就应该拉入黑名单吗？",
+    "en": "A fuel seller appears in an insolvent trader’s court papers. Is that a reason to blacklist it for fraud?"
+  },
+  "nl-rotterdam-licorne-en590": {
+    "n": 1,
+    "zh": "EN590 提货指令能证明已经做了价格对冲吗？",
+    "en": "The desk produced a nomination for EN590. Which separate record would confirm a hedge actually went through?"
+  },
+  "nl-rbrot-2026-5457": {
+    "n": 1,
+    "zh": "炼厂残余油能直接当成道路柴油卖吗？",
+    "en": "Can I market an oil refinery residue as on-road diesel based on its description alone?"
+  },
+  "nl-ghams-2025-3803": {
+    "n": 1,
+    "zh": "运单写着 UN 1863，就能确认卖的是 Jet A-1 吗？",
+    "en": "A freight document lists UN 1863. What is missing before I can rely on a Jet A-1 sales pitch?"
+  },
+  "nl-ghams-2022-3246": {
+    "n": 1,
+    "zh": "SGS 报告查验为真，整船各批货都能用吗？",
+    "en": "An SGS certificate checks out with the issuer. How do I tell which of my product lots it actually covers?"
+  },
+  "nl-rbrot-2017-1976": {
+    "n": 1,
+    "zh": "油品检验报告为什么要查取样位置？",
+    "en": "The oil test is genuine but the draw point is unclear. How does that affect reliance on the result?"
+  },
+  "sg-sgca-2003-34": {
+    "n": 1,
+    "zh": "燃料油换单后要和哪些原始记录比对？",
+    "en": "The seller sent a replacement bill for fuel oil. Which earlier loading records should I reconcile with it?"
+  },
+  "sg-sghc-2004-72": {
+    "n": 1,
+    "zh": "两份燃料交付单据数字一样，算交叉验证吗？",
+    "en": "I have matching fuel receipts. Could both have come from a single unverified source?"
+  },
+  "sg-sghc-1999-169": {
+    "n": 1,
+    "zh": "卸货检测发现污染，能确定污染发生的时间吗？",
+    "en": "The oil failed testing on discharge. Can that result pinpoint where in transit it went off spec?"
+  },
+  "sg-sghc-2020-242": {
+    "n": 1,
+    "zh": "同日签了两份油品合同，怎么对账？",
+    "en": "The same parties signed two oil agreements on one date. How can I tie my cargo to the right deal?"
+  },
+  "sg-sgca-2023-41": {
+    "n": 1,
+    "zh": "大额燃料油开证申请该核对哪些货物信息？",
+    "en": "A trader is seeking a large facility to finance a fuel oil shipment. What underlying records can I cross-check?"
+  },
+  "sg-sgca-2025-17": {
+    "n": 1,
+    "zh": "卖方把油轮到港记录当作库存证明，够吗？",
+    "en": "Tankers have called at this terminal recently. Does that confirm the seller’s inventory in its tanks?"
+  },
+  "sg-italmatic-panoil-2021": {
+    "n": 1,
+    "zh": "船用燃油交付单要和哪些凭证一起看？",
+    "en": "I received a signed bunker delivery note. What independent records would corroborate the stem?"
+  },
+  "it-milan-warehouse-2026": {
+    "n": 1,
+    "zh": "柴油放在获批仓库是否就代表已完税？",
+    "en": "A diesel warehouse has a valid permit. How can I tell whether excise was settled on this parcel?"
+  },
+  "it-fuel-family-2025": {
+    "n": 1,
+    "zh": "只查公司注册信息能知道谁实际控制库存燃料吗？",
+    "en": "The storage account is in a registered company’s name. What else can reveal who controls the oil?"
+  },
+  "it-parma-fuel-imports-2024": {
+    "n": 1,
+    "zh": "知道油品来自哪家炼厂，还要查每个中间商吗？",
+    "en": "The crude came from a recognised refinery. Does that clear every agent along the chain?"
+  },
+  "us-dc-croatian-storage-2025": {
+    "n": 1,
+    "zh": "船舶轨迹截图能证明石油产地吗？",
+    "en": "A seller sent a tanker tracking image as proof of oil origin. What more should I request?"
+  },
+  "us-tx-eagle-ford-2020": {
+    "n": 1,
+    "zh": "有油田采购合同就能证明每桶油的来源吗？",
+    "en": "If a producer has an oilfield purchase agreement, can I assume all the barrels offered came from that site?"
+  },
+  "us-tx-vallee-2026": {
+    "n": 1,
+    "zh": "有油田废弃物处理许可就能收购原油吗？",
+    "en": "A waste disposal firm at an oilfield has a licence. Would it also cover purchases of crude?"
+  },
+  "us-permian-pleas-2026": {
+    "n": 1,
+    "zh": "原油案中部分被告认罪，筛查时应怎样记录其他被告？",
+    "en": "Several people are named in one oil indictment. How do I avoid assigning one defendant’s plea to the others?"
+  },
+  "us-gen-x-biodiesel-2016": {
+    "n": 1,
+    "zh": "燃料信用额度卖家出现在量刑通报中，核查档案应记什么？",
+    "en": "A fuel credit counterparty appears in a sentencing announcement. Which details should I put in the file?"
+  },
+  "us-washakie-2023": {
+    "n": 1,
+    "zh": "核查可再生燃料申报时应该往前后查多久？",
+    "en": "How far back should I check the production history behind a disputed renewable fuel credit?"
+  },
+  "us-misulovin-diesel-1996": {
+    "n": 1,
+    "zh": "柴油没移动却多次转手，应怎么核验？",
+    "en": "The same diesel was invoiced through multiple firms while sitting in one tank. Why investigate the transfers?"
+  },
+  "us-trafigura-brazil-2024": {
+    "n": 1,
+    "zh": "原油交易按桶算佣金很低，风险就低吗？",
+    "en": "An intermediary wants only a few cents for each barrel of crude. How do I assess the total exposure?"
+  },
+  "us-aguilar-2026": {
+    "n": 1,
+    "zh": "燃料合同金额很大，能证明代理有授权吗？",
+    "en": "A broker shows a very large fuel supply agreement. How can I verify the broker is authorised to represent the seller?"
+  },
+  "us-glencore-pricing-2022": {
+    "n": 1,
+    "zh": "为什么嘉能可的燃料定价案和贿赂案要分开看？",
+    "en": "I found two US actions involving Glencore. How do I keep the oil pricing conduct separate from bribery?"
+  },
+  "us-cftc-8834-23": {
+    "n": 1,
+    "zh": "经纪人提供其他买家的保密货物报价，怎么核实合规性？",
+    "en": "An intermediary offers another trader’s confidential cargo bid. What should our fuel desk check before using it?"
+  },
+  "us-erbil-fuel-2026": {
+    "n": 1,
+    "zh": "航油供应商称只有自己能进机场控制区送油，怎么查？",
+    "en": "A jet fuel bidder says nobody else can enter the airport apron. How can I test that exclusivity?"
+  },
+  "us-ryan-fuel-2011": {
+    "n": 1,
+    "zh": "航油采购中应该查谁的利益冲突？",
+    "en": "In an airport fuel procurement, whose relationship with the bidder warrants a closer look?"
+  },
+  "us-mina-red-star-2025": {
+    "n": 1,
+    "zh": "航油供应商的所有权声明怎么核实？",
+    "en": "A jet fuel contractor disclosed its shareholders. How do I check who actually controls the company?"
+  },
+  "sg-a70-2019": {
+    "n": 2,
+    "zh": "A70 加油时有人要求多签收油量，买家怎样复核这张单据？",
+    "en": "On the A70 bunker stem the supplier wanted extra tonnes certified. How should a buyer check that receipt?"
+  },
+  "sg-sakura-princess-2014": {
+    "n": 2,
+    "zh": "Sakura Princess 案里，如果加完油的读数正确，少交的油藏在哪里？",
+    "en": "In the Sakura Princess bunker case, which earlier figure could conceal a shortage despite a correct final gauge?"
+  },
+  "sg-vermont-buyback": {
+    "n": 2,
+    "zh": "新加坡 Vermont 的营业登记还在，就能继续当船燃供货人吗？应查哪份决定？",
+    "en": "Which record should I check before treating a Singapore corporate search for Vermont as evidence of permission to supply bunkers?"
+  },
+  "sg-ivory-2013": {
+    "n": 2,
+    "zh": "MT Ivory 收油单写了三位小数，核实时能仅凭数字精度排除短交吗？",
+    "en": "The MT Ivory receipt shows tonnes to three decimal places. Does that precision settle a short-delivery dispute?"
+  },
+  "sg-bunker-nominations-2021": {
+    "n": 2,
+    "zh": "新加坡 2021 年船燃供应商指定案中，怎样从重复订单排查选商回扣？",
+    "en": "In the Singapore bunker nomination charges announced in 2021, how could repeated fixtures be audited for improper supplier incentives?"
+  },
+  "sg-bunker-gratification-2022": {
+    "n": 3,
+    "zh": "新加坡 2022 年船燃通报里的佣金承诺和实际收款，可以一起计入所得吗？",
+    "en": "Can a promised commission in the Singapore 2022 bunker notice be included in a total of cash actually received?"
+  },
+  "us-kgta-2016": {
+    "n": 3,
+    "zh": "KGTA 式的低价收油再卖给固定买家，怎么判断下家和这批货是否真实？",
+    "en": "For a KGTA-style discounted oil deal with a ready buyer, what independent evidence would establish the buyer and the cargo?"
+  },
+  "us-iran-brokerage-2025": {
+    "n": 4,
+    "zh": "有关 Wang 和 Lane 石油经纪交易的早期量刑新闻，能代表上诉结果吗？",
+    "en": "Where can I verify the appeal in the Wang and Lane oil brokerage matter after finding an earlier sentencing announcement?"
+  },
+  "us-iowa-oil-futures-2019": {
+    "n": 2,
+    "zh": "爱荷华原油期货案中，操盘人说管理几百万资金，有哪些资料能查证？",
+    "en": "What could an investor have requested to check the claims of multimillion-dollar funds under management in the Iowa crude futures case?"
+  },
+  "us-epa-caa-hq-2025-8715": {
+    "n": 3,
+    "zh": "Delta Western 的油品如果放行之后才出检验证书，时间线该如何核实？",
+    "en": "In a Delta Western fuel file, what should I compare if the inspection certificate comes after the release from storage?"
+  },
+  "us-epa-caa-2025-8714": {
+    "n": 2,
+    "zh": "Iowa Falls 生物柴油的检测方法受到质疑，就能断定硫超过 15 ppm 吗？",
+    "en": "Did the contested test procedure at Iowa Falls prove biodiesel sulfur above 15 ppm?"
+  },
+  "us-epa-caa-2024-8457": {
+    "n": 2,
+    "zh": "Cape Cod Biofuels 案中，油量温度修正与 D4 可再生燃料信用有什么关系？",
+    "en": "Why would the temperature basis of the gallons matter for D4 credits in the Cape Cod Biofuels settlement?"
+  },
+  "us-epa-caa-hq-2024-8445": {
+    "n": 2,
+    "zh": "Rodeo 柴油报告中的 1000 ppm 是实验室测值，还是用于申报的数值？",
+    "en": "Was the 1,000 ppm in the Rodeo diesel matter a lab test result or a value used for reporting?"
+  },
+  "us-epa-caa-hq-2024-8458": {
+    "n": 2,
+    "zh": "Whiting 和解记录中有百分比和 ppm 两组数据，它们测的是同一种油品吗？",
+    "en": "The Whiting settlement gives a percentage and a ppm reading. Do they describe the same fuel and constituent?"
+  },
+  "us-epa-caa-hq-2023-8425": {
+    "n": 2,
+    "zh": "East Refinery 的汽油苯含量记录能否直接套用到我买的那一船？",
+    "en": "Can I assign the East Refinery benzene figure in the revised EPA order to my specific shipment of gasoline?"
+  },
+  "us-epa-caa-hq-2021-8410": {
+    "n": 2,
+    "zh": "Chevron 汽油的两份蒸气压数字不同，怎样确定是不是同一批货？",
+    "en": "Two vapor pressure readings appear in a Chevron gasoline agreement. What identifier tells me whether the figures conflict?"
+  },
+  "us-epa-caa-hq-21-8418": {
+    "n": 2,
+    "zh": "有人用 Bradford 汽油调合组分的年度申报量证明现货，能接受吗？",
+    "en": "Would the reported annual CBOB volume at Bradford support an offer of immediately deliverable stock?"
+  },
+  "sg-bp-bunker-appeal": {
+    "n": 4,
+    "zh": "新加坡船燃交易案里 Chang 和 Koh 有一项上诉成功，为什么刑期记录反而有两个版本？",
+    "en": "The Chang and Koh bunker appeals succeeded on one count. How should I reconcile the two prison terms in earlier and later Singapore records?"
+  },
+  "cy-eppo-prometheus": {
+    "n": 3,
+    "zh": "有人用塞浦路斯 LNG 码头的 2019 年建设合同证明能卸船，后来的官方文件支持这个说法吗？",
+    "en": "A seller cites the 2019 Cyprus LNG project award as evidence of unloading capacity. What did later official records say about completion?"
+  },
+  "us-md-cleangreen-2013": {
+    "n": 1,
+    "zh": "Clean Green Fuel 卖出的信用编号和宣称生产的生物柴油加仑数为什么对不上，实际产量是多少？",
+    "en": "How do the RIN sales in the Clean Green Fuel case compare with the claimed gallons and physical biodiesel output?"
+  },
+  "us-nj-fuel-routing-2021": {
+    "n": 2,
+    "zh": "新泽西燃油税案中，油车提货时的文件为何不足以证明最终送达州？",
+    "en": "In the New Jersey fuel tax plea, at what point did the truckers receive directions that undermined the declared destination?"
+  },
+  "us-tn-pilot-rebates-2014": {
+    "n": 3,
+    "zh": "Pilot Flying J 柴油折扣协议里，9200 万美元是给客户的赔偿吗？",
+    "en": "Under the corporate Pilot Flying J diesel agreement, who was to receive the $92 million and how did that differ from customer redress?"
+  }
+}

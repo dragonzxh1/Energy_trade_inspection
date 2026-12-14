@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # cron-runner.sh - wrapper for ETI scheduled tasks
 # Usage: scripts/cron-runner.sh <task> [slot]
-#   tasks: cleanup | sync-sanctions | sync-fraud | gleif-delta | daily-intelligence
+#   tasks: cleanup | sync-sanctions | sync-fraud | case-search | gleif-delta | daily-intelligence
 #          telegram-collect morning|midday|afternoon
 #          fuelsight-prices morning|afternoon|evening | price-reconcile
 #          summary-publish | digit-publish | wechat-bundle
@@ -186,6 +186,13 @@ case "$TASK" in
     fi
     node scripts/sync-opensanctions.mjs >> "$LOG_FILE" 2>&1
     echo "[$TIMESTAMP] sync-sanctions done" >> "$LOG_FILE"
+    ;;
+
+  case-search)
+    cd "$APP_DIR"
+    timeout 15m node scripts/energy-cases.mjs daily >> "$LOG_FILE" 2>&1
+    timeout 5m node scripts/energy-cases.mjs digest >> "$LOG_FILE" 2>&1
+    echo "[$TIMESTAMP] case-search done" >> "$LOG_FILE"
     ;;
 
   sync-fraud)
@@ -628,7 +635,7 @@ PY
 
   *)
     echo "[$TIMESTAMP] ERROR: unknown task '$TASK'" >> "$LOG_FILE"
-    echo "Usage: $0 <cleanup|sync-sanctions|sync-fraud|gleif-delta|daily-intelligence|telegram-collect|fuelsight-prices|price-reconcile|summary-publish|digit-publish|wechat-bundle|cleanup-telegram-files>" >&2
+    echo "Usage: $0 <cleanup|sync-sanctions|sync-fraud|case-search|gleif-delta|daily-intelligence|telegram-collect|fuelsight-prices|price-reconcile|summary-publish|digit-publish|wechat-bundle|cleanup-telegram-files>" >&2
     exit 1
     ;;
 esac

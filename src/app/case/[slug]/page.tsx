@@ -1,7 +1,8 @@
+import { guides } from '@/lib/guides'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getSeoContentBySlug, incrementPageViews } from '@/lib/server/seo-repository'
+import { type SeoFaqItem, getSeoContentBySlug, incrementPageViews } from '@/lib/server/seo-repository'
 import { cache } from 'react'
 import { site, jsonLd } from '@/lib/public-site'
 
@@ -68,13 +69,26 @@ export default async function CasePage({ params }: PageProps) {
     }
   })
   const references = sources.flatMap(url => url ? [url.href] : [])
-  const facts = content.verified_facts.filter(f => typeof f?.fact === 'string' && f.fact.trim())
+  // Keep the original array positions. Removing a blank legacy row must never retarget an answer.
+  const facts = content.verified_facts
   const canonical = site + '/case/' + encodeURIComponent(slug)
-  const questions = (content.faq ?? []).flatMap((q,i) => {
+  function evidenceNumbers(q: SeoFaqItem) {
     if (typeof q.fact_index !== 'number') return []
-    const index = facts[q.fact_index]?.source_index
-    const citation = index === undefined ? undefined : sources[index]?.href
-    if (!citation) return []
+    if (q.support_indexes !== undefined && !Array.isArray(q.support_indexes)) return []
+    const indexes = [q.fact_index, ...(q.support_indexes ?? [])]
+    const valid = indexes.every(n => {
+      const f = facts[n]
+      return Number.isInteger(n) && typeof f?.fact === 'string' && f.fact.trim()
+        && Number.isInteger(f.source_index) && sources[f.source_index ?? -1]
+    })
+    return valid ? [...new Set(indexes)] : []
+  }
+  const relatedGuides = guides.filter(g => content.faq?.some(q => q.guide?.path === g.path && evidenceNumbers(q).length))
+  const questions = (content.faq ?? []).flatMap((q,i) => {
+    const links = evidenceNumbers(q).map(n=>sources[facts[n].source_index ?? -1]?.href)
+    if (!links.length || links.some(link=>!link)) return []
+    const distinct = [...new Set(links)]
+    const citation = distinct.length===1 ? distinct[0] : distinct
     return [{
       '@type': 'Question', name: q.question, url: canonical + '#question-' + (i+1),
       acceptedAnswer: { '@type': 'Answer', text: q.answer, citation },
@@ -91,7 +105,7 @@ export default async function CasePage({ params }: PageProps) {
         citation: references, dateModified: content.updated_at,
       }) }} />
 
-      <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
+      <div style={{ fontFamily: 'var(--font-sans, system-ui, sans-serif)', maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
         {/* Breadcrumb */}
         <nav style={{ marginBottom: 'var(--space-4)', fontSize: '12px', color: 'var(--text-muted)' }}>
           <Link href="/" style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}>Home</Link>
@@ -128,10 +142,11 @@ export default async function CasePage({ params }: PageProps) {
             <h2 style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 'var(--space-4)' }}>Evidence and findings</h2>
             <ol style={{ paddingLeft: 'var(--space-5)', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '22px' }}>
               {facts.map((fact, i) => {
+                if (typeof fact?.fact !== 'string' || !fact.fact.trim()) return null
                 const index = fact.source_index ?? (sources.length === 1 ? 0 : -1)
                 const source = Number.isInteger(index) ? sources[index] : null
                 return (
-                  <li key={i} id={'fact-' + (i + 1)} style={{ marginBottom: 12 }}>
+                  <li key={i} value={i+1} id={'fact-' + (i + 1)} style={{ marginBottom: 12 }}>
                     {fact.fact}{' '}
                     {source ? (
                       <a href={source.href} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>
@@ -189,13 +204,22 @@ export default async function CasePage({ params }: PageProps) {
                 <details id={'question-' + (i+1)} open={f.fact_index !== undefined} key={i} style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)', padding: 'var(--space-3) var(--space-4)' }}>
                   <summary style={{ cursor: 'pointer', color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500 }}>{f.question}</summary>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', marginTop: 'var(--space-3)' }}>{f.answer}</p>
-                  {typeof f.fact_index === 'number' && facts[f.fact_index] && (
-                    <a style={{ fontSize: 13 }} href={'#fact-' + (f.fact_index + 1)}>See evidence {f.fact_index + 1}</a>
-                  )}
+                  {evidenceNumbers(f).map(n=>(
+                    <a key={n} style={{ fontSize: 13, marginRight: 12 }} href={'#fact-' + (n + 1)}>See evidence {n + 1}</a>
+                  ))}
                 </details>
               ))}
             </div>
           </div>
+        )}
+
+        {relatedGuides.length > 0 && (
+          <section aria-label="Related verification guides" style={{ marginBottom: 24 }}>
+            <h2 style={{ fontSize: 17 }}>Apply this to a new offer</h2>
+            {relatedGuides.map(g => <p key={g.path} style={{ marginTop: 10 }}>
+              <Link href={g.path}>{g.en[0]} →</Link>
+            </p>)}
+          </section>
         )}
 
         {/* CTA */}

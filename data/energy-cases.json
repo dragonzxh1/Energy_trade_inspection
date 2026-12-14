@@ -50,12 +50,20 @@
       {
         "question": "Does a tank inspection prove a seller has the right to release oil?",
         "answer": "No. A report may describe a sample without establishing authority to sell. Ask the terminal to confirm release rights for the named seller and tank.",
-        "evidence": "access"
+        "evidence": "access",
+        "guide": {
+          "path": "/guides/fake-proof-of-product",
+          "zh": "验罐能证明卖方有权放行油品吗？"
+        }
       },
       {
         "question": "How can I check a suspected fake tank sampling report in Rotterdam?",
         "answer": "Obtain the terminal’s contact independently and ask whether the inspector had permission to enter and sample on that date. In this case the court found permission was missing.",
-        "evidence": "access"
+        "evidence": "access",
+        "guide": {
+          "path": "/check/tank-storage-blacklist",
+          "zh": "怀疑鹿特丹油罐取样报告造假，如何核验？"
+        }
       },
       {
         "question": "Did the Rotterdam court convict the defendant of attempted fraud?",
@@ -106,7 +114,11 @@
       {
         "question": "Can a forwarded gasoil sales email support invoice financing on its own?",
         "answer": "Confirm the trade directly with the buyer and reconcile the original order with the invoice. The Hin Leong case illustrates how a fabricated sales email can enter the financing file.",
-        "evidence": "email"
+        "evidence": "email",
+        "guide": {
+          "path": "/guides/refinery-email-impersonation",
+          "zh": "一封转发的轻柴油销售邮件能单独支持发票融资吗？"
+        }
       },
       {
         "question": "Does a reference to 10 ppm sulphur authenticate a diesel offer?",
@@ -225,7 +237,11 @@
       {
         "question": "How can I check whether a renamed tanker appears on a sanctions list?",
         "answer": "Search former names alongside the current name and match the IMO number against the official record. The US release linked Skipper to the earlier name Adisa.",
-        "evidence": "name"
+        "evidence": "name",
+        "guide": {
+          "path": "/guides/how-we-verify",
+          "zh": "油轮改名后，如何核对其制裁名单记录？"
+        }
       },
       {
         "question": "What should I verify if the tanker’s reported position conflicts with loading documents?",
@@ -336,7 +352,11 @@
       {
         "question": "Is an oil supplier blacklisted today if it appears in an earlier UK announcement?",
         "answer": "Use the dated notice as a starting point. Check the live list and match registration details, aliases and applicable measures before making a decision.",
-        "evidence": "company"
+        "evidence": "company",
+        "guide": {
+          "path": "/check/company-blacklist",
+          "zh": "油品供应商曾被英国公告提及，今天还在制裁名单上吗？"
+        }
       },
       {
         "question": "Should I check the tanker even after screening the oil seller?",
@@ -396,7 +416,11 @@
       {
         "question": "How do I check an advance payment request for oil in a tank farm?",
         "answer": "Ask the operator to confirm the seller’s storage entitlement and the reason for the fee through its published contact channel. An offer sent by email cannot confirm inventory.",
-        "evidence": "pitch"
+        "evidence": "pitch",
+        "guide": {
+          "path": "/guides/advance-fee-fraud",
+          "zh": "如何核验以油库现货为由提出的预付款要求？"
+        }
       },
       {
         "question": "Is a bank account named in the tank farm offer enough to verify the payee?",
@@ -458,7 +482,11 @@
       {
         "question": "Can a request naming a real offshore supplier still be fraudulent?",
         "answer": "Yes. Confirm the sender’s authority with the vendor through a number already in your records. A real invoice can be paired with a false payment request.",
-        "evidence": "identity"
+        "evidence": "identity",
+        "guide": {
+          "path": "/guides/refinery-email-impersonation",
+          "zh": "邮件里的海上作业供应商确实存在，付款请求仍可能是假的吗？"
+        }
       },
       {
         "question": "What figures should we preserve after a diverted energy invoice payment?",
@@ -468,7 +496,11 @@
       {
         "question": "Should I blacklist the supplier whose identity was misused?",
         "answer": "The plea concerns the impersonator. Evaluate the actual supplier and the disputed communication separately before changing its risk status.",
-        "evidence": "plea"
+        "evidence": "plea",
+        "guide": {
+          "path": "/check/company-blacklist",
+          "zh": "供应商身份遭到冒用，是否应将其列入黑名单？"
+        }
       }
     ]
   },
@@ -658,7 +690,11 @@
       {
         "question": "Does an indemnity remove the risk of delivering oil without original bills?",
         "answer": "The carrier still faced a claim from the bill holder. Check the originals and the intended recipient before deciding whether to accept an indemnity.",
-        "evidence": "delivery"
+        "evidence": "delivery",
+        "guide": {
+          "path": "/guides/fake-bill-of-lading",
+          "zh": "没有正本提单就交付油品，保函能消除风险吗？"
+        }
       },
       {
         "question": "Which letter of indemnity should a gasoil buyer check?",
@@ -801,7 +837,11 @@
       {
         "question": "Should the supplier be classified as fraudulent because the trade was circular?",
         "answer": "No. The court rejected the deceit claim in this transaction. Record that outcome alongside the trading pattern and assess any new deal on its own documents.",
-        "evidence": "result"
+        "evidence": "result",
+        "guide": {
+          "path": "/guides/how-we-verify",
+          "zh": "油品经过循环贸易，就能认定供应商欺诈吗？"
+        }
       }
     ]
   },
@@ -830,6 +870,11 @@
         "id": "charges",
         "date": "2026-11-16",
         "url": "https://www.eppo.europa.eu/media/news/germany-third-indictment-eppos-water-wine-fraud-investigation-involving-diesel-sales-2026-11-16_en"
+      },
+      {
+        "id": "searches",
+        "date": "2026-12-04",
+        "url": "https://www.eppo.europa.eu/media/news/investigation-water-wine-eppo-strikes-against-criminal-organisation-participating-large-scale-vat-2026-12-04_en"
       },
       {
         "id": "judgment",
@@ -861,6 +906,18 @@
         "ref": "judgment",
         "locator": "December update, opening, monthly returns, warning signs and scope of conviction",
         "fact": "On 10 December EPPO reported a four-year sentence for one trader on eleven VAT evasion counts. The release notes the possibility of an appeal on points of law."
+      },
+      {
+        "id": "routing",
+        "ref": "searches",
+        "locator": "paragraphs on product declaration and distributors",
+        "fact": "EPPO alleged that fuel moved through Polish distributors under transport and invoice descriptions for lubricating oil, mainly for the German market."
+      },
+      {
+        "id": "arrests",
+        "ref": "searches",
+        "locator": "opening and coordinated searches",
+        "fact": "The 4 December EPPO announcement reported seven arrests during a coordinated operation across several jurisdictions."
       }
     ],
     "questions": [
@@ -883,6 +940,19 @@
         "question": "Which warning signs appeared in the Berlin fuel trader’s case?",
         "answer": "EPPO cited changes of suppliers and contacts, unusually low prices and suspicious delivery papers. Reconcile each change with independent dispatch records before treating the invoice as reliable.",
         "evidence": "sentence"
+      },
+      {
+        "question": "If the invoice and transport document both describe lubricants, can I rule out a diesel substitution?",
+        "answer": "The 4 December update describes a suspected common misdescription across both documents. Obtain the original formulation, independent analysis and the receiving customer’s product record.",
+        "evidence": "routing"
+      },
+      {
+        "question": "Did every suspect arrested in the December Water into Wine action receive the reported four-year sentence?",
+        "answer": "The 4 December release concerned arrests. The 10 December account reported a sentence for one trader. Keep the two sets of people distinct unless court records establish the connection.",
+        "evidence": "arrests",
+        "support": [
+          "sentence"
+        ]
       }
     ]
   },
@@ -1130,7 +1200,7 @@
     "path": "prime-south-gasoil-lawful-and-stolen-parcels",
     "region": "Singapore",
     "product": "Gasoil",
-    "stage": "Forfeiture review",
+    "stage": "Mixed proceedings",
     "tags": [
       "Cargo title",
       "Cargo verification",
@@ -1138,16 +1208,49 @@
     ],
     "entities": [
       "M/T Prime South",
-      "Prime Shipping Corporation"
+      "Prime Shipping Corporation",
+      "Sentek 22",
+      "Sentek 26",
+      "Sentek Marine & Trading Pte Ltd"
     ],
-    "title": "Prime South and the provenance of extra gasoil loaded alongside a legitimate purchase",
-    "summary": "Singapore’s High Court reviewed the forfeiture of an oil tanker. The inquiry traced instructions to collect additional gasoil alongside a legitimate purchase.",
+    "title": "Pulau Bukom gasoil, the Prime South forfeiture and separate Sentek proceedings",
+    "summary": "Investigations at Pulau Bukom examined extra gasoil collected alongside a legitimate purchase. The Prime South forfeiture, allegations involving Sentek vessels and an intermediary’s later plea have different subjects and outcomes.",
     "check": "Match each parcel to its own release authority. Compare shore dispatch data, terminal receipts, the purchase order and shipboard figures. Seek written support for any extra quantity.",
     "sources": [
+      {
+        "id": "surveys",
+        "date": "2021-02-23",
+        "url": "https://www.cpib.gov.sg/press-room/former-shell-employees-charged-corruption/"
+      },
       {
         "id": "court",
         "date": "2021-03-29",
         "url": "https://www.elitigation.sg/gd/s/2021_SGHC_71"
+      },
+      {
+        "id": "absence",
+        "date": "2021-10-22",
+        "url": "https://www.cpib.gov.sg/press-room/221021-three-charged/"
+      },
+      {
+        "id": "bukom",
+        "date": "2022-03-31",
+        "url": "https://www.elitigation.sg/gd/s/2022_SGHC_70"
+      },
+      {
+        "id": "clerks",
+        "date": "2022-10-06",
+        "url": "https://www.cpib.gov.sg/press-room/061022-three-bunker/"
+      },
+      {
+        "id": "sentek",
+        "date": "2024-12-16",
+        "url": "https://www.elitigation.sg/gd/s/2024_SGHC_323"
+      },
+      {
+        "id": "broker",
+        "date": "2026-08-12",
+        "url": "https://www.elitigation.sg/gd/s/2026_SGDC_262"
       }
     ],
     "facts": [
@@ -1168,6 +1271,48 @@
         "locator": "Paragraphs 41–42",
         "fact": "The court agreed with the finding of complicity and expressly distinguished that finding from a criminal conviction of the applicant.",
         "id": "owner"
+      },
+      {
+        "id": "ullage",
+        "ref": "bukom",
+        "locator": "[2022] SGHC 70, paragraphs 15–16, wider Pulau Bukom scheme",
+        "fact": "In separate proceedings concerning Pulau Bukom, the court described cash payments to surveyors and an inspection gap involving tanks outside the nomination."
+      },
+      {
+        "id": "service",
+        "ref": "bukom",
+        "locator": "[2022] SGHC 70, paragraphs 15 and 17",
+        "fact": "The judgment describes ullage reporting and the roles of individual surveyors employed at Intertek and SGS. The cited charges concerned individuals."
+      },
+      {
+        "id": "surveyor-payments",
+        "ref": "surveys",
+        "locator": "paragraphs 2 and 3",
+        "fact": "The CPIB charge notice alleged payments to survey company employees in exchange for inaccurate reporting of quantities loaded."
+      },
+      {
+        "id": "availability",
+        "ref": "absence",
+        "locator": "paragraph 2, access to witnesses",
+        "fact": "The October 2021 notice alleged that three bunker clerks were induced to remain outside Singapore during the investigation."
+      },
+      {
+        "id": "clerk-count",
+        "ref": "clerks",
+        "locator": "paragraph 2, separate periods and charges",
+        "fact": "The 2022 CPIB release lists three different charge counts and overlapping periods in allegations against former Sentek bunker clerks."
+      },
+      {
+        "id": "other-vessels",
+        "ref": "sentek",
+        "locator": "paragraph 2, allegations in the charges",
+        "fact": "The High Court described allegations concerning roughly 118,131 metric tonnes across Sentek 22 and Sentek 26 from August 2014 to January 2018."
+      },
+      {
+        "id": "middleman",
+        "ref": "broker",
+        "locator": "paragraphs 1 and 2, plea and sentencing counts",
+        "fact": "In 2026 the District Court recorded that an intermediary in the Sentek transactions pleaded guilty to 20 charges. Another 39 were considered for sentencing."
       }
     ],
     "questions": [
@@ -1185,6 +1330,47 @@
         "question": "Did the vessel forfeiture itself mean that its owner had a criminal conviction?",
         "answer": "No. Retain the court’s finding about the owner’s involvement, the vessel order and the owner’s conviction status as separate facts.",
         "evidence": "owner"
+      },
+      {
+        "question": "How could extra gasoil escape a quantity inspection at a loading terminal?",
+        "answer": "The wider Pulau Bukom case describes omissions involving tanks outside the nomination. Compare the complete tank plan and the independent shore figures with the spaces actually inspected.",
+        "evidence": "ullage"
+      },
+      {
+        "question": "Does the Pulau Bukom judgment show that every SGS or Intertek report was forged?",
+        "answer": "No. It describes individuals and specific inspection conduct. Confirm who attended, which tanks were inspected and what the original issuer recorded for this transfer. Do not generalise to all reports or vessels.",
+        "evidence": "service",
+        "support": [
+          "ullage"
+        ]
+      },
+      {
+        "question": "What could a buyer cross-check if a surveyor may have been paid by someone involved in gasoil loading?",
+        "answer": "Seek original readings from the vessel and shore sides. Verify the surveyor’s appointment, payment instructions and tank coverage with the inspection company. The notice describes allegations against individuals.",
+        "evidence": "surveyor-payments"
+      },
+      {
+        "question": "What should I preserve if a bunker clerk is unavailable to confirm a receipt?",
+        "answer": "Preserve the contemporaneous custody trail, original tank records and signed handover. The 2021 allegation about unavailable witnesses illustrates the limits of relying only on later recollections.",
+        "evidence": "availability"
+      },
+      {
+        "question": "Can the clerk-level gasoil values in the Sentek announcement be added as separate cargo losses?",
+        "answer": "Do not add them without a transfer-level cross-check. The notice lists allegations by individual over overlapping periods. Reconcile each vessel, receipt date and transfer identifier.",
+        "evidence": "clerk-count"
+      },
+      {
+        "question": "Does the quantity in the Sentek charges describe the Prime South loading?",
+        "answer": "No. The charges described other vessels, Sentek 22 and Sentek 26, over several years. The Prime South forfeiture was a separate proceeding arising from the same refinery investigation.",
+        "evidence": "other-vessels",
+        "support": [
+          "ship"
+        ]
+      },
+      {
+        "question": "Did the intermediary’s guilty plea in the Shell Bukom gasoil case cover all 59 charges?",
+        "answer": "The court recorded guilty pleas to 20 charges and treated 39 others separately at sentencing. That plea belongs to the intermediary. It cannot be transferred to vessel owners, clerks or other parties.",
+        "evidence": "middleman"
       }
     ]
   },
@@ -1372,12 +1558,20 @@
       {
         "question": "Can I treat an EN590 trading ticket as proof of product?",
         "answer": "A paper trade does not identify a tank, physical stock or a party entitled to release it. Verify those separately.",
-        "evidence": "detail"
+        "evidence": "detail",
+        "guide": {
+          "path": "/guides/fake-proof-of-product",
+          "zh": "EN590 成交单可以充当货物存在的证明吗？"
+        }
       },
       {
         "question": "Did the Rotterdam court find a fake diesel cargo?",
         "answer": "The dispute concerned the content of an instruction. The ruling does not establish a fabricated cargo.",
-        "evidence": "scope"
+        "evidence": "scope",
+        "guide": {
+          "path": "/guides/fake-trading-company",
+          "zh": "鹿特丹法院在这起 EN590 争议中认定货物是假的吗？"
+        }
       }
     ]
   },
@@ -1487,7 +1681,11 @@
       {
         "question": "Is UN 1863 on a shipping record enough to verify a Jet A-1 offer?",
         "answer": "It describes transport classification. Verify the specific product, batch certificate and seller’s authority with the issuer.",
-        "evidence": "record"
+        "evidence": "record",
+        "guide": {
+          "path": "/guides/jet-a1-supplier-check",
+          "zh": "运输记录上有 UN 1863，就能确认 Jet A-1 报价真实吗？"
+        }
       },
       {
         "question": "Can an old Jet A-1 shipping record prove stock is still aboard?",
@@ -1549,7 +1747,11 @@
       {
         "question": "Does a genuine SGS report automatically cover every cargo lot?",
         "answer": "Read the sampling scope. Reconcile its sample references to each parcel before applying a result to a larger consignment.",
-        "evidence": "record"
+        "evidence": "record",
+        "guide": {
+          "path": "/guides/fake-sgs-report",
+          "zh": "真实的 SGS 报告覆盖每个货物批次吗？"
+        }
       },
       {
         "question": "Will an oil trade name settle a customs classification dispute?",
@@ -1623,7 +1825,11 @@
       {
         "question": "Does a missing seal prove a forged SGS report?",
         "answer": "A missing seal raises a custody question. Seek the handover log and issuer confirmation before alleging forgery.",
-        "evidence": "scope"
+        "evidence": "scope",
+        "guide": {
+          "path": "/guides/fake-sgs-report",
+          "zh": "样品没有封条，能直接认定 SGS 报告是伪造的吗？"
+        }
       }
     ]
   },
@@ -1650,6 +1856,11 @@
         "id": "record-1",
         "date": "2003-08-25",
         "url": "https://www.elitigation.sg/gd/s/2003_SGCA_34"
+      },
+      {
+        "id": "trial",
+        "date": "2002-10-01",
+        "url": "https://www.elitigation.sg/gd/s/2002_SGHC_229"
       }
     ],
     "facts": [
@@ -1670,13 +1881,23 @@
         "locator": "Paragraph 63, switch bills",
         "fact": "The court noted changes to the cargo description and the presentation of net weight on the replacement documents.",
         "id": "scope"
+      },
+      {
+        "id": "instructions",
+        "ref": "trial",
+        "locator": "[2002] SGHC 229, paragraph 13, fax of 8 December 1999",
+        "fact": "The trial judgment discusses a request that the Singapore SGS report use a specific fuel oil description."
       }
     ],
     "questions": [
       {
         "question": "What should I compare against a switch bill of lading for fuel oil?",
         "answer": "Start with the carrier’s original description, port record and quantities. Ask who requested each amendment.",
-        "evidence": "record"
+        "evidence": "record",
+        "guide": {
+          "path": "/guides/fake-bill-of-lading",
+          "zh": "拿到换发的燃料油提单后，应当对照哪些记录？"
+        }
       },
       {
         "question": "Does an email invoking SGS authenticate a change of cargo grade?",
@@ -1687,6 +1908,14 @@
         "question": "Can a changed weight basis matter even when the net figure agrees?",
         "answer": "Yes. Compare both gross and net values to identify deductions for water or impurities.",
         "evidence": "scope"
+      },
+      {
+        "question": "If an SGS document says fuel oil, should I still ask for the sampling instructions?",
+        "answer": "Yes. In the Daphne L dispute, the trial court examined correspondence seeking a specific product description. Compare the instructions with the analytical results and the original loading documents.",
+        "evidence": "instructions",
+        "support": [
+          "record"
+        ]
       }
     ]
   },
@@ -1868,7 +2097,11 @@
       {
         "question": "Is a buyer’s allegation of a fake fuel deal a court finding?",
         "answer": "Record the defence as a disputed allegation until the decision on that issue has been checked.",
-        "evidence": "detail"
+        "evidence": "detail",
+        "guide": {
+          "path": "/guides/fake-buyer",
+          "zh": "买方声称燃油交易虚假，法院就一定作出了相同认定吗？"
+        }
       },
       {
         "question": "What did the Goodwood decision establish about the guarantee?",
@@ -1996,12 +2229,20 @@
       {
         "question": "Does a tank storage receipt prove the seller has clear title?",
         "answer": "It can support a storage claim. Obtain confirmation of the right to sell and release the stated quantity free of conflicting claims.",
-        "evidence": "detail"
+        "evidence": "detail",
+        "guide": {
+          "path": "/check/tank-storage-blacklist",
+          "zh": "储罐收据能证明卖方拥有无争议的货权吗？"
+        }
       },
       {
         "question": "Can a historical storage receipt establish that the same oil is available now?",
         "answer": "Check for later sales or release orders. A valid historical record can outlast the stock it describes.",
-        "evidence": "scope"
+        "evidence": "scope",
+        "guide": {
+          "path": "/guides/tank-storage-spoofing-2026-12",
+          "zh": "旧的仓储收据能证明今天仍有同一批油吗？"
+        }
       }
     ]
   },
@@ -2487,7 +2728,11 @@
       {
         "question": "How should I verify a load purchased away from the producing lease?",
         "answer": "Request the original metering ticket and reconcile the truck, driver, pickup point and producer’s named purchaser.",
-        "evidence": "detail"
+        "evidence": "detail",
+        "guide": {
+          "path": "/guides/fake-supplier",
+          "zh": "买到在采油租赁区外装运的原油，该怎么核查？"
+        }
       },
       {
         "question": "How was the USD 15 per barrel price derived?",
@@ -2975,7 +3220,11 @@
       {
         "question": "How can I check a claim that only one jet fuel supplier has airside access?",
         "answer": "Request written confirmation from the airport operator covering the relevant dates, service and delivery point.",
-        "evidence": "record"
+        "evidence": "record",
+        "guide": {
+          "path": "/guides/jet-a1-supplier-check",
+          "zh": "怎么核实机场只有一家供油商有权进入空侧的说法？"
+        }
       },
       {
         "question": "Should I accept a price premium because an airport supplier claims exclusivity?",
@@ -3100,7 +3349,11 @@
       {
         "question": "How should I verify a jet fuel supplier’s ownership declaration?",
         "answer": "Trace the declared stake to formation documents and evidence of economic control. Ask who receives distributions.",
-        "evidence": "record"
+        "evidence": "record",
+        "guide": {
+          "path": "/guides/oil-trade-screening",
+          "zh": "如何验证航空燃油供应商的所有权声明？"
+        }
       },
       {
         "question": "Does a signed statement by a purported founder resolve conflicting ownership records?",
@@ -3111,6 +3364,1594 @@
         "question": "Did the plea establish fake Jet A-1 deliveries?",
         "answer": "The release addresses ownership and taxation. It does not establish false deliveries of a particular grade.",
         "evidence": "scope"
+      }
+    ]
+  },
+  {
+    "event": "sg-a70-2019",
+    "path": "a70-bunker-clerk-refused-surveyor-offer",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal charges",
+    "tags": [
+      "Quantity discrepancy",
+      "Inspection independence"
+    ],
+    "entities": [
+      "A70"
+    ],
+    "title": "A rejected approach to the surveyor on a Singapore bunker delivery",
+    "summary": "Singapore’s Corrupt Practices Investigation Bureau (CPIB) reported a charge concerning fuel for A70. It specifically recorded that the surveyor declined the alleged inducement.",
+    "check": "Request the original signed measurement record and any discrepancy report directly from the surveyor. Keep alleged misconduct by the clerk separate from the surveyor’s response.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2019-03-08",
+        "url": "https://www.cpib.gov.sg/press-room/fueled-corruption/"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Paragraph 2, charge date",
+        "fact": "CPIB reported a corruption charge against a bunker clerk on 8 March 2019."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph 2, vessel and purpose",
+        "fact": "The allegation concerned an attempt to obtain certification for more fuel than A70 had received."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Paragraph 2, surveyor’s response",
+        "fact": "CPIB said the surveyor did not accept the offer."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does the A70 announcement establish a conviction for bunker fraud?",
+        "answer": "It describes a charge. Look for a judgment or a subsequent case update before recording a conviction.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "What should I check if a supplier seeks certification for more fuel than the ship received?",
+        "answer": "Compare the contemporaneous meter or sounding records with the signed quantity and note who requested any later change.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Is a surveyor named in a corruption release necessarily implicated?",
+        "answer": "The A70 notice expressly describes refusal. Record the person’s role and response before escalating a name match.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "sg-sakura-princess-2014",
+    "path": "sakura-princess-bunker-buyback-opening-stock",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal judgment",
+    "tags": [
+      "Quantity discrepancy",
+      "Bunker delivery notes",
+      "Inspection independence"
+    ],
+    "entities": [
+      "MV Sakura Princess"
+    ],
+    "title": "Sakura Princess and a bunker buy-back hidden in the opening balance",
+    "summary": "The chief engineer’s case illustrates how an understated opening balance can make a short bunker delivery appear complete. CPIB reported a guilty finding in April 2014.",
+    "check": "Reconcile the last voyage’s closing inventory, engine consumption and pre-delivery readings before signing for a delivery. Preserve the original quantities and any corrections.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2014-04-16",
+        "url": "https://www.cpib.gov.sg/press-room/fuel-deal-sunk-sea/"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Paragraph 2, supply arrangement",
+        "fact": "The order was for 500 tonnes of marine fuel oil 380. The arrangement would return 200 tonnes to the supplier and leave 300 tonnes for delivery."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph 3, prior fuel and paperwork",
+        "fact": "CPIB reported that the opening quantity on board was understated and a bunker clerk produced false paperwork."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Paragraphs 4–5, result",
+        "fact": "The court found the chief engineer guilty of criminal breach of trust on 10 April 2014."
+      }
+    ],
+    "questions": [
+      {
+        "question": "How large was the proposed short delivery on Sakura Princess?",
+        "answer": "The difference was 200 tonnes, or 40% of the 500 tonnes ordered. The distinction between the order quantity and the actual transfer matters for settlement.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Can an accurate closing tank reading conceal a bunker shortfall?",
+        "answer": "Yes. If the initial stock figure is too low, the calculated increase can exceed the real delivery. Reconstruct both readings and account for consumption between them.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Who was the subject of the Sakura Princess guilty finding?",
+        "answer": "CPIB reported the outcome for the chief engineer. Any conclusion about another participant requires that participant’s own record.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "sg-vermont-buyback",
+    "path": "vermont-bunker-buyback-invoice-payments-and-licence",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal appeal",
+    "tags": [
+      "Bunker delivery notes",
+      "Quantity discrepancy",
+      "Counterparty authority",
+      "Commission review"
+    ],
+    "entities": [
+      "Vermont UM Bunkering"
+    ],
+    "title": "Two sets of payments in the Vermont bunker buy-back case",
+    "summary": "A Singapore appeal distinguished the sums billed to shipowners from a second deception over buy-back costs. A separate judgment recorded the date the bunker supply licence was revoked.",
+    "check": "Verify the supplier’s licence on the service date. Compare each invoice with measured delivery and examine any related credit, side payment or reimbursement under its own approval chain.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2017-11-16",
+        "url": "https://www.cpib.gov.sg/press-room/bunkering-company-and-staff-charged-cheating-and-disguising-benefits/"
+      },
+      {
+        "id": "ref-2",
+        "date": "2020-07-06",
+        "url": "https://www.elitigation.sg/gd/s/2020_SGHC_139"
+      },
+      {
+        "id": "ref-3",
+        "date": "2023-07-13",
+        "url": "https://www.elitigation.sg/gd/s/2023_SGHC_190"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Table of offences, company entry",
+        "fact": "CPIB described proposed charges alleging that invoiced marine fuel quantities exceeded actual deliveries."
+      },
+      {
+        "ref": "ref-2",
+        "id": "point-2",
+        "locator": "[2020] SGHC 139, paragraph 19",
+        "fact": "The court recorded revocation of Vermont’s bunker supply licence with effect from 27 April 2016."
+      },
+      {
+        "ref": "ref-3",
+        "id": "point-3",
+        "locator": "[2023] SGHC 190, paragraphs 3–4",
+        "fact": "The court described the cargo officer’s involvement in 52 buy-back transactions over about two years."
+      },
+      {
+        "ref": "ref-3",
+        "id": "point-4",
+        "locator": "Paragraphs 5–6, separate charges",
+        "fact": "The second deception described in the judgment involved inflated internal reports of buy-back cost and quantity."
+      },
+      {
+        "ref": "ref-3",
+        "id": "point-5",
+        "locator": "Paragraph 67, conclusion",
+        "fact": "The High Court substituted an aggregate term of 80 months for the cargo officer."
+      }
+    ],
+    "questions": [
+      {
+        "question": "How should I test a suspected inflated bunker invoice?",
+        "answer": "Start with the delivered quantity for that vessel and transfer. Reconcile the invoice to physical records before checking price or payment terms.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Why check a Singapore bunker supplier’s licence separately from its company registration?",
+        "answer": "The Vermont judgment records a specific revocation date. Verify the licence, activity and legal entity for the date of supply even when a company record is available.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Should I investigate earlier fuel deliveries after finding one buy-back anomaly?",
+        "answer": "Compare transfers involving the same staff and vessels over time. The appeal illustrates a repeated pattern that a single invoice check could miss.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Could a bunker supplier also lose money in a scheme affecting its customers?",
+        "answer": "The appeal concerned both customer overpayments and a separate deception affecting the supplier. Trace the disbursement and its claimed purpose as well as the customer invoice.",
+        "evidence": "point-4"
+      },
+      {
+        "question": "Does the sentence in the Vermont appeal apply to the whole management team?",
+        "answer": "It concerns the respondent in that appeal. Record other defendants and corporate proceedings under their own dispositions.",
+        "evidence": "point-5"
+      }
+    ]
+  },
+  {
+    "event": "sg-ivory-2013",
+    "path": "ivory-front-splendor-fuel-quantity-survey",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal charges",
+    "tags": [
+      "Quantity discrepancy",
+      "Inspection independence",
+      "Invoice verification"
+    ],
+    "entities": [
+      "MT Ivory",
+      "MT Front Splendor"
+    ],
+    "title": "MT Ivory and a disputed bunker delivery recorded to three decimal places",
+    "summary": "CPIB described a suspected short delivery from MT Ivory and alleged separate payments to those involved in accepting and verifying the delivery.",
+    "check": "Compare barge outturn against vessel intake and confirm the initials, role and measurement method behind each signature. Resolve spelling variants with the vessel identifier.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2013-05-15",
+        "url": "https://www.cpib.gov.sg/press-room/bunkering-deal-gone-awry/"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Paragraphs 2–3, operation",
+        "fact": "Singapore authorities investigated a transfer from the bunker barge MT Ivory to a receiving tanker."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph 3, declared tonnage",
+        "fact": "CPIB reported an alleged shortfall against 2,662.389 metric tonnes stated in the delivery records."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Paragraphs 5 and 7, alleged payments",
+        "fact": "The notice described allegations of a payment for accepting the short delivery and a separate payment for false verification."
+      }
+    ],
+    "questions": [
+      {
+        "question": "What two sets of records should I seek in a barge-to-ship shortage?",
+        "answer": "Obtain the supply barge’s outturn and the receiving ship’s intake measurements, using the same times and units for both.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Is a bunker delivery quantity quoted to three decimals reliable on its own?",
+        "answer": "No. The MT Ivory release describes a suspected shortage despite the precision of the stated figure. Check the measurement records and calculations behind it.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Why inspect payments to both ship staff and a surveyor?",
+        "answer": "The two roles control different records. Review each payment separately, including the service performed, who approved it and whether the recipient influenced acceptance.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "sg-bunker-nominations-2021",
+    "path": "bunker-nomination-rewards-and-supplier-selection",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal charges",
+    "tags": [
+      "Commission review",
+      "Intermediaries",
+      "Supplier nomination"
+    ],
+    "entities": [],
+    "title": "Singapore bunker nominations and alleged rewards for supplier selection",
+    "summary": "CPIB reported allegations concerning a trader’s nominations of a supplier and separate payments to others. The notice records charges against individuals.",
+    "check": "Retrieve quote comparisons, nomination approvals and payment records. Flag any personal incentive that coincides with a supplier substitution.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2021-10-19",
+        "url": "https://www.cpib.gov.sg/press-room/191021-charged-for/"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Opening and paragraph 1",
+        "fact": "A bunker trader and a director at a supplier were charged in Singapore on 19 October 2021."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph 2, alleged nomination payments",
+        "fact": "CPIB alleged that at least US$191,250 was linked to supplier nominations between June 2017 and August 2018."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Paragraph 3, payments to other parties",
+        "fact": "The notice separately alleged that the trader made payments to other individuals between July 2017 and September 2018."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a charge against a bunker trader establish a finding against the employer?",
+        "answer": "The notice names two individuals in different roles. Verify each organisation’s position independently before attributing misconduct to it.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "How can a buyer audit a pattern of repeated bunker supplier nominations?",
+        "answer": "Check the quote history against actual nominations over the same period. Identify overrides of lower bids and any related personal payments.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Should incoming and outgoing fees in a bunker inquiry be combined?",
+        "answer": "Keep separate timelines for what a trader allegedly received and what the trader allegedly paid. Distinguish parties, currencies and purposes before calculating exposure.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "sg-bunker-gratification-2022",
+    "path": "supplier-favouritism-and-promised-bunker-commissions",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal charges",
+    "tags": [
+      "Commission review",
+      "Intermediaries",
+      "Conflict of interest"
+    ],
+    "entities": [],
+    "title": "Alleged supplier payments and a separate promise to a bunker trader",
+    "summary": "A June 2022 Singapore notice distinguishes past payments from an alleged agreement to receive a further sum. This case concerns only the first matter described in that notice.",
+    "check": "Compare the list of vendors selected by the trader with tender invitations, approval records, declared interests and any promised future fees.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2022-06-08",
+        "url": "https://www.cpib.gov.sg/press-room/080622-three-charged/"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Opening paragraph and paragraph 2",
+        "fact": "CPIB announced two separate cases in one notice. Its first account concerned a trader and two supplier contacts."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph 2, 2016–2020",
+        "fact": "The first matter alleged receipts of about US$95,000 on several occasions between 2016 and 2020."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Paragraph 2, further agreement",
+        "fact": "The release separately alleged an agreement in 2020 to receive about US$15,000."
+      }
+    ],
+    "questions": [
+      {
+        "question": "How should I record separate bunker bribery cases published in one notice?",
+        "answer": "Separate each group of parties, dates and allegations. Keep the supplier-payment account distinct from the second matter in the same release.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Do several small supplier payments need to be reviewed together?",
+        "answer": "Aggregate the payments by recipient and supplier, then compare the dates with tender decisions. Preserve the individual payment evidence for each transaction.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Can I count a promised supplier commission as a payment already received?",
+        "answer": "Record promises, invoices and settled payments separately. The notice distinguishes an alleged agreement from the amounts allegedly received.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "us-kgta-2016",
+    "path": "kgta-oil-resale-contracts-guaranteed-returns",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Sentencing",
+    "tags": [
+      "Fake trading",
+      "Buyer verification",
+      "Advance payments"
+    ],
+    "entities": [
+      "KGTA Petroleum"
+    ],
+    "title": "KGTA Petroleum and the missing buyers behind a promised oil resale",
+    "summary": "Promoters claimed they could buy discounted oil and fuel and resell it to established buyers. US prosecutors reported that the supposed resale agreements were missing and described losses of approximately $17 million.",
+    "check": "Contact the claimed end buyer through a verified channel. Match a specific cargo, purchase obligation and payment due date to each claimed resale. Check where earlier distributions came from.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2016-07-15",
+        "url": "https://www.justice.gov/usao-ndoh/pr/three-northeast-ohio-plead-guilty-their-roles-17-million-investment-fraud"
+      },
+      {
+        "id": "ref-2",
+        "date": "2016-10-20",
+        "url": "https://www.justice.gov/usao-ndoh/pr/five-people-sentenced-prison-defrauding-investors-out-17-million"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Opening and plea descriptions",
+        "fact": "The July 2016 release reported three guilty pleas in the KGTA matter."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Paragraph on investment agreements and notes",
+        "fact": "The offer included claimed guaranteed payments of up to five percent a month."
+      },
+      {
+        "ref": "ref-2",
+        "id": "point-3",
+        "locator": "Paragraph on the absence of sales agreements",
+        "fact": "US prosecutors said the company lacked the oil and fuel sales agreements its pitch depended on."
+      },
+      {
+        "ref": "ref-2",
+        "id": "point-4",
+        "locator": "Proceeds and losses, final factual paragraphs",
+        "fact": "The October report distinguished about $31 million raised from about $17 million in losses to investors."
+      },
+      {
+        "ref": "ref-2",
+        "id": "point-5",
+        "locator": "Opening, sentencing",
+        "fact": "The October notice reported prison sentences for five people."
+      }
+    ],
+    "questions": [
+      {
+        "question": "How can I check whether an oil trading opportunity has a public fraud history?",
+        "answer": "Search for the legal entity and relevant principals. In the KGTA matter, distinguish the individual pleas in July from the later sentencing record.",
+        "evidence": "point-1",
+        "support": [
+          "point-5"
+        ],
+        "guide": {
+          "path": "/guides/fake-trading-company",
+          "zh": "如何查找一笔石油贸易机会是否涉及已有公开欺诈案件？"
+        }
+      },
+      {
+        "question": "Does a promissory note promising 5% per month verify an oil trade?",
+        "answer": "A note describes a promise to pay. Ask for evidence of the buyer’s obligation, transfer of title and settlement for each underlying shipment.",
+        "evidence": "point-2",
+        "guide": {
+          "path": "/guides/advance-fee-fraud",
+          "zh": "一张承诺月收益 5% 的本票能证明石油交易真实吗？"
+        }
+      },
+      {
+        "question": "What evidence should I request for a discounted fuel resale with a guaranteed buyer?",
+        "answer": "Independently verify the purchase commitment with the claimed buyer, including product, quantity, commercial terms and authority of the signatory.",
+        "evidence": "point-3",
+        "guide": {
+          "path": "/guides/fake-buyer",
+          "zh": "有人保证折价油品转卖后有固定收益，应该索要哪些买方证据？"
+        }
+      },
+      {
+        "question": "Why do the KGTA reports refer to both $31 million and $17 million?",
+        "answer": "The larger figure describes funds obtained. The smaller figure is the reported investor loss. Record the two separately to avoid double counting.",
+        "evidence": "point-4"
+      },
+      {
+        "question": "Do the July pleas and October sentences in KGTA describe two unrelated oil frauds?",
+        "answer": "Both reports concern KGTA. Associate each procedural step with the correct people while retaining one record for the trading scheme.",
+        "evidence": "point-5",
+        "support": [
+          "point-1"
+        ]
+      }
+    ]
+  },
+  {
+    "event": "us-iran-brokerage-2025",
+    "path": "oil-brokerage-origin-documents-iran-us-appeal",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Criminal appeal",
+    "tags": [
+      "Cargo origin",
+      "Sanctions history",
+      "Intermediaries",
+      "Payment diversion"
+    ],
+    "entities": [],
+    "title": "An attempted oil sale, origin documents and an appeal over the brokerage",
+    "summary": "The US Justice Department described an effort to conceal Iranian oil origin in a proposed sale to buyers in China. The Third Circuit later affirmed the judgments against the two appellants.",
+    "check": "Compare the stated origin with independently obtained loading evidence. Reconcile the contract party, broker, receiving bank and named beneficiary. Establish what happened before describing a shipment as delivered.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2024-06-11",
+        "url": "https://www.justice.gov/archives/opa/pr/texas-men-sentenced-conspiracy-sell-sanctioned-iranian-petroleum-china"
+      },
+      {
+        "id": "ref-2",
+        "date": "2025-11-19",
+        "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ca3-24-02111/pdf/USCOURTS-ca3-24-02111-0.pdf"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Opening two paragraphs, origin and buyers",
+        "fact": "The US account concerned a plan to conceal Iranian oil origin for a sale to buyers in China from July 2019 to February 2020."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Third paragraph, documentation and payments",
+        "fact": "The documented discussions addressed contracts, shipping arrangements and accounts for the proposed sale proceeds."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Opening, sentencing",
+        "fact": "The June 2024 announcement reported two prison terms of 45 months following trial."
+      },
+      {
+        "ref": "ref-2",
+        "id": "point-4",
+        "locator": "Opinion filed 19 November 2025, page 2",
+        "fact": "The US Court of Appeals for the Third Circuit affirmed the district court judgments."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a broker’s certificate settle a dispute about crude oil origin?",
+        "answer": "Verify the loading location and chain of custody independently. Compare dates, parcels and transport records with the origin in the contract.",
+        "evidence": "point-1",
+        "guide": {
+          "path": "/guides/oil-trade-screening",
+          "zh": "仅凭经纪人的证书能解决原油产地争议吗？"
+        }
+      },
+      {
+        "question": "Why check payment instructions alongside an oil cargo’s declared origin?",
+        "answer": "The payment chain can expose parties missing from the cargo documents. Identify the beneficiary and reconcile its role with the sale and brokerage agreements.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Does the sentencing release establish that the proposed oil cargo was delivered?",
+        "answer": "The release describes an attempted transaction. Establish any actual movement separately through loading and discharge records.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Which document should I check for the appeal outcome in the Wang and Lane oil transaction case?",
+        "answer": "The Third Circuit opinion dated 19 November 2025 addresses both appellants and affirms the district court judgments. Preserve the earlier sentencing notice with the appeal.",
+        "evidence": "point-4",
+        "support": [
+          "point-3"
+        ]
+      }
+    ]
+  },
+  {
+    "event": "us-iowa-oil-futures-2019",
+    "path": "crude-futures-trader-fake-track-record",
+    "region": "United States",
+    "product": "Crude oil",
+    "stage": "Guilty plea",
+    "tags": [
+      "Fake trading",
+      "Broker verification",
+      "Account access"
+    ],
+    "entities": [],
+    "title": "A crude oil futures pitch built on a false trading history",
+    "summary": "A trader admitted misrepresenting his experience and the funds he managed when soliciting investors. The Justice Department’s release records a guilty plea involving crude oil futures.",
+    "check": "Verify the intermediary’s legal identity and registration independently. Seek broker-issued performance records and use the broker’s formal account-authority process. Keep personal login credentials private.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2019-11-25",
+        "url": "https://www.justice.gov/archives/opa/pr/iowa-man-pleads-guilty-fraud-charge-role-crude-oil-futures-trading-scheme"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "Opening and plea description",
+        "fact": "The November 2019 announcement concerned a wire fraud plea in a crude oil futures scheme."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "Admissions on solicitation",
+        "fact": "The trader admitted overstating his experience and falsely claiming to manage millions for investors."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "Admissions on trading accounts",
+        "fact": "The account holders shared login credentials under a proposed profit split."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "Admissions on losses",
+        "fact": "The plea account put the number of victims at about 40 and losses above $550,000."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Is an offer to trade crude oil futures evidence that physical oil is in storage?",
+        "answer": "A futures account concerns financial positions. Physical inventory requires separate custody, quantity and release records from the storage operator.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "How do I verify a crude oil trader claiming to manage millions?",
+        "answer": "Ask for a verifiable broker relationship and independently issued statements. Check that the person, account type and reporting period match the claim.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Should I send my login to a crude oil trader offering to split the profits?",
+        "answer": "Keep the credentials private. Ask the regulated broker what formal authority is available and how to revoke it before granting access.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "How should I record the scope of losses in the Iowa futures plea?",
+        "answer": "The announcement gives an approximate headcount and a lower bound for losses. Preserve both qualifications in a screening note.",
+        "evidence": "point-4"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-2025-8715",
+    "path": "delta-western-diesel-importer-registration-vs-fuel-registration",
+    "region": "United States",
+    "product": "Diesel",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Importer verification",
+      "Release controls"
+    ],
+    "entities": [
+      "Delta Western, LLC"
+    ],
+    "title": "Delta Western and three checks before releasing imported fuel",
+    "summary": "The US EPA described separate questions about fuel registration, the importer’s registration and testing before distribution. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Build a release file linking product registration, the named importer and the batch test to the shipment. Check that the test time precedes release and that the terminal confirms the same lot.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2026-05-19",
+        "url": "https://www.epa.gov/system/files/documents/2026-06/deltawesternllc.pdf",
+        "sha256": "79163a447d3b2be1ac596131c4cee4b48fcfc564b33600a3ac5f1256ce752fa9"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-2025-8715 · Paragraph 34",
+        "fact": "EPA alleged that the gasoline and diesel in question had been imported without prior fuel registration."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-2025-8715 · Paragraph 35",
+        "fact": "A second allegation concerned registration of Delta Western as an importer."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-2025-8715 · Paragraph 36",
+        "fact": "EPA alleged that fuel was made available for distribution before the relevant sampling and testing."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "CAA-HQ-2025-8715 · Terms of agreement, PDF page 12",
+        "fact": "The respondent neither admitted nor denied the alleged legal violations."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a registered importer automatically establish that a diesel product is registered?",
+        "answer": "No. Identify the exact product and check its record. The Delta Western order treats product registration as a separate issue from the status of the importer.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Whose registration matters if the seller uses another company to import fuel?",
+        "answer": "Identify the party actually acting as importer and match its legal identity to the entry records. The seller and importer may perform different roles.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "How should I check an inspection certificate issued after terminal release?",
+        "answer": "Obtain the sampling and test timestamps as well as the certificate issue date. Reconcile them with discharge, release and dispatch records before concluding that testing occurred too late.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Would the Delta Western settlement prove that an individual tanker cargo was off specification?",
+        "answer": "The settlement describes registration and testing allegations. A conclusion about a specific cargo requires the corresponding analytical results.",
+        "evidence": "point-4"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-2025-8714",
+    "path": "cargill-iowa-falls-biodiesel-sulfur-method",
+    "region": "United States",
+    "product": "Biodiesel",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Test method",
+      "Inspection reports"
+    ],
+    "entities": [
+      "Cargill, Incorporated"
+    ],
+    "title": "Iowa Falls biodiesel and the method behind a sulfur result",
+    "summary": "The Cargill agreement records a distinction between the sulfur result supplied to EPA and qualification of the analytical method. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Ask the laboratory to identify the test method, scope of qualification and dates it applied. Compare these with the sample reference, product matrix and contract specification.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2026-07-30",
+        "url": "https://www.epa.gov/system/files/documents/2026-08/cargillinc.pdf",
+        "sha256": "a9ecf492c0c74042ab7c21bf3a45a5105e6fad839ddfee2c2584a69d6f077d2c"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-2025-8714 · Paragraph 22",
+        "fact": "For the period from 1 March to 7 November 2023, the agreement identifies ASTM D4951 as the sole sulfur method used at Iowa Falls."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-2025-8714 · Paragraph 22, reported result",
+        "fact": "The company supplied data indicating that the sulfur concentration did not exceed 15 ppm during that interval."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-2025-8714 · Paragraphs 24–25",
+        "fact": "EPA alleged use of an unqualified sulfur method during ten months of 2023 and three months of 2024."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "CAA-2025-8714 · Paragraph 29",
+        "fact": "The agreement specifies a $203,555 civil penalty."
+      }
+    ],
+    "questions": [
+      {
+        "question": "What should I ask for when a biodiesel report cites ASTM D4951?",
+        "answer": "Confirm the method version, its qualification for the particular fuel and the period of use. A method name alone cannot establish all three.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Does an EPA dispute about this biodiesel test method establish that the sulfur level exceeded 15 ppm?",
+        "answer": "The agreement records data indicating levels within that figure. The qualification of the method was a separate issue.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Should I reject every historical certificate from a laboratory after a method dispute?",
+        "answer": "Identify the affected periods and procedures. Compare the individual certificate with the laboratory’s method history and seek confirmation for that batch.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Does the $203,555 amount represent the value of bad biodiesel?",
+        "answer": "No. It is the civil penalty agreed in this proceeding. It gives no valuation of any particular cargo.",
+        "evidence": "point-4"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-2024-8457",
+    "path": "cape-cod-biofuels-temperature-volume-rin-review",
+    "region": "United States",
+    "product": "Biodiesel",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Fuel credits",
+      "Quantity discrepancy",
+      "Sample custody"
+    ],
+    "entities": [
+      "Cape Cod Biofuels, Inc."
+    ],
+    "title": "Cape Cod Biofuels and the temperature basis behind a volume claim",
+    "summary": "EPA addressed temperature correction, credit generation and sulfur sampling in the same biodiesel proceeding. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Reconcile gross and standard volumes before comparing invoices with credit records. Check the temperature basis, batch sampling frequency and calculation log.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2026-11-19",
+        "url": "https://www.epa.gov/system/files/documents/2026-11/capcodbiofuelsinc.pdf",
+        "sha256": "2200f968a8a5606b33cf5cb5f5ba2c061adb50fbd2b21025049c3c33693f2d05"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-2024-8457 · Paragraph 38, volume",
+        "fact": "EPA alleged that the company did not adjust batch volumes to 60 °F for the 2019–2023 compliance years."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-2024-8457 · Paragraph 38, credits",
+        "fact": "The agency linked its temperature-adjustment allegation to 19,450 allegedly invalid D4 renewable fuel credits."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-2024-8457 · Paragraphs 39–40",
+        "fact": "EPA also raised sulfur sampling and batch uniformity allegations for 1 January 2021 through 1 July 2024."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "CAA-2024-8457 · Paragraphs 41 and 45",
+        "fact": "The company agreed to a $30,000 penalty without admitting or denying the alleged violations."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Why can two reports of the same biodiesel volume differ?",
+        "answer": "A measured volume and a volume adjusted to a reference temperature can differ. Verify the basis and conversion used before treating the difference as a shortage.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "How can a volume discrepancy affect a fuel credit claim?",
+        "answer": "Recalculate the credit quantity from the eligible volume and compare it with the generation record. This allegation concerned the input to the credit calculation.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Does a single sulfur analysis cover every batch released over a month?",
+        "answer": "Check the individual batch identifiers and evidence of uniformity. The separate allegations in this case concerned both sampling coverage and batch homogeneity.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Should a $30,000 fuel settlement be recorded as an admission?",
+        "answer": "Record the agreed amount and the admission language separately. In this agreement the company neither admitted nor denied the alleged violations.",
+        "evidence": "point-4"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-2024-8445",
+    "path": "rodeo-diesel-homogeneity-and-presumed-sulfur",
+    "region": "United States",
+    "product": "Diesel",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Sampling scope",
+      "Test method"
+    ],
+    "entities": [
+      "Phillips 66 Company"
+    ],
+    "title": "Rodeo diesel and the difference between measured and presumed sulfur",
+    "summary": "EPA’s agreement with Phillips 66 addressed proof of batch uniformity and a value used in regulatory reporting. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Obtain the underlying measurements and the mixing or sampling record. Label values taken from reporting conventions separately from laboratory measurements.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2025-01-03",
+        "url": "https://www.epa.gov/system/files/documents/2025-03/phillips66cafo-25.pdf",
+        "sha256": "99d204c5960172cda52d64326a753cc57ff5f0f78ce04ebd0e929cb06ba82c4e"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-2024-8445 · Paragraph 23",
+        "fact": "EPA questioned whether diesel batches at Rodeo were shown to be homogeneous in 2021, 2022 and two months of 2023."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-2024-8445 · Paragraph 24",
+        "fact": "The reporting allegation involved a presumed sulfur value of 1,000 ppm for affected ultra-low sulfur diesel batches."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-2024-8445 · Paragraph 29",
+        "fact": "The settlement specifies a civil penalty of $292,595."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Why verify mixing before trusting one diesel sample?",
+        "answer": "A sample can represent the point where it was drawn without representing the whole batch. Ask for evidence of mixing and the locations of the samples.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Does the 1,000 ppm figure in the Rodeo case describe a measured sulfur result?",
+        "answer": "It is identified as a presumed value for reporting. Obtain the actual laboratory result before using a number from a regulatory filing to assess quality.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Can the penalty in the Rodeo proceeding be used to calculate a buyer’s loss?",
+        "answer": "The agreement states a civil penalty. Any buyer’s loss would require separate evidence of a purchase, quality difference and contractual remedy.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-2024-8458",
+    "path": "whiting-ulsd-sulfur-composite-sample",
+    "region": "United States",
+    "product": "Diesel",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Sample custody",
+      "Sulfur specification"
+    ],
+    "entities": [
+      "BP Products North America, Inc."
+    ],
+    "title": "Whiting ultra-low sulfur diesel and a composite sample result",
+    "summary": "EPA’s agreement with BP Products North America covered multiple products and measurements. A sulfur result for diesel and a benzene average for gasoline require different interpretation. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Trace the composite sample back to its underlying draws and batch. Keep the gasoline averaging period separate from diesel lot testing.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2025-01-21",
+        "url": "https://www.epa.gov/system/files/documents/2025-03/bpproductsnorthamericainccafo-25.pdf",
+        "sha256": "e7ad7952e9fc7494242a7de1d4a51ff7d81ef20ce5b64cec72eb2be9dbcb69e2"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-2024-8458 · Paragraph 35",
+        "fact": "EPA’s diesel allegation concerned 1,092,252 gallons at Whiting and a composite sulfur result of 94.6 ppm against a cited 15 ppm limit."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-2024-8458 · Paragraph 36",
+        "fact": "Another allegation in the same agreement concerned gasoline with an annual average benzene figure of 1.41% by volume."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-2024-8458 · Terms of agreement, PDF page 12 and paragraph 43",
+        "fact": "The company agreed to a $1,023,690 civil penalty without admitting or denying the alleged violations."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Does a 94.6 ppm composite result identify the sulfur content of every tank?",
+        "answer": "A composite result concerns the sample as prepared. Ask which draws and batches contributed to it before assigning that number to a particular tank or shipment.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Can I compare the 1.41% and 94.6 ppm figures in the same EPA agreement?",
+        "answer": "They refer to different analytes, products and measurement periods. Record diesel sulfur data and gasoline benzene data on separate lines.",
+        "evidence": "point-2",
+        "support": [
+          "point-1"
+        ]
+      },
+      {
+        "question": "How much of the BP settlement should I allocate to a particular diesel purchase?",
+        "answer": "The cited amount covers the proceeding. Do not attribute the entire amount to one batch or use it as the purchase value.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-2023-8425",
+    "path": "suncor-east-west-refinery-gasoline-specifications",
+    "region": "United States",
+    "product": "Gasoline",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Product identity",
+      "Facility verification"
+    ],
+    "entities": [
+      "Suncor Energy (U.S.A.) Inc."
+    ],
+    "title": "Two refinery locations and two gasoline specifications in a revised order",
+    "summary": "Suncor’s revised EPA order distinguishes East Refinery benzene figures from West Refinery summer gasoline volatility. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "First match the refinery and date. Record which property the analysis measures and which location, product grade and time window the specification covers.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2023-09-06",
+        "url": "https://www.epa.gov/system/files/documents/2023-09/suncorenergyusainc-revisedcafo.pdf",
+        "sha256": "88c988340d3217c47090ca8ff0c48419b528804ad2c1ea365860cb0cefc09066"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-2023-8425 · Revised final order, page 1",
+        "fact": "The revised Suncor order states an effective date of 6 September 2023."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-2023-8425 · Paragraph 31",
+        "fact": "The East Refinery allegation concerned 32,101,398 gallons of gasoline and an average benzene figure above 1.30% by volume."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-2023-8425 · Paragraph 32",
+        "fact": "The West Refinery allegation concerned 1,162,762 gallons of summer gasoline and a cited Reid vapor pressure limit of 7.8 psi."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "CAA-HQ-2023-8425 · Paragraph 36",
+        "fact": "The consent agreement specifies a civil penalty of $160,660."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Which date should I retain when a revised fuel order replaces an earlier document?",
+        "answer": "Keep the original filing and the revision history. For this revised order, use the stated 6 September 2023 effective date when identifying the applicable version.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Is the East Refinery benzene issue a measurement of one shipment?",
+        "answer": "The cited allegation concerns an average. Identify its reporting period and request the batch-specific analysis separately.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Why ask for a delivery area when checking summer gasoline volatility?",
+        "answer": "The order discusses a seasonal volatility standard for specific locations. Verify the destination, supply dates and applicable specification before comparing the result.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Can I use a shared penalty to rank the severity of two refinery issues?",
+        "answer": "Keep the $160,660 agreement amount at the case level unless the order allocates it. Compare each allegation with the evidence for the affected facility.",
+        "evidence": "point-4"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-2021-8410",
+    "path": "chevron-gasoline-vapor-pressure-batches",
+    "region": "United States",
+    "product": "Gasoline",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Batch identity",
+      "Vapor pressure"
+    ],
+    "entities": [
+      "Chevron U.S.A. Inc."
+    ],
+    "title": "Reid vapor pressure and the risk of joining the wrong gasoline batches",
+    "summary": "The Chevron consent agreement records distinct batch numbers and vapor pressure measurements. A small difference in results can disappear when reports are rounded. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Check the unrounded laboratory result, test units, date, destination and batch reference against the delivery documents. Keep the original test precision in the audit file.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2021-09-20",
+        "url": "https://www.epa.gov/system/files/documents/2021-09/chevronusainc.pdf",
+        "sha256": "87d5609df2ff9099f6854e522128024593973a0b93f1d115c97424490509ce2b"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-2021-8410 · Paragraph 39",
+        "fact": "EPA described batch 228 with a Reid vapor pressure of 9.07 psi and an introduction date of 11 August 2015."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-2021-8410 · Paragraph 40",
+        "fact": "A separate allegation identified batch 19-075 with a reading of 9.12 psi."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-2021-8410 · Paragraph 47",
+        "fact": "The company agreed to a $647,988 civil penalty in the proceeding."
+      }
+    ],
+    "questions": [
+      {
+        "question": "What date matters alongside a gasoline volatility test?",
+        "answer": "Record when the fuel entered commerce as well as when it was sampled. For batch 228 the EPA allegation refers to 11 August 2015.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Are 9.07 psi and 9.12 psi conflicting reports for the same Chevron batch?",
+        "answer": "The agreement assigns the readings to different batches. Match batch 228 and batch 19-075 separately before investigating a discrepancy.",
+        "evidence": "point-2",
+        "support": [
+          "point-1"
+        ]
+      },
+      {
+        "question": "Is the amount in the Chevron fuel agreement a per-batch fine?",
+        "answer": "The agreement gives a case-level civil penalty. A per-batch allocation needs an express breakdown.",
+        "evidence": "point-3"
+      }
+    ]
+  },
+  {
+    "event": "us-epa-caa-hq-21-8418",
+    "path": "bradford-cbob-benzene-average-and-lot-quality",
+    "region": "United States",
+    "product": "Gasoline",
+    "stage": "Regulatory settlement",
+    "tags": [
+      "Quality checks",
+      "Facility verification",
+      "Product identity"
+    ],
+    "entities": [
+      "American Refining Group Inc."
+    ],
+    "title": "A Bradford gasoline blendstock average and the limits of a refinery record",
+    "summary": "A US consent agreement records the refinery, reported blendstock volume and an averaging interval spanning two calendar years. The consent agreement distinguishes stipulated facts from alleged violations.",
+    "check": "Check the facility identifier on the producer’s record, distinguish blendstock from finished gasoline and confirm the window covered by each reported value.",
+    "sources": [
+      {
+        "id": "ref-1",
+        "date": "2021-09-28",
+        "url": "https://www.epa.gov/system/files/documents/2021-09/americanrefininggroupinc.pdf",
+        "sha256": "ace0f473c21e0ddadfbc712dee05cee8f4bbffb268ca73fd6c87701521b7b376"
+      }
+    ],
+    "facts": [
+      {
+        "ref": "ref-1",
+        "id": "point-1",
+        "locator": "CAA-HQ-21-8418 · Paragraph 25, facility and dates",
+        "fact": "The reported interval for the Bradford, Pennsylvania refinery (07726) ran from 1 July 2016 to 31 December 2017."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-2",
+        "locator": "CAA-HQ-21-8418 · Paragraph 25, reported volume and average",
+        "fact": "American Refining Group reported 43,236,309 gallons of CBOB and an average benzene concentration of 1.36% by volume."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-3",
+        "locator": "CAA-HQ-21-8418 · Paragraph 26",
+        "fact": "The agency’s allegation compared the reported average with a 1.30% maximum average for the period."
+      },
+      {
+        "ref": "ref-1",
+        "id": "point-4",
+        "locator": "CAA-HQ-21-8418 · Paragraph 30",
+        "fact": "The 2021 agreement specifies a $220,000 civil penalty."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Is the Bradford gasoline reporting period the same as calendar year 2017?",
+        "answer": "No. It began in July 2016 and ended in December 2017. Align the comparison window before reconciling totals.",
+        "evidence": "point-1"
+      },
+      {
+        "question": "Could the reported 43 million gallons be offered as stock available today?",
+        "answer": "The record gives production over the stated interval. A live inventory claim requires current custody records, withdrawals and release rights.",
+        "evidence": "point-2"
+      },
+      {
+        "question": "Can a refinery-wide average replace a gasoline certificate of analysis?",
+        "answer": "The reported average concerns an entire period. A buyer needs the test and sampling records tied to the actual parcel.",
+        "evidence": "point-3"
+      },
+      {
+        "question": "Does the 2021 agreement date tell me when the Bradford blendstock was produced?",
+        "answer": "No. The agreement records an earlier production period. Track the event, the test period and the regulatory decision separately.",
+        "evidence": "point-4",
+        "support": [
+          "point-1"
+        ]
+      }
+    ]
+  },
+  {
+    "event": "sg-bp-bunker-appeal",
+    "path": "singapore-bunker-counterparty-selection-appeal",
+    "region": "Singapore",
+    "product": "Fuel oil",
+    "stage": "Criminal appeal",
+    "tags": [
+      "Bunker supply",
+      "Counterparty selection",
+      "Agent payments"
+    ],
+    "entities": [
+      "BP Singapore Pte Ltd",
+      "Pacific Prime Trading Pte Ltd"
+    ],
+    "title": "Supplier selection in the Chang and Koh marine fuels appeal",
+    "summary": "A Singapore case links a marine fuels trading relationship to payments between two individuals. The High Court retained 19 convictions for each appellant, set aside the twentieth and changed both sentences.",
+    "check": "Check who proposed the counterparty, who could approve the price and whether any payment was connected to that decision. Attribute the criminal findings to the named defendants.",
+    "sources": [
+      {
+        "id": "news",
+        "date": "2021-05-11",
+        "url": "https://www.cpib.gov.sg/press-room/former-bp-employee-and-bunker-supplier-jailed-corruption/"
+      },
+      {
+        "id": "appeal",
+        "date": "2023-08-17",
+        "url": "https://www.elitigation.sg/gd/s/2023_SGHC_225"
+      }
+    ],
+    "facts": [
+      {
+        "id": "nomination",
+        "ref": "news",
+        "locator": "paragraph 2, counterparty introduction",
+        "fact": "Singapore CPIB reported the trial finding that Chang proposed setting up Pacific Prime Trading as a BP trading counterparty under a payment arrangement."
+      },
+      {
+        "id": "authority",
+        "ref": "appeal",
+        "locator": "paragraph 10, delegation of authority",
+        "fact": "The court identified when Chang could select customers for BP and when he obtained power to commit to sales terms including prices."
+      },
+      {
+        "id": "outcome",
+        "ref": "appeal",
+        "locator": "paragraphs 3 to 5, convictions on appeal",
+        "fact": "Each appellant lost the challenge to the first 19 convictions and succeeded on the twentieth, which concerned an agreement linked to a preschool business."
+      },
+      {
+        "id": "sentence",
+        "ref": "appeal",
+        "locator": "paragraphs 4 and 5, change of sentences",
+        "fact": "The High Court increased each appellant’s aggregate sentence from 54 months to 80 months on the remaining charges."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Why check who introduced an otherwise registered bunker trading firm?",
+        "answer": "In this case the introduction itself was part of the arrangement described at trial. Obtain the onboarding proposal, the list of competing offers and the introducer’s conflict declaration.",
+        "evidence": "nomination"
+      },
+      {
+        "question": "Which two approval rights should I separate in a marine fuel sales audit?",
+        "answer": "Customer selection and price approval were distinct powers in the court chronology. Check when each was delegated, then identify which person exercised each power on the offer date.",
+        "evidence": "authority"
+      },
+      {
+        "question": "Did the Singapore marine fuel appeal clear both traders of all the charges?",
+        "answer": "No. The High Court allowed the appeals on charge 20 and upheld the first 19 convictions for each man. Keep the disposition of the separate agreement distinct from the payment findings.",
+        "evidence": "outcome"
+      },
+      {
+        "question": "Why do different prison terms appear in records of the Chang and Koh bunker case?",
+        "answer": "The 54-month terms came from the trial. On the prosecution’s sentencing appeal, the court imposed 80 months for each appellant, even though the twentieth convictions were set aside.",
+        "evidence": "sentence",
+        "support": [
+          "outcome"
+        ]
+      }
+    ]
+  },
+  {
+    "event": "cy-eppo-prometheus",
+    "path": "cyprus-lng-terminal-contract-and-operating-status",
+    "region": "Cyprus / Greece",
+    "product": "LNG",
+    "stage": "Investigation",
+    "tags": [
+      "Terminal capacity",
+      "Procurement",
+      "Project status"
+    ],
+    "entities": [
+      "Prometheus"
+    ],
+    "title": "Cyprus LNG import terminal and the gap between a contract and a working berth",
+    "summary": "The European Public Prosecutor’s Office opened an investigation into the procurement and execution of an LNG terminal contract. A later update described the original contract as terminated before completion. The investigation remained open.",
+    "check": "For a delivery offer, verify the facility’s commissioning record, current operator, capacity booking and berth acceptance directly. Avoid attributing criminal responsibility on the basis of searches or an arrest.",
+    "sources": [
+      {
+        "id": "opening",
+        "date": "2024-07-25",
+        "url": "https://www.eppo.europa.eu/media/news/cyprus-eppo-investigates-project-liquefied-natural-gas-import-terminal-2024-07-25_en"
+      },
+      {
+        "id": "update",
+        "date": "2026-12-03",
+        "url": "https://www.eppo.europa.eu/media/news/investigation-prometheus-one-arrest-and-searches-cyprus-and-greece-probe-project-liquefied-natural-2026-12-03_en"
+      }
+    ],
+    "facts": [
+      {
+        "id": "scope",
+        "ref": "opening",
+        "locator": "opening and Audit Office report",
+        "fact": "EPPO described a probe into procurement and contract performance following a Cyprus Audit Office report published in January 2024."
+      },
+      {
+        "id": "funding",
+        "ref": "update",
+        "locator": "project cost and funding paragraph",
+        "fact": "EPPO gave a project cost of €542 million, including about €101 million from the Connecting Europe Facility, and separately described a €150 million EIB loan."
+      },
+      {
+        "id": "construction",
+        "ref": "update",
+        "locator": "paragraph on the 2019 construction award",
+        "fact": "The 2026 notice reports that the contract awarded in 2019 had been terminated before completion by the time the investigation began."
+      },
+      {
+        "id": "status",
+        "ref": "update",
+        "locator": "opening and closing paragraphs",
+        "fact": "EPPO reported searches in Cyprus and Greece and one arrest in Cyprus. Its December update expressly described an ongoing investigation."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Did the initial Cyprus LNG terminal investigation concern the quality of a cargo?",
+        "answer": "The announced scope concerned the public contract and its execution. A cargo quality dispute calls for the agreed specification, sample custody and independent laboratory results.",
+        "evidence": "scope"
+      },
+      {
+        "question": "Is the €542 million in the Cyprus terminal notice an assessed fraud loss?",
+        "answer": "It is a project cost. The notice also identifies a funding contribution and a loan. Those figures describe different financial concepts and do not quantify a proven fraud loss.",
+        "evidence": "funding"
+      },
+      {
+        "question": "Does the Cyprus terminal construction award establish an LNG unloading slot?",
+        "answer": "No. EPPO said the original contract ended before completion. Check later commissioning records and obtain a dated berth confirmation from the operator for the specific vessel.",
+        "evidence": "construction",
+        "guide": {
+          "path": "/guides/tank-storage-spoofing-2026-12",
+          "zh": "LNG 接收站的建设合同能证明已经有卸货窗口吗？"
+        }
+      },
+      {
+        "question": "Can I treat the Prometheus arrest notice as a judgment against the terminal operator?",
+        "answer": "No. The December 2026 release describes an investigation, searches and an arrest. It does not establish the guilt of the operator or any person. Check for subsequent judicial decisions.",
+        "evidence": "status"
+      }
+    ]
+  },
+  {
+    "event": "us-md-cleangreen-2013",
+    "path": "clean-green-fuel-credits-without-biodiesel-production",
+    "region": "United States",
+    "product": "Biodiesel",
+    "stage": "Sentencing",
+    "tags": [
+      "Renewable fuel credits",
+      "Production capacity"
+    ],
+    "entities": [
+      "Clean Green Fuel"
+    ],
+    "title": "Clean Green Fuel and renewable credits without a production site",
+    "summary": "US prosecutors recorded a sale of renewable fuel credits unsupported by biodiesel output. The inspection history provides a way to test whether the claimed facility and production records exist.",
+    "check": "Match each credit to its production period, physical plant, feedstock intake and dispatch records. Verify whether the issues identified in the case affect the particular credit offered.",
+    "sources": [
+      {
+        "id": "notice",
+        "date": "2013-02-22",
+        "url": "https://www.justice.gov/usao-md/pr/owner-clean-green-fuel-sentenced-over-12-years-scheme-violate-epa-regulations-and-sell-9"
+      }
+    ],
+    "facts": [
+      {
+        "id": "quantity",
+        "ref": "notice",
+        "locator": "sales between March 2009 and December 2010",
+        "fact": "The US DOJ described over 35 million renewable identification numbers sold against 23 million gallons of claimed biodiesel. Clean Green Fuel produced no fuel."
+      },
+      {
+        "id": "inspection",
+        "ref": "notice",
+        "locator": "July 2010 EPA site visit",
+        "fact": "According to the sentencing announcement, EPA inspectors were given neither a precise production site nor records supporting the claimed biodiesel output."
+      },
+      {
+        "id": "judgment",
+        "ref": "notice",
+        "locator": "opening, sentence and conviction date",
+        "fact": "The release reported a 151-month sentence for Rodney Hailey in February 2013 following a June 2012 conviction."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Is the number of RINs sold by Clean Green Fuel also the number of gallons produced?",
+        "answer": "No. The government distinguished the credit count from its represented gallon volume and found no actual output. Reconcile the fuel type and credit multiplier separately from plant production.",
+        "evidence": "quantity"
+      },
+      {
+        "question": "How could a biodiesel buyer check a supplier that provides a credit ledger but no plant address?",
+        "answer": "Ask for the physical plant address and a batch production record, then verify the site with an independent contact. Both forms of evidence were missing during the reported inspection.",
+        "evidence": "inspection",
+        "guide": {
+          "path": "/guides/fake-supplier",
+          "zh": "生物柴油供应商只提供信用凭证台账，买方怎么核验生产能力？"
+        }
+      },
+      {
+        "question": "Are the 2012 and 2013 Clean Green Fuel dates separate credit frauds?",
+        "answer": "The June 2012 event was the conviction. February 2013 was sentencing in the same matter. Preserve both procedural dates when checking an historical fuel credit.",
+        "evidence": "judgment"
+      }
+    ]
+  },
+  {
+    "event": "us-nj-fuel-routing-2021",
+    "path": "motor-fuel-delivery-route-new-jersey-delaware",
+    "region": "United States",
+    "product": "Petroleum",
+    "stage": "Guilty plea",
+    "tags": [
+      "Destination mismatch",
+      "Fuel tax",
+      "Price anomaly"
+    ],
+    "entities": [
+      "Sobolevsky"
+    ],
+    "title": "A motor fuel destination on paper and a different delivery after loading",
+    "summary": "A distributor’s president admitted taking part in a wire fraud conspiracy. The US account described deliveries to New Jersey when the supplier had been told the fuel was going to Delaware.",
+    "check": "Confirm the delivery location from dispatch instructions issued after pickup and from receiving records. Compare prices on a common delivered and tax-paid basis.",
+    "sources": [
+      {
+        "id": "plea",
+        "date": "2021-08-10",
+        "url": "https://www.justice.gov/usao-nj/pr/new-york-man-admits-conspiring-defraud-new-jersey-19-million-motor-fuel-tax"
+      }
+    ],
+    "facts": [
+      {
+        "id": "destination",
+        "ref": "plea",
+        "locator": "paragraph describing statements to the supplier",
+        "fact": "The supplier was told the motor fuel would go to Delaware stations. The plea account identifies New Jersey stations as the actual recipients."
+      },
+      {
+        "id": "dispatch",
+        "ref": "plea",
+        "locator": "driver directions after pickup",
+        "fact": "The account says drivers received instructions after collecting the fuel to deliver it to stations in New Jersey."
+      },
+      {
+        "id": "price",
+        "ref": "plea",
+        "locator": "station purchase price and tax impact",
+        "fact": "Prosecutors described lower purchase prices for participating stations and about $19 million in avoided New Jersey motor fuel taxes."
+      }
+    ],
+    "questions": [
+      {
+        "question": "Which destination should I compare with a fuel supplier’s tax calculation?",
+        "answer": "Trace the fuel to the receiving station. In the New Jersey plea, the stated destination differed from the actual one. Reconcile destination declarations with metered receipts.",
+        "evidence": "destination"
+      },
+      {
+        "question": "Can a loading ticket settle where a motor fuel truck ultimately delivered?",
+        "answer": "The route was directed after pickup in this case. Request the driver dispatch history, dated delivery receipt and receiving tank movement in addition to the loading ticket.",
+        "evidence": "dispatch"
+      },
+      {
+        "question": "Does a large motor fuel discount automatically point to a quality problem?",
+        "answer": "The explanation in this case concerned delivery destination and tax treatment. Check both against the invoice before attributing a low price to a different grade or adulteration.",
+        "evidence": "price"
+      }
+    ]
+  },
+  {
+    "event": "us-tn-pilot-rebates-2014",
+    "path": "pilot-flying-j-diesel-discount-reconciliation",
+    "region": "United States",
+    "product": "Diesel",
+    "stage": "Corporate agreement",
+    "tags": [
+      "Price reconciliation",
+      "Fuel discounts"
+    ],
+    "entities": [
+      "Pilot Travel Centers LLC",
+      "Pilot Flying J"
+    ],
+    "title": "Pilot Flying J and diesel discounts missing from customer accounts",
+    "summary": "The US Attorney’s Office announced a corporate criminal enforcement agreement covering withheld diesel discounts. The agreement concerned the company’s responsibility and distinguished compensation from a separate monetary penalty.",
+    "check": "For each pricing period, reconstruct eligible gallons, the applicable discount and the credit actually posted. Match the enforcement document to the company and review individual proceedings separately.",
+    "sources": [
+      {
+        "id": "company",
+        "date": "2014-07-14",
+        "url": "https://www.justice.gov/usao-edtn/pr/pilot-flying-j-enters-criminal-enforcement-agreement"
+      }
+    ],
+    "facts": [
+      {
+        "id": "discount",
+        "ref": "company",
+        "locator": "opening description of withheld discounts",
+        "fact": "The 2014 corporate agreement concerned diesel discounts deceptively withheld by employees from hundreds of customers."
+      },
+      {
+        "id": "restitution",
+        "ref": "company",
+        "locator": "paragraph on responsibility and restitution",
+        "fact": "Pilot accepted responsibility for employee conduct that caused customer losses above $56 million and agreed to full restitution."
+      },
+      {
+        "id": "penalty",
+        "ref": "company",
+        "locator": "headline and monetary penalty paragraph",
+        "fact": "The company agreed to a $92 million monetary penalty payable to the United States in addition to customer restitution."
+      }
+    ],
+    "questions": [
+      {
+        "question": "If a diesel invoice shows the correct pump price, could the customer still have been overcharged?",
+        "answer": "Yes. A discount due after invoicing can be withheld. Recalculate the amount owed from the contract and quantities, then match it to credits on the customer account.",
+        "evidence": "discount"
+      },
+      {
+        "question": "How should a fleet buyer use the aggregate loss in the Pilot agreement?",
+        "answer": "Use it as the government’s account of customer losses overall. The amount owed on one account depends on its own discount schedule, invoices and payments.",
+        "evidence": "restitution"
+      },
+      {
+        "question": "Did Pilot agree to distribute the $92 million penalty to diesel buyers?",
+        "answer": "The monetary penalty was payable to the United States. Customer restitution was a separate obligation. Do not use the penalty amount as a per-customer recovery estimate.",
+        "evidence": "penalty",
+        "support": [
+          "restitution"
+        ]
       }
     ]
   }

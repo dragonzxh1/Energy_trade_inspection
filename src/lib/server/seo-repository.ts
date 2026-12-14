@@ -23,6 +23,8 @@ export interface SeoFaqItem {
   question: string
   answer: string
   fact_index?: number
+  support_indexes?: number[]
+  guide?: { path: string, zh: string }
 }
 
 export interface LanguageVariants {
@@ -110,6 +112,8 @@ export interface ListSeoFilters {
   types?: SeoContent['content_type'][]
   published?: boolean
   year?: number
+  case_query?: string
+  case_group?: 'decisions' | 'ships' | 'gas'
   risk_type?: string
   entity?: string
   industry_focus?: string
@@ -264,7 +268,44 @@ export async function getSeoContentBySlug(slug: string): Promise<SeoContent | nu
   return result.rows[0] ? normalizeSeoRow(result.rows[0]) : null
 }
 
-export async function listSeoContent(filters: ListSeoFilters = {}): Promise<SeoContent[]> {
+// A guide may refer only to the exact reviewed, still-public revision.
+// Link to the real position in the FAQ array, never to a filtered ordinal.
+export async function listGuideExamples(path: string) {
+  const { rows } = await db.query<{ slug: string, question: string, zh: string, ordinal: number }>(`
+    SELECT s.slug, q.item->>'question' AS question, q.item->'guide'->>'zh' AS zh, q.n::int AS ordinal
+    FROM seo_content s
+    JOIN case_events e ON e.page_id=s.id AND e.slug=s.slug
+    JOIN case_revisions r ON r.event_key=e.event_key AND r.digest=s.source_file_hash AND r.state='published'
+    CROSS JOIN LATERAL jsonb_array_elements(
+      CASE WHEN jsonb_typeof(s.faq::jsonb)='array' THEN s.faq::jsonb ELSE '[]'::jsonb END
+    ) WITH ORDINALITY q(item,n)
+    WHERE s.published AND NOT s.internal_only AND s.content_type='case_study' AND s.review_status='published'
+      AND q.item->'guide'->>'path'=$1 AND coalesce(q.item->'guide'->>'zh','')<>''
+      AND q.item->>'question'=r.payload->'item'->'questions'->(q.n::int-1)->>'question'
+      AND q.item->'guide'=r.payload->'item'->'questions'->(q.n::int-1)->'guide'
+      AND jsonb_typeof(q.item->'fact_index')='number'
+    ORDER BY s.year DESC NULLS LAST,s.slug,q.n LIMIT 2
+  `, [path])
+  return rows
+}
+
+// Keep the main trading questions reachable when a large batch of historical records arrives.
+export async function listCaseQuestions() {
+  const topics = ['Fake trading', 'Tank storage', 'False documents', 'Payment diversion', 'EN590', 'Vessel identity']
+  const preferred = ['Buyer verification', 'Cargo verification', 'Invoice financing', 'Impersonation', 'Order confirmation', 'Sanctions']
+  const { rows } = await db.query<{ topic: string, slug: string, question: string }>(`
+    SELECT DISTINCT ON (risk_types[1]) risk_types[1] AS topic, slug, faq::jsonb->0->>'question' AS question
+    FROM seo_content
+    WHERE published AND NOT internal_only AND content_type='case_study' AND review_status='published'
+      AND risk_types[1] = ANY($1::text[]) AND coalesce(faq::jsonb->0->>'question', '') <> ''
+      AND jsonb_typeof(faq::jsonb->0->'fact_index') = 'number'
+    ORDER BY risk_types[1], ($2::text[])[array_position($1::text[],risk_types[1])] = ANY(risk_types) DESC,
+      (content_subtype='Ship specification') ASC NULLS LAST, year DESC NULLS LAST, slug ASC
+  `, [topics, preferred])
+  return rows.sort((a,b) => topics.indexOf(a.topic) - topics.indexOf(b.topic))
+}
+
+function seoWhere(filters: ListSeoFilters) {
   const conditions: string[] = []
   const values: unknown[] = []
   let paramIndex = 1
@@ -326,7 +367,35 @@ export async function listSeoContent(filters: ListSeoFilters = {}): Promise<SeoC
     values.push(filters.internal_only)
   }
 
+  if (filters.type === 'case_study') {
+    const groups = {
+      decisions: "COALESCE(content_subtype, '') NOT IN ('Ship specification', 'Trade authorization', 'Authorization change')",
+      ships: "content_subtype = 'Ship specification'",
+      gas: "content_subtype IN ('Trade authorization', 'Authorization change')",
+    }
+    if (filters.case_group) conditions.push(groups[filters.case_group])
+    const term = filters.case_query?.trim().slice(0, 120)
+    if (term) {
+      // Literal substring matching keeps characters in company names and docket IDs intact.
+      // Search only public-facing fields, not internal review notes or raw source payloads.
+      conditions.push(`strpos(lower(concat_ws(' ', title, array_to_string(entities, ' '),
+        array_to_string(risk_types, ' '), industry_focus, region, narrative,
+        (SELECT string_agg(f->>'fact', ' ') FROM jsonb_array_elements(
+          CASE WHEN jsonb_typeof(verified_facts::jsonb)='array' THEN verified_facts::jsonb ELSE '[]'::jsonb END) f),
+        (SELECT string_agg(q->>'question', ' ') FROM jsonb_array_elements(
+          CASE WHEN jsonb_typeof(faq::jsonb)='array' THEN faq::jsonb ELSE '[]'::jsonb END) q))),
+        lower($${paramIndex++})) > 0`)
+      values.push(term.replace(/^IMO[ #:-]*(\d{7})$/i, '$1'))
+    }
+  }
+
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+  return { whereClause, values }
+}
+
+export async function listSeoContent(filters: ListSeoFilters = {}): Promise<SeoContent[]> {
+  const { whereClause, values } = seoWhere(filters)
+  let paramIndex = values.length + 1
   const orderBy = resolveOrderBy(filters.orderBy, filters.orderDir)
   const limit = filters.limit ?? 100
   const offset = filters.offset ?? 0
@@ -342,68 +411,7 @@ export async function listSeoContent(filters: ListSeoFilters = {}): Promise<SeoC
 export async function countSeoContent(
   filters: Omit<ListSeoFilters, 'limit' | 'offset' | 'orderBy' | 'orderDir'> = {},
 ): Promise<number> {
-  const conditions: string[] = []
-  const values: unknown[] = []
-  let paramIndex = 1
-
-  if (filters.type !== undefined) {
-    conditions.push(`content_type = $${paramIndex++}`)
-    values.push(filters.type)
-  }
-  if (filters.types && filters.types.length > 0) {
-    conditions.push(`content_type = ANY($${paramIndex++})`)
-    values.push(filters.types)
-  }
-  if (filters.published !== undefined) {
-    conditions.push(`published = $${paramIndex++}`)
-    values.push(filters.published)
-  }
-  if (filters.year !== undefined) {
-    conditions.push(`year = $${paramIndex++}`)
-    values.push(filters.year)
-  }
-  if (filters.risk_type !== undefined) {
-    conditions.push(`$${paramIndex++} = ANY(risk_types)`)
-    values.push(filters.risk_type)
-  }
-  if (filters.entity !== undefined) {
-    conditions.push(`$${paramIndex++} = ANY(entities)`)
-    values.push(filters.entity)
-  }
-  if (filters.industry_focus !== undefined) {
-    conditions.push(`industry_focus = $${paramIndex++}`)
-    values.push(filters.industry_focus)
-  }
-  if (filters.source_kind !== undefined) {
-    conditions.push(`source_kind = $${paramIndex++}`)
-    values.push(filters.source_kind)
-  }
-  if (filters.commodity !== undefined) {
-    conditions.push(`commodity = $${paramIndex++}`)
-    values.push(filters.commodity)
-  }
-  if (filters.region !== undefined) {
-    conditions.push(`region = $${paramIndex++}`)
-    values.push(filters.region)
-  }
-  if (filters.content_subtype !== undefined) {
-    conditions.push(`content_subtype = $${paramIndex++}`)
-    values.push(filters.content_subtype)
-  }
-  if (filters.review_status !== undefined) {
-    conditions.push(`review_status = $${paramIndex++}`)
-    values.push(filters.review_status)
-  }
-  if (filters.distribution_status !== undefined) {
-    conditions.push(`distribution_status = $${paramIndex++}`)
-    values.push(filters.distribution_status)
-  }
-  if (filters.internal_only !== undefined) {
-    conditions.push(`internal_only = $${paramIndex++}`)
-    values.push(filters.internal_only)
-  }
-
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+  const { whereClause, values } = seoWhere(filters)
   const result = await db.query<{ count: string }>(
     `SELECT COUNT(*) AS count FROM seo_content ${whereClause}`,
     values,

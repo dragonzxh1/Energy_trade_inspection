@@ -24,8 +24,21 @@ export function guideMetadata(path: string, zh: boolean): Metadata {
   }
 }
 
-export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
+async function publicExamples(path: string) {
+  if (!process.env.DATABASE_URL) return []
+  try {
+    const { listGuideExamples } = await import('@/lib/server/seo-repository')
+    return await listGuideExamples(path)
+  } catch (error) {
+    // The static guide remains usable during a case database outage.
+    console.warn('Guide examples unavailable', path, error instanceof Error ? error.name : 'database')
+    return []
+  }
+}
+
+export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
   const guide = guideFor(path)
+  const examples = await publicExamples(path)
   const lang = zh ? 'zh' : 'en'
   const prefix = zh ? '/zh' : ''
   const [title, answer, ...steps] = guide[lang]
@@ -69,6 +82,17 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
         </article>
         <IndustryCheck zh={zh} />
       </div>
+      {examples.length > 0 && <section id="case-examples" className={styles.evidence} aria-labelledby="case-examples-heading">
+        <h2 id="case-examples-heading">{zh ? '从公开案例核对证据' : 'Questions from public records'}</h2>
+        <p>{zh ? '以下链接直达英文案例中的问答，可继续查看依据和原始文件。' : 'Each answer links to the evidence and the original record.'}</p>
+        <ol>{examples.map(item => (
+          <li key={item.slug + '-' + item.ordinal}>
+            <a href={'/case/' + encodeURIComponent(item.slug) + '#question-' + item.ordinal} hrefLang="en">
+              {zh ? item.zh : item.question}
+            </a>
+          </li>
+        ))}</ol>
+      </section>}
       <EnergyChecks path={path} zh={zh} />
       {path === '/guides/tank-storage-spoofing-2026-12' && <StorageStudy zh={zh} />}
       {path === '/check/tank-storage-blacklist' && <p><a href={prefix + '/guides/tank-storage-spoofing-2026-12'}>
@@ -77,7 +101,7 @@ export function GuidePage({ path, zh }: { path: string, zh: boolean }) {
       <h2>{zh ? '原始来源与核验渠道' : 'Sources and verification channels'}</h2>
       {sources.map(k => <p key={k}><a href={references[k][1]}>{references[k][0]} ↗</a></p>)}
       <p>{zh ? '如需纠错，请附上公开来源和页面地址，勿发送证件或合同。' : 'For corrections, include a public source and this page URL. Omit personal documents and contracts.'} <a href="mailto:support@etiverify.com">support@etiverify.com</a></p>
-      <a href="/case">{zh ? '查阅制裁执法案例（英文）' : 'Explore sanctions enforcement cases'} →</a>
+      <a href="/case">{zh ? '浏览能源交易案例与监管记录（英文）' : 'Explore energy trade cases and regulatory records'} →</a>
       <h2>{zh ? '相关问题' : 'Related checks'}</h2>
       <div className={styles.links}>{guides.filter(g => g !== guide).map(g => <a key={g.path} href={prefix + g.path}>{g[lang][0]} →</a>)}</div>
     </main>

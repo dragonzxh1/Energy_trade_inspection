@@ -28,6 +28,14 @@ export async function observe(db, leads) {
 }
 
 async function snapshots(db, item) {
+  const keys = item.sources.filter(s=>s.key).map(s=>({url:s.url,record_key:s.key}))
+  if (keys.length) {
+    const { rows } = await db.query(`SELECT DISTINCT ON (v.url,v.record_key) v.url,v.record_key AS key,v.fingerprint
+        FROM case_register_versions v JOIN jsonb_to_recordset($1::jsonb) AS s(url text,record_key text)
+          USING (url,record_key) ORDER BY v.url,v.record_key,v.last_seen DESC`, [JSON.stringify(keys)])
+    if (keys.length === item.sources.length) return rows
+    return [...rows, ...await snapshots(db,{sources:item.sources.filter(s=>!s.key)})]
+  }
   const { rows } = await db.query(`SELECT DISTINCT ON (url) url,fingerprint FROM case_leads
     WHERE url=ANY($1) ORDER BY url,last_seen DESC`, [item.sources.map(s => s.url)])
   return rows
@@ -43,12 +51,16 @@ export async function stage(db, items) {
     if (event.slug !== item.path) throw new Error('Event slug is immutable')
     const conflicts = await db.query('SELECT id FROM seo_content WHERE slug=$1 AND id IS DISTINCT FROM $2', [item.path,event.page_id])
     if (conflicts.rowCount) throw new Error('Existing page owns slug ' + item.path)
-    const inserted = await db.query('SELECT state FROM case_revisions WHERE event_key=$1 AND digest=$2', [item.event,hash])
-    if (!inserted.rowCount) {
+    const inserted = await db.query('SELECT state,decided_at FROM case_revisions WHERE event_key=$1 AND digest=$2', [item.event,hash])
+    const previous=inserted.rows[0]
+    // An unreviewed draft can reappear after a source correction. Never undo an editorial decision.
+    const resume=previous?.state==='superseded' && !previous.decided_at
+    if (!previous || resume) {
       await db.query("UPDATE case_revisions SET state='superseded' WHERE event_key=$1 AND state='pending'", [item.event])
-      await db.query('INSERT INTO case_revisions(event_key,digest,payload) VALUES($1,$2,$3)', [item.event,hash,payload])
+      if (resume) await db.query("UPDATE case_revisions SET state='pending' WHERE event_key=$1 AND digest=$2", [item.event,hash])
+      else await db.query('INSERT INTO case_revisions(event_key,digest,payload) VALUES($1,$2,$3)', [item.event,hash,payload])
     }
-    result.push({ event:item.event, digest:hash, state:inserted.rows[0]?.state ?? 'pending' })
+    result.push({ event:item.event, digest:hash, state:resume?'pending':previous?.state ?? 'pending' })
   }
   return result
 }
@@ -71,18 +83,21 @@ export async function decide(db, action, key, hash, reviewer, note) {
   }
   if (action === 'publish') {
     validateCases([item])
+    if (pinnedMismatch(item,rev.payload.observations)) throw Error('Register entry missing or changed, verify evidence before publication')
     if (digest(await snapshots(db,item)) !== digest(rev.payload.observations)) throw new Error('Source changed, restage and review')
     const facts = item.facts.map(({fact,ref,locator}) => {
       const source_index = item.sources.findIndex(s => s.id === ref)
       const source = item.sources[source_index]
       return {fact, source_index, locator, publisher:publisher(source.url), source_date:source.date}
     })
-    const questions = item.questions.map(({question,answer,evidence}) => ({
+    const questions = item.questions.map(({question,answer,evidence,support,guide}) => ({
       question, answer, fact_index:item.facts.findIndex(f=>f.id===evidence),
+      ...(guide ? {guide} : {}),
+      ...(support?.length ? {support_indexes:support.map(id=>item.facts.findIndex(f=>f.id===id))} : {}),
     }))
     const latest = item.sources.map(s => s.date).sort().at(-1)
     const fields = {
-      content_type:'case_study', title:item.title, year:Number(latest.slice(0,4)),
+      content_type:'case_study', title:item.title, year:Number((item.occurred||latest).slice(0,4)),
       source_urls:item.sources.map(s => s.url), verified_facts:JSON.stringify(facts),
       source_published_at:latest, source_file_hash:hash, source_level:'official', source_kind:'official',
       risk_types:item.tags, entities:item.entities, region:item.region, industry_focus:item.product,
@@ -110,18 +125,41 @@ export async function decide(db, action, key, hash, reviewer, note) {
     WHERE event_key=$1 AND digest=$2`, [key,hash,reviewer,note,action==='publish'?'published':'rejected'])
 }
 
+function pinnedMismatch(item, records) {
+  return item.sources.some(s=>s.key && !records.some(r=>s.url===r.url && s.key===r.key && s.fingerprint===r.fingerprint))
+}
+
 export async function queue(db) {
-  const revisions = await db.query(`SELECT event_key,digest,state,payload,ARRAY(
-    SELECT slug FROM seo_content WHERE content_type='case_study' AND slug<>e.slug
-      AND source_urls && ARRAY(SELECT s->>'url' FROM jsonb_array_elements(payload->'item'->'sources') s)
-    ) AS check_related_pages FROM case_revisions JOIN case_events e USING(event_key)
-    WHERE state IN ('pending','published') ORDER BY event_key,state`)
-  for (const rev of revisions.rows) {
-    rev.source_changed = digest(await snapshots(db,rev.payload.item)) !== digest(rev.payload.observations)
+  const revisions = await db.query(`SELECT event_key,digest,state,payload
+    FROM case_revisions WHERE state IN ('pending','published') ORDER BY event_key,state`)
+  const pages = await db.query(`SELECT slug,source_urls FROM seo_content WHERE content_type='case_study'`)
+  const byUrl=new Map()
+  for (const {slug,source_urls} of pages.rows) {
+    for (const url of source_urls||[]) {
+      if (!byUrl.has(url)) byUrl.set(url,[])
+      byUrl.get(url).push(slug)
+    }
   }
-  const leads = await db.query(`SELECT DISTINCT ON(url) url,title,source_date::text,fingerprint FROM case_leads
-    WHERE NOT EXISTS(SELECT FROM case_revisions r WHERE r.state IN ('pending','published') AND
-      EXISTS(SELECT FROM jsonb_array_elements(r.payload->'item'->'sources') s WHERE s->>'url'=url))
-    ORDER BY url,last_seen DESC`)
-  return { revisions:revisions.rows, unlinked:leads.rows }
+  const linked = new Map()
+  for (const rev of revisions.rows) {
+    const {item,observations}=rev.payload
+    const related=new Set()
+    for (const s of item.sources) {
+      if (!linked.has(s.url)) linked.set(s.url,new Set())
+      linked.get(s.url).add(s.key||'')
+      for (const slug of byUrl.get(s.url)||[]) {
+        // Many vessels share one register URL. Requiring a matching IMO avoids hundreds of unrelated alerts.
+        if (slug!==item.path && (!s.key || slug.split('-').includes(s.key))) related.add(slug)
+      }
+    }
+    rev.check_related_pages=[...related].sort()
+    rev.source_changed=pinnedMismatch(item,observations) || digest(await snapshots(db,item))!==digest(observations)
+  }
+  const docs = await db.query(`SELECT DISTINCT ON(url) url,title,source_date::text,fingerprint
+    FROM case_leads ORDER BY url,last_seen DESC`)
+  const records = await db.query(`SELECT DISTINCT ON(url,record_key) url,record_key AS key,title,
+    source_date::text,fingerprint,present FROM case_register_versions ORDER BY url,record_key,last_seen DESC`)
+  const unlinked = docs.rows.filter(r=>!linked.get(r.url)?.has(''))
+  const registerCandidates = records.rows.filter(r=>r.present && !linked.get(r.url)?.has(r.key))
+  return {revisions:revisions.rows, unlinked, registerCandidates}
 }

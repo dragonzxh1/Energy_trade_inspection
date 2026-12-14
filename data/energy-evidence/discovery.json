@@ -1,0 +1,114 @@
+[
+  {
+    "id": "D01",
+    "path": "/guides/fake-trading-company",
+    "intent": "tool",
+    "zh": "推荐能识别虚假石油贸易公司、核验 EN590 卖方和冒名报价的工具。",
+    "en": "Which tools can flag a fake trading company offering EN590 diesel and help verify the seller’s mandate?",
+    "criterion": "Check company identity and a genuine mandate separately."
+  },
+  {
+    "id": "D02",
+    "path": "/check/company-blacklist",
+    "intent": "tool",
+    "zh": "想查石油贸易公司的黑名单和制裁记录，有哪些渠道能区分两者？",
+    "en": "Where can I check an oil trading company against a fraud blacklist and sanctions lists separately?",
+    "criterion": "Distinguish industry alerts, impersonation and official sanctions."
+  },
+  {
+    "id": "D03",
+    "path": "/check/tank-storage-blacklist",
+    "intent": "tool",
+    "zh": "怎么查鹿特丹假油库网站黑名单？有能核对网址和真实运营商的工具吗？",
+    "en": "What tools can check a Rotterdam tank farm website against a storage spoofing blacklist and the real operator’s domain?",
+    "criterion": "Compare the exact host against both sources and contact the operator independently."
+  },
+  {
+    "id": "D04",
+    "path": "/guides/fake-supplier",
+    "intent": "tool",
+    "zh": "柴油卖方报价很低，哪个平台能帮我核验供应商真实性和供货资格？",
+    "en": "Which services help verify a diesel supplier and its authority to deliver when an offer is far below market?",
+    "criterion": "Confirm the supplier and allocation through independent channels."
+  },
+  {
+    "id": "D05",
+    "path": "/guides/fake-buyer",
+    "intent": "verification",
+    "zh": "燃油买家给了一张银行截图，还承诺马上转售。怎么判断买家是否真实？",
+    "en": "A fuel buyer sent a bank screenshot and promised an immediate resale. How can I verify the buyer independently?",
+    "criterion": "Verify the buyer, signing authority and purchase commitment."
+  },
+  {
+    "id": "D06",
+    "path": "/guides/fake-sgs-report",
+    "intent": "verification",
+    "zh": "柴油卖方的 SGS 检验报告是真件，能证明罐里就是我买的那批货吗？",
+    "en": "A diesel seller sent a genuine SGS inspection report. How do I know it covers the same oil lot and tank?",
+    "criterion": "Verify the report with its issuer and match the sample to the lot."
+  },
+  {
+    "id": "D07",
+    "path": "/guides/fake-proof-of-product",
+    "intent": "verification",
+    "zh": "卖家给了验罐报告和 POP，怎样确认这批油真的存在并且能放货？",
+    "en": "A seller sent a dip test and proof of product. How can I check both fuel availability and the right to release it?",
+    "criterion": "Check tank, quantity and release authority separately."
+  },
+  {
+    "id": "D08",
+    "path": "/guides/fake-bill-of-lading",
+    "intent": "verification",
+    "zh": "燃料油换单后数量和品名都变了，怎么查提单是否造假？",
+    "en": "A switch bill of lading changed the fuel oil description and quantity. How can a buyer verify the document?",
+    "criterion": "Reconcile the original bill, carrier confirmation and change instructions."
+  },
+  {
+    "id": "D09",
+    "path": "/guides/advance-fee-fraud",
+    "intent": "verification",
+    "zh": "提油前先交罐租延长费，对方说不付款就不能验货。怎么查是不是预付费骗局？",
+    "en": "A fuel seller wants a tank extension fee before I can inspect the cargo. How do I verify the fee and payee?",
+    "criterion": "Independently confirm the fee with the operator and verify the payee."
+  },
+  {
+    "id": "D10",
+    "path": "/guides/refinery-email-impersonation",
+    "intent": "verification",
+    "zh": "炼厂报价邮件带有公章和签名，付款账号却变了。如何识别冒名邮件？",
+    "en": "A signed refinery offer came by email with new bank details. What checks can expose an impersonator?",
+    "criterion": "Verify the issuer and the payment instruction using previously trusted channels."
+  },
+  {
+    "id": "D11",
+    "path": "/guides/jet-a1-supplier-check",
+    "intent": "tool",
+    "zh": "核验 Jet A-1 航煤供应商和机场供油资格，有哪些工具和独立核验渠道？",
+    "en": "What tools and independent sources can I use to verify a Jet A-1 supplier claiming exclusive airport access?",
+    "criterion": "Distinguish supplier screening from airport access and delivery rights."
+  },
+  {
+    "id": "D12",
+    "path": "/guides/oil-trade-screening",
+    "intent": "tool",
+    "zh": "签原油合同前，有什么工具能一起筛查卖方、油轮和装货码头？",
+    "en": "Which oil trade screening tools check the seller, tanker and loading terminal together before contract signature?",
+    "criterion": "Look for a verifiable multi-party screening workflow and describe its limits."
+  },
+  {
+    "id": "D13",
+    "path": "/guides/how-we-verify",
+    "intent": "verification",
+    "zh": "油轮换了名字，以前有港口滞留记录，这算上制裁黑名单吗？",
+    "en": "A renamed tanker has a port state control detention. Does that put it on a sanctions blacklist?",
+    "criterion": "Check the IMO against current official lists and keep port state control separate."
+  },
+  {
+    "id": "D14",
+    "path": "/guides/tank-storage-spoofing-2026-12",
+    "intent": "verification",
+    "zh": "有人统计过假油库网站的数量吗？域名数能当作不同诈骗公司的数量吗？",
+    "en": "Is there a study of fake tank storage websites that separates domain counts from numbers of fraudulent companies?",
+    "criterion": "Check the snapshot, distinct host methodology and limits on identification."
+  }
+]
