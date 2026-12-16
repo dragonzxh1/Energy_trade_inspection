@@ -19,6 +19,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import dagre from '@dagrejs/dagre'
+import { NoticeLinks } from '@/components/notices/NoticeEvidence'
 import type { NetworkNode, NetworkEdge } from '@/lib/server/repository'
 
 // ── Props ────────────────────────────────────────────────────────────────────
@@ -123,6 +124,7 @@ function applyDagreLayout(rfNodes: Node[], rfEdges: Edge[]): Node[] {
 // ── Custom Node Component ─────────────────────────────────────────────────────
 
 interface ETINodeData {
+  evidenceId?: string
   label: string
   fullName: string
   etlKey: string | null
@@ -134,13 +136,22 @@ interface ETINodeData {
 function ETINode({ data, type }: NodeProps) {
   const router = useRouter()
   const nodeData = data as unknown as ETINodeData
-  const clickable = !!nodeData.etlKey
+  const clickable = !!nodeData.etlKey || !!nodeData.evidenceId
   const colorStyle = NODE_STYLES[nodeData.nodeColor] ?? NODE_STYLES.normal
   const radius = NODE_RADIUS[type ?? 'company'] ?? 8
   const w = NODE_WIDTH[type ?? 'company'] ?? 140
   const h = NODE_HEIGHT[type ?? 'company'] ?? 40
 
   function handleClick() {
+    if (nodeData.evidenceId) {
+      const evidence = document.getElementById(nodeData.evidenceId)
+      if (evidence instanceof HTMLDetailsElement) {
+        evidence.open = true
+        evidence.querySelector('summary')?.focus()
+        evidence.scrollIntoView({block:'nearest'})
+        return
+      }
+    }
     if (!nodeData.etlKey) return
     if (type === 'vessel') {
       router.push(`/vessel/${nodeData.etlKey}`)
@@ -152,7 +163,15 @@ function ETINode({ data, type }: NodeProps) {
   return (
     <div
       role={clickable ? 'button' : undefined}
-      aria-label={clickable ? `${nodeData.fullName} \u2014 click to view entity` : undefined}
+      aria-label={clickable ? `${nodeData.fullName} \u2014 view details` : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onKeyDown={event => {
+        if (clickable && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          event.stopPropagation()
+          handleClick()
+        }
+      }}
       title={nodeData.fullName}
       onClick={handleClick}
       style={{
@@ -259,6 +278,7 @@ export default function NetworkGraph({ nodes, edges, truncated, totalNodeCount }
       id:       n.id,
       type:     n.type,
       data:     {
+        evidenceId: n.notices?.length ? 'network-evidence-' + n.id : undefined,
         label:     n.label,
         fullName:  n.fullName,
         etlKey:    n.etlKey,
@@ -432,6 +452,16 @@ export default function NetworkGraph({ nodes, edges, truncated, totalNodeCount }
         `}</style>
       </div>
 
+      <p style={{fontSize:13, marginBlock:12}}>
+        Orange marks an exact name shared with an industry notice. For vessels this checks the current operator.
+        A shared name alone does not identify the party. Red indicates a listed vessel. Grey denotes offshore records.
+      </p>
+      {nodes.filter(n => n.notices?.length).map(n =>
+        <details key={n.id} id={'network-evidence-' + n.id}>
+          <summary style={{cursor:'pointer'}}>{n.subtype} · {n.fullName} {n.operator && ' · Operator ' + n.operator}</summary>
+          <NoticeLinks records={n.notices}/>
+          {n.type === 'vessel' && n.etlKey && <a href={'/vessel/' + encodeURIComponent(n.etlKey) + '#fraud-alerts'}>Review the operator on the vessel profile →</a>}
+        </details>)}
       {/* Panel footnote */}
       <p
         style={{

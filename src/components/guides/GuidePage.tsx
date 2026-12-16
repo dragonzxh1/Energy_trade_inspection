@@ -77,7 +77,8 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
             <h2 id="evidence-heading">{check[lang][0]}</h2>
             <p><strong>{check[lang][1]}</strong></p>
             <p>{check[lang][2]}</p>
-            <p><a href={references[check.source][1]}>{references[check.source][0]} ↗</a></p>
+            {check.source === 'storage' && <p><a href={prefix + '/blacklist/storage'}>{zh ? '在 ETI 核查仓储警示' : 'Check storage warnings on ETI'} →</a></p>}
+            <p><a href={references[check.source][1]}>{zh ? '原始来源' : 'Source'} · {references[check.source][0]} ↗</a></p>
             <p>{zh ? '下一项核验' : 'Next check'} · <a href={prefix + next.path}>{next[lang][0]} →</a></p>
           </section>}
           {notice && <section className={styles.evidence} id="issuer-notice" aria-labelledby="issuer-heading">

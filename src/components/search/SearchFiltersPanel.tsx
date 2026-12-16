@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { SearchResult, RiskLevel } from '@/lib/types'
+import { profilePath } from '@/lib/verification'
 import { getScoreTier, countryCodeToFlag } from '@/lib/utils'
 import SanctionBadge from '@/components/entity/SanctionBadge'
 
@@ -97,9 +98,7 @@ function AnimatedScore({ value }: { value: number }) {
 // ── EntityCard (client-safe copy) ─────────────────────────────────────────────
 
 function EntityCard({ result }: { result: SearchResult }) {
-  const href = result.type === 'vessel'
-    ? `/vessel/${result.imo}`
-    : `/company/${result.slug}`
+  const href = profilePath(result.type,result)
   const tier = getScoreTier(result.authenticityScore)
 
   return (
@@ -452,7 +451,7 @@ export default function SearchFiltersPanel({ results, query, entityType }: Props
           <> for <strong style={{ color: 'var(--text-secondary)' }}>&ldquo;{query}&rdquo;</strong></>
         )}
         {entityType && entityType !== 'all' && (
-          <span> · {entityType === 'company' ? 'Companies' : 'Vessels'}</span>
+          <span> · {entityType === 'company' ? 'Companies' : entityType === 'terminal' ? 'Terminals' : 'Vessels'}</span>
         )}
       </p>
 

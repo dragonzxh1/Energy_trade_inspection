@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import RefreshButton from '@/components/watchlist/RefreshButton'
+import { NoticeEvidence, NoticeLinks } from '@/components/notices/NoticeEvidence'
+import { displayHost, utcStamp } from '@/lib/verification'
 import WatchedTradesRefreshButton from '@/components/watchlist/WatchedTradesRefreshButton'
 import { relatedPartyStatusLabel, sanctionsSnapshotLabel } from '@/lib/trade-check-status'
 import { auth } from '@/auth'
@@ -53,21 +55,21 @@ const secondaryBtn: React.CSSProperties = {
 async function removeFromWatchlist(id: string) {
   'use server'
   const session = await auth()
-  if (!session?.user) return
+  if (!session?.user || !['professional','enterprise'].includes(session.user.plan ?? '')) return
   await removeWatchlistItem(session.user.id, id)
 }
 
 async function dismissAlert(alertId: string) {
   'use server'
   const session = await auth()
-  if (!session?.user) return
+  if (!session?.user || !['professional','enterprise'].includes(session.user.plan ?? '')) return
   await dismissWatchlistAlert(session.user.id, alertId)
 }
 
 async function removeWatchedTradeAction(tradeId: string) {
   'use server'
   const s = await auth()
-  if (!s?.user) return
+  if (!s?.user || (s.user.plan ?? 'free') === 'free') return
   await removeWatchedTrade(s.user.id, tradeId)
 }
 
@@ -196,7 +198,7 @@ export default async function WatchlistPage() {
   const plan     = session.user.plan ?? 'free'
   const canWatch = plan === 'professional' || plan === 'enterprise'
 
-  if (!canWatch) {
+  if (!canWatch && plan !== 'starter') {
     return (
       <>
         <Header />
@@ -204,11 +206,11 @@ export default async function WatchlistPage() {
           <div style={{ maxWidth: '400px', textAlign: 'center' }}>
           <p style={{ fontSize: '32px', marginBottom: 'var(--space-5)' }}>👀</p>
             <h2 style={{ color: 'var(--text-primary)', fontSize: '18px', fontWeight: 600, marginBottom: 'var(--space-3)' }}>
-              Watchlist is a Professional feature
+              Monitoring plans
             </h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', marginBottom: 'var(--space-6)' }}>
-              Monitor entities for sanction status changes and get alerted when something changes.
-              Available on Professional and Enterprise plans.
+              Starter includes trade monitoring with industry notices. Professional
+              and Enterprise also monitor entity sanctions changes.
             </p>
             <Link
               href="/pricing"
@@ -228,17 +230,22 @@ export default async function WatchlistPage() {
   }
 
   const { items: rows, alerts: alertRows, trades: tradeRows, lastCheckedAt } =
-    await getWatchlistPageData(session.user.id)
+    await getWatchlistPageData(session.user.id, canWatch)
 
   return (
     <>
       <Header />
       <style>{`
+        @media (max-width: 700px) {
+          .wl-trade-header { display: none !important; }
+          .wl-trade-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 12px; overflow-wrap: anywhere; }
+        }
         .wl-row:hover { background: rgba(255,255,255,0.02) !important; }
         .wl-btn:hover { background: #26262e !important; transform: translateY(-1px); }
       `}</style>
 
       <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-10) var(--space-4)' }}>
+        {canWatch ? <>
         {/* Page header */}
         <div
           style={{
@@ -422,6 +429,8 @@ export default async function WatchlistPage() {
           Status is compared against live data in our database. Click &ldquo;Refresh status&rdquo; to check for changes.
         </p>
 
+        </> : <h1 style={{fontSize:20}}>Trade watchlist</h1>}
+
         {/* ── Watched Trades ──────────────────────────────────────────────────────────────────────────────────────── */}
         <div style={{ marginTop: 'var(--space-10)' }}>
           <div style={{
@@ -433,7 +442,8 @@ export default async function WatchlistPage() {
                 Watched Trades
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-                {tradeRows.length} trade{tradeRows.length !== 1 ? 's' : ''} monitored
+                {tradeRows.length} trade{tradeRows.length !== 1 ? 's' : ''} monitored · Refresh checks seller industry notices,
+                sanctions, related parties and vessel detentions. Entity watches track sanctions changes only.
               </p>
             </div>
             {tradeRows.length > 0 && (
@@ -482,11 +492,13 @@ export default async function WatchlistPage() {
                   critical: '#ef4444', high: '#f97316', medium: '#eab308', low: '#22c55e',
                 }
                 const removeAction = removeWatchedTradeAction.bind(null, t.id)
+                const attempt = t.last_screening_attempt
+                const change = attempt?.industryChange
                 const tradeRiskColor = TRADE_RISK_COLOR[t.last_overall_risk] ?? 'var(--text-faint)'
                 return (
                   <div
                     key={t.id}
-                    className="wl-row"
+                    className="wl-row wl-trade-row"
                     style={{
                       display: 'grid', gridTemplateColumns: '1fr 1fr 90px 100px 80px 70px',
                       padding: 'var(--space-4) var(--space-5)',
@@ -563,6 +575,21 @@ export default async function WatchlistPage() {
                         Remove
                       </button>
                     </form>
+                    <div style={{gridColumn:'1 / -1', minWidth:0, fontSize:13, overflowWrap:'anywhere'}}>
+                      {change && <p>Last industry change · {utcStamp(change.checkedAt)} · {change.detail}</p>}
+                      <details>
+                        <summary style={{cursor:'pointer'}}>Seller industry evidence · {attempt?.sellerDomain
+                          ? displayHost(attempt.sellerDomain) : 'Name only, no submitted domain'}</summary>
+                        {attempt?.industry ? <NoticeEvidence result={attempt.industry} /> : <p>No industry snapshot recorded. Refresh this trade.</p>}
+                        {!!change?.previous?.length && <>
+                          <strong>Previously matched records</strong><NoticeLinks records={change.previous} />
+                        </>}
+                        {!!attempt?.issues?.length && t.last_complete_screening?.industry && <>
+                          <p>Last complete assessment · {utcStamp(t.last_complete_screening.checkedAt)}</p>
+                          <NoticeEvidence result={t.last_complete_screening.industry} />
+                        </>}
+                      </details>
+                    </div>
                   </div>
                 )
               })}
@@ -570,7 +597,7 @@ export default async function WatchlistPage() {
           )}
 
           <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-muted)', fontSize: '12px', textAlign: 'center' }}>
-            Refresh checks sanctions and PSC detention status for each saved trade.
+            Refresh checks sanctions, related parties, seller industry notices and PSC detentions. Run a full trade check to update other evidence.
           </p>
         </div>
       </div>

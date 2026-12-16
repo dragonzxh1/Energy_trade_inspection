@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { inputHost, displayHost, type IndustryResult } from '@/lib/verification'
+import { NoticeEvidence } from '@/components/notices/NoticeEvidence'
 import DomainRiskBadge from '@/components/entity/DomainRiskBadge'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -364,21 +366,24 @@ function ManualDomainInput({ onSubmit }: { onSubmit: (domain: string) => void })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const trimmed = value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]
-    if (trimmed.length > 3) onSubmit(trimmed)
+    const host = inputHost(value)
+    if (host) onSubmit(host)
   }
 
   return (
     <div style={card}>
       <p style={sectionTitle}>Domain Intelligence</p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '20px', marginBottom: 'var(--space-4)' }}>
-        No domain is stored for this entity. Enter the counterparty&rsquo;s domain or website
-        to run a WHOIS registration check and email infrastructure analysis.
+        Only the host is checked. Registration and mail server settings cannot confirm
+        ownership of a mailbox, the sender’s identity or authority.
       </p>
       <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
         <input
           type="text"
           value={value}
+          aria-label="Domain or website"
+          autoComplete="off"
+          required
           onChange={(e) => setValue(e.target.value)}
           placeholder="example.com"
           style={{
@@ -408,6 +413,7 @@ function ManualDomainInput({ onSubmit }: { onSubmit: (domain: string) => void })
         >
           Check domain
         </button>
+        {value && !inputHost(value) && <p role="alert">Enter a complete domain, email address or website.</p>}
       </form>
     </div>
   )
@@ -418,9 +424,29 @@ function ManualDomainInput({ onSubmit }: { onSubmit: (domain: string) => void })
 interface Props {
   /** Domain string from entity metadata_json.website. null when no domain is stored. */
   domain: string | null
+  showNotices?: boolean
 }
 
-export default function DomainIntelPanel({ domain: initialDomain }: Props) {
+function DomainNotices({ domain, profile }: { domain: string, profile: boolean }) {
+  const [result,setResult] = useState<IndustryResult>()
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/industry-check', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({value:domain}), signal:controller.signal })
+      .then(async response => response.ok ? response.json() : {status:'incomplete'})
+      .then(value => setResult(value?.status ? value : {status:'incomplete'}))
+      .catch(() => { if (!controller.signal.aborted) setResult({status:'incomplete'}) })
+    return () => controller.abort()
+  }, [domain])
+  return <div>
+    <p>{profile ? 'Profile website' : 'Submitted domain'} · {displayHost(domain)}</p>
+    {result ? <NoticeEvidence result={result} /> : 'Checking industry notices…'}
+  </div>
+}
+
+export default function DomainIntelPanel({ domain, showNotices }: Props) {
+  const initialDomain = inputHost(domain ?? '')
+  const [profile, setProfile] = useState(!!initialDomain)
   const [activeDomain, setActiveDomain] = useState<string | null>(initialDomain)
   const [data, setData]     = useState<DomainIntelData | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
@@ -450,14 +476,17 @@ export default function DomainIntelPanel({ domain: initialDomain }: Props) {
   }, [activeDomain])
 
   if (status === 'idle' || (!activeDomain && status !== 'loading')) {
-    return <ManualDomainInput onSubmit={(d) => setActiveDomain(d)} />
+    return <ManualDomainInput onSubmit={d => { setProfile(false); setActiveDomain(d); setStatus('loading') }} />
   }
 
-  if (status === 'loading') return <Skeleton />
+  const notices = activeDomain && (showNotices || !profile) &&
+    <DomainNotices key={activeDomain} domain={activeDomain} profile={profile} />
+  if (status === 'loading') return <>{notices}<Skeleton /></>
 
   if (status === 'error' || !data) {
     return (
       <div style={card}>
+        {notices}
         <p style={sectionTitle}>Domain Intelligence</p>
         <p style={emptyState}>
           Domain intelligence unavailable. Check network connectivity or try again.
@@ -479,6 +508,8 @@ export default function DomainIntelPanel({ domain: initialDomain }: Props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {notices}
+      <p>Mail settings describe the domain only. They cannot verify a sender, specific mailbox or payment authority.</p>
       <WhoisSection domain={data.domain} whois={data.whois} />
       <EmailDnsSection email={data.email} />
       {data.spoofingMatches.length > 0 && (

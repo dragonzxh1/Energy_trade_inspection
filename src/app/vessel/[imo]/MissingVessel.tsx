@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 export default function VesselNotFoundPage() {
   const { imo } = useParams<{ imo: string }>()
+  const valid = /^\d{7}$/.test(imo)
   const sources = [
     {
       name: 'MarineTraffic',
@@ -59,8 +60,12 @@ export default function VesselNotFoundPage() {
               margin: '0 auto',
             }}
           >
-            This vessel is not currently in our database. You can check the following external sources for real-time tracking and vessel details.
+            {valid ? 'No ETI vessel profile is available for this IMO. Search ETI for other records or use the external trackers below.'
+              : 'Enter a seven-digit IMO number to look up a vessel.'}
           </p>
+          <Link href={valid ? '/search?type=vessel&q=' + imo : '/search?type=vessel'} style={{display:'inline-block',marginTop:12}}>
+            {valid ? 'Search ETI for IMO ' + imo : 'Search ETI vessels'} →
+          </Link>
         </div>
 
         <div
@@ -72,7 +77,7 @@ export default function VesselNotFoundPage() {
             margin: '0 auto',
           }}
         >
-          {sources.map((src) => (
+          {valid && sources.map((src) => (
             <a
               key={src.name}
               href={src.url}
@@ -132,7 +137,7 @@ export default function VesselNotFoundPage() {
 
         <div style={{ textAlign: 'center', marginTop: 'var(--space-8)' }}>
           <Link
-            href="/search"
+            href="/search?type=vessel"
             style={{
               color: 'var(--accent-primary)',
               fontSize: '14px',

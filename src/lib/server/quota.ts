@@ -17,6 +17,7 @@ export interface QuotaStatus {
   limit:      number
   remaining:  number
   blocked:    boolean
+  verificationRequired?: boolean
   resetDate:  string   // ISO date YYYY-MM-DD
 }
 
@@ -56,7 +57,7 @@ export async function getQuotaStatus(
 /**
  * Consume one query from the user's quota.
  * Returns the updated QuotaStatus.
- * Throws if the user is already at the limit or email is unverified.
+ * Unverified password accounts are blocked without consuming a query.
  */
 export async function consumeQuota(
   userId: string,
@@ -74,7 +75,7 @@ export async function consumeQuota(
   )
   const u = userRows[0]
   if (u?.password_hash && !u?.emailVerified) {
-    throw new Error('EMAIL_NOT_VERIFIED')
+    return { blocked:true, verificationRequired:true, used:0, limit:0, remaining:0, resetDate:getPeriodBounds().end }
   }
 
   const { start, end } = getPeriodBounds()

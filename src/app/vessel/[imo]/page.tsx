@@ -11,9 +11,10 @@ import TabNav from '@/components/entity/TabNav'
 import ContentLock from '@/components/entity/ContentLock'
 import Header from '@/components/layout/Header'
 import type { Vessel } from '@/lib/types'
-import { getPscSummary, getPscInspections, getVesselFraudAlerts } from '@/lib/server/repository'
+import { getPscSummary, getPscInspections } from '@/lib/server/repository'
 import type { PscSummary, PscInspection } from '@/lib/server/repository'
 import FraudAlertsPanel from '@/components/entity/FraudAlertsPanel'
+import VerifyProfileEmail from '@/components/entity/VerifyProfileEmail'
 import { consumeQuota } from '@/lib/server/quota'
 import { auth } from '@/auth'
 import { getEntityWatchState } from '@/lib/server/watchlist'
@@ -23,7 +24,6 @@ import AisPanel from '@/components/entity/AisPanel'
 import DraftCheckPanel from '@/components/entity/DraftCheckPanel'
 import WarningBadge from '@/components/entity/WarningBadge'
 import { getWarningHits } from '@/lib/server/warning-lists'
-import type { WarningHit } from '@/lib/types'
 
 interface PageProps {
   params: Promise<{ imo: string }>
@@ -431,6 +431,7 @@ export default async function VesselPage({ params }: PageProps) {
   if (session?.user) {
     const plan  = session.user.plan ?? 'free'
     const quota = await consumeQuota(session.user.id, plan, imo, imo)
+    if (quota.verificationRequired) return <VerifyProfileEmail />
     if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
   }
 
@@ -451,10 +452,7 @@ export default async function VesselPage({ params }: PageProps) {
   ])
   isWatching = watchlistRows
 
-  const warningHits: WarningHit[] = await getWarningHits(vessel.name, 'vessel')
-  const vesselFraudAlerts = f3Unlocked    // per NETDATA-04, T-9-03
-    ? await getVesselFraudAlerts(vessel.currentOperator)
-    : []
+  const warningHits = await getWarningHits(vessel.name, 'vessel')
 
   const jsonLd = buildVesselJsonLd({
     name: vessel.name,
@@ -472,7 +470,7 @@ export default async function VesselPage({ params }: PageProps) {
     { id: 'ais',           label: 'AIS Tracking' },
     { id: 'draft',         label: 'Draft Risk' },
     { id: 'flags',         label: 'Risk Flags' },
-    { id: 'fraud-alerts',  label: 'Fraud Alerts' },
+    { id: 'fraud-alerts',  label: 'Operator notices' },
     { id: 'history',       label: 'PSC History' },
     { id: 'intelligence',  label: 'Intelligence' },
     { id: 'sources',       label: 'Sources' },
@@ -481,7 +479,7 @@ export default async function VesselPage({ params }: PageProps) {
   const panels = [
     <VesselDetailsPanel key="details" vessel={vessel} />,
     <ContentLock key="ais" unlocked={f3Unlocked} reason={lockReason}>
-      <AisPanel imo={vessel.imo} />
+      {f3Unlocked && <AisPanel imo={vessel.imo} />}
     </ContentLock>,
     <ContentLock key="draft" unlocked={f3Unlocked} reason={lockReason}>
       <DraftCheckPanel imo={vessel.imo} />
@@ -490,7 +488,7 @@ export default async function VesselPage({ params }: PageProps) {
       <RiskFlagsPanel vessel={vessel} />
     </ContentLock>,
     <ContentLock key="fraud-alerts" unlocked={f3Unlocked} reason={lockReason}>
-      <FraudAlertsPanel alerts={vesselFraudAlerts} />
+      {f3Unlocked && <FraudAlertsPanel role="Current operator" name={vessel.currentOperator} />}
     </ContentLock>,
     <div key="history" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <PscSummaryPanel summary={pscSummary} />
@@ -544,18 +542,7 @@ export default async function VesselPage({ params }: PageProps) {
             <div style={{ marginTop: 'var(--space-3)' }}>
               <RiskBadge level={vessel.riskLevel} />
             </div>
-            {warningHits.length > 0 && (
-              <div style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                {warningHits.map(hit => (
-                  <WarningBadge
-                    key={hit.source}
-                    source={hit.source}
-                    sourceName={hit.source_name}
-                    jurisdiction={hit.jurisdiction}
-                  />
-                ))}
-              </div>
-            )}
+            <WarningBadge result={warningHits} />
 
             {f3Unlocked ? (
               <a
@@ -593,11 +580,15 @@ export default async function VesselPage({ params }: PageProps) {
               plan={plan}
             />
 
-            {/* External trackers */}
+            {/* ETI tracking and supplemental external trackers */}
             <div style={{ marginTop: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '2px' }}>
                 Track Vessel
               </p>
+              <a href="#ais" style={{color:'var(--accent-primary)',fontSize:13,textAlign:'center'}}>
+                ETI AIS position &amp; signal time{!f3Unlocked && (session?.user ? ' · Locked panel' : ' · Sign in')}
+              </a>
+              <small style={{color:'var(--text-muted)',textAlign:'center'}}>External tracking tools</small>
               <a
                 href={`https://www.marinetraffic.com/en/ais/details/ships/imo:${vessel.imo}`}
                 target="_blank"

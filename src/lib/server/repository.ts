@@ -1,11 +1,12 @@
-import { industryCoverage } from './fraud-check'
 ﻿import { randomUUID } from 'node:crypto'
 import type { Company, RiskFlag, SearchResult, SanctionStatus, Terminal, Vessel } from '@/lib/types'
 import { riskLevel } from './scoring'
 import { db } from './db'
+import { noticeRef, publishedWhere, type NoticeRow } from './fraud-check'
+import type { NoticeRef } from '@/lib/verification'
 import { billingConfig, planWithSubscription, queryLimit } from './account'
 import { normalizeEntityName } from './normalize'
-import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
+import { checkSanctions, filterTradeSanctions, sanctionStatusFor } from './sync/sanctions'
 import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
 import { searchACRA, getACRAByUEN, acraToSearchResult, computeACRAScore } from './sync/acra'
 import {
@@ -79,7 +80,7 @@ export interface BrowseRow {
 
 export interface FeaturedRow {
   id: string
-  entity_type: 'company' | 'vessel'
+  entity_type: 'company' | 'vessel' | 'terminal'
   name: string
   slug: string | null
   imo: string | null
@@ -403,7 +404,7 @@ async function screenSanctions(name: string): Promise<SanctionStatus> {
 
 export async function searchEntities(query: string, entityType?: string): Promise<SearchResult[]> {
   // Query-time: strip legal suffixes only (keep generic words to preserve user intent)
-  const normalized = normalizeEntityName(query, false)
+  const normalized = normalizeEntityName(query, false).replace(/^imo\s*(\d{7})$/, '$1')
   if (!normalized || normalized.length < 3) return []
 
   const params: unknown[] = [normalized, `${normalized}%`]
@@ -447,11 +448,11 @@ export async function searchEntities(query: string, entityType?: string): Promis
     )
     ${typeClause}
     GROUP BY e.id
-    HAVING GREATEST(
+    HAVING e.imo = $1 OR e.registration_number = $1 OR GREATEST(
       similarity(e.normalized_name, $1),
       COALESCE(MAX(similarity(a.normalized_alias, $1)), 0)
     ) > 0.45
-    ORDER BY score DESC, e.authenticity_score DESC
+    ORDER BY (e.imo = $1 OR e.registration_number = $1) DESC NULLS LAST, score DESC, e.authenticity_score DESC
     LIMIT 20
   `
 
@@ -1629,7 +1630,25 @@ export async function getIcijOfficerNetwork(entityId: string): Promise<IcijOffic
  * Covers three categories: ETI registry connections (directors/vessels, first-layer)
  * and ICIJ offshore entities (recursive, up to 3 hops).
  */
+async function networkNotices(names: string[]) {
+  const result = new Map<string, NoticeRef[]>()
+  if (!names.length) return result
+  const { rows } = await db.query<NoticeRow>(
+    `SELECT id, source, list_type, company_name, suspicious_domain, official_url, synced_at, true AS published
+     FROM fraud_alerts WHERE list_type='blacklist' AND ${publishedWhere}
+       AND lower(company_name) = ANY($1::text[]) ORDER BY id`,
+    [names.map(name => name.toLowerCase())])
+  for (const row of rows) {
+    const ref = noticeRef(row)
+    const name = row.company_name.toLowerCase()
+    if (ref) result.set(name, [...(result.get(name) ?? []), ref])
+  }
+  return result
+}
+
 export interface NetworkNode {
+  notices?: NoticeRef[]
+  operator?: string
   /** Unique node identifier. For ETI nodes: prefixed "eti-{id}". For ICIJ nodes: icij_entities.node_id */
   id: string
   /** Visual node type — controls shape/size in the React Flow renderer */
@@ -1738,20 +1757,7 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
     if (!directorNames.includes(bo.name)) directorNames.push(bo.name)
   }
 
-  // Fraud alert lookup for all director/BO names (batch query)
-  const fraudAlertsMap = new Set<string>() // lowercased names with fraud alerts
-  if (directorNames.length > 0) {
-    const { rows: fraudRows } = await db.query(
-      `SELECT DISTINCT lower(company_name) AS lname
-       FROM fraud_alerts
-       WHERE lower(company_name) = ANY($1::text[])
-         AND list_type = 'blacklist'`,
-      [directorNames.map((n) => n.toLowerCase())]
-    )
-    for (const fr of fraudRows) {
-      fraudAlertsMap.add(fr.lname as string)
-    }
-  }
+  const fraudAlertsMap = await networkNotices(directorNames)
 
   // Add director nodes
   const addedPersonIds = new Set<string>()
@@ -1761,7 +1767,7 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
     if (addedPersonIds.has(personId)) continue
     addedPersonIds.add(personId)
 
-    const hasFraud = fraudAlertsMap.has(d.name.toLowerCase())
+    const notices = fraudAlertsMap.get(d.name.toLowerCase())
     const fullName = d.name
     nodes.push({
       id: personId,
@@ -1769,7 +1775,8 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
       label: fullName.length > 20 ? fullName.slice(0, 19) + '\u2026' : fullName,
       fullName,
       etlKey: null,
-      nodeColor: hasFraud ? 'fraud' : 'normal',
+      notices,
+      nodeColor: notices?.length ? 'fraud' : 'normal',
       subtype: d.role ? d.role.slice(0, 20) : 'Director',
     })
     edges.push({
@@ -1794,7 +1801,7 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
     if (alreadyAdded) continue
     addedPersonIds.add(personId)
 
-    const hasFraud = fraudAlertsMap.has(bo.name.toLowerCase())
+    const notices = fraudAlertsMap.get(bo.name.toLowerCase())
     const fullName = bo.name
     nodes.push({
       id: personId,
@@ -1802,7 +1809,8 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
       label: fullName.length > 20 ? fullName.slice(0, 19) + '\u2026' : fullName,
       fullName,
       etlKey: null,
-      nodeColor: hasFraud ? 'fraud' : 'normal',
+      notices,
+      nodeColor: notices?.length ? 'fraud' : 'normal',
       subtype: 'Beneficial Owner',
     })
     edges.push({
@@ -1819,39 +1827,29 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
     ? (meta.vessels as Array<{ imo?: string; name?: string; flag?: string }>)
     : []
 
-  // Batch-fetch vessel sanction/fraud status in a single query to avoid N+1 DB round-trips
-  const imoList = vessels.map((v) => v.imo).filter(Boolean) as string[]
-  const vesselStatusMap = new Map<string, { sanctioned: boolean; hasFraud: boolean }>()
+  // The vessel profile checks the current operator, never the ship's name.
+  const imoList = vessels.map(v => String(v.imo ?? '')).filter(imo => /^\d{7}$/.test(imo))
+  const vesselStatusMap = new Map<string, { sanctioned: boolean; operator?: string }>()
   if (imoList.length > 0) {
-    const { rows: vesselStatRows } = await db.query(
-      `SELECT e.metadata_json->>'imo' AS imo,
-              e.sanction_status,
-              EXISTS(
-                SELECT 1 FROM fraud_alerts fa
-                WHERE lower(fa.company_name) = lower(e.name)
-                  AND fa.list_type = 'blacklist'
-              ) AS has_fraud
-       FROM public_entities e
-       WHERE e.entity_type = 'vessel'
-         AND e.metadata_json->>'imo' = ANY($1::text[])`,
-      [imoList]
-    )
-    for (const row of vesselStatRows) {
-      vesselStatusMap.set(row.imo as string, {
-        sanctioned: row.sanction_status === 'listed',
-        hasFraud:   row.has_fraud === true,
-      })
+    const { rows } = await db.query(
+      `SELECT imo, sanction_status, metadata_json->>'currentOperator' AS operator
+       FROM public_entities WHERE entity_type='vessel' AND imo=ANY($1::text[])`, [imoList])
+    for (const row of rows) {
+      vesselStatusMap.set(row.imo, { sanctioned: row.sanction_status === 'listed', operator: row.operator ?? undefined })
     }
   }
+  const operators = Array.from(vesselStatusMap.values()).flatMap(row => row.operator ? [row.operator] : [])
+  const operatorNotices = await networkNotices(operators)
 
   for (const v of vessels) {
     if (!v.imo) continue
     const vesselNodeId = `eti-vessel-${v.imo}`
 
-    const stat = vesselStatusMap.get(v.imo)
+    const stat = vesselStatusMap.get(String(v.imo))
+    const notices = stat?.operator ? operatorNotices.get(stat.operator.toLowerCase()) : undefined
     let vesselColor: NetworkNode['nodeColor'] = 'normal'
     if (stat?.sanctioned) vesselColor = 'sanctioned'
-    else if (stat?.hasFraud) vesselColor = 'fraud'
+    else if (notices?.length) vesselColor = 'fraud'
 
     const fullName = v.name ?? `Vessel ${v.imo}`
     nodes.push({
@@ -1860,6 +1858,8 @@ export async function getNetworkGraph(entityId: string): Promise<NetworkGraphRes
       label: fullName.length > 20 ? fullName.slice(0, 19) + '\u2026' : fullName,
       fullName,
       etlKey: v.imo,
+      operator: stat?.operator,
+      notices,
       nodeColor: vesselColor,
       subtype: 'Vessel',
     })
@@ -2243,36 +2243,28 @@ export interface SanctionHit {
   countries: string | null
   sanctions: string | null
   dataset: string | null
+  matchedImo?: string
 }
 
 /**
- * Search sanctions_entries directly by trigram similarity.
- * Used as a fallback when entity search returns no results.
+ * Search names or a full IMO, applying the same dataset rules as screening.
  */
 export async function searchSanctionsEntries(query: string): Promise<SanctionHit[]> {
   const q = query.toLowerCase().trim()
   if (!q || q.length < 3) return []
 
-  const { rows } = await db.query<{
-    id: string; schema: string; name: string
-    countries: string | null; sanctions: string | null; dataset: string | null
-  }>(
+  const imo = /^(?:imo\s*)?(\d{7})$/.exec(q)?.[1]
+  const { rows } = await db.query<SanctionHit>(
     `SELECT id, schema, name, countries, sanctions, dataset
        FROM sanctions_entries
-      WHERE similarity(lower(name), $1) > 0.6
-        AND NOT opensanctions_is_psc_only(dataset)
-      ORDER BY similarity(lower(name), $1) DESC
-      LIMIT 5`,
-    [q]
-  )
-
-  return rows.map((r) => ({
-    id:        r.id,
-    schema:    r.schema,
-    name:      r.name,
-    countries: r.countries ?? null,
-    sanctions: r.sanctions ?? null,
-    dataset:   r.dataset   ?? null,
+      WHERE sanctions ~ '[^[:space:]]' AND NOT opensanctions_is_psc_only(dataset)
+        AND ${imo ? "schema='Vessel' AND opensanctions_imo_tokens(identifiers) @> ARRAY[$1::text]"
+                : 'lower(name) % $1 AND similarity(lower(name),$1)>0.6'}
+      ORDER BY ${imo ? 'id' : 'similarity(lower(name),$1) DESC, id'}
+      LIMIT 100`, [imo ? 'IMO'+imo : q])
+  return filterTradeSanctions(rows).slice(0,5).map(r => ({
+    id:r.id, schema:r.schema, name:r.name, matchedImo:imo,
+    countries:r.countries, sanctions:r.sanctions, dataset:r.sources.join('; '),
   }))
 }
 
@@ -2489,122 +2481,10 @@ export async function getAdminStats(): Promise<AdminStats> {
   }
 }
 
-// ── Fraud Alerts ──────────────────────────────────────────────────────────────
-
-const FRAUD_SIMILARITY_THRESHOLD = 0.45  // matches fraud-check.ts SIMILARITY_THRESHOLD
-
-export interface FraudAlertRow {
-  source: string
-  source_name: string
-  source_url: string
-  company_name: string
-  list_type: 'blacklist' | 'whitelist'
-  fraud_type: string | null
-  description: string | null
-  official_url: string | null
-  suspicious_domain: string | null
-  synced_at: Date                // UI requires "Reported {date}" display
+/** Resolve only the explicit owner reference. Do not guess owners by similar names. */
+export async function getOwnerName(slug?: string | null) {
+  if (!slug) return null
+  const { rows } = await db.query<{name:string}>(
+    "SELECT name FROM public_entities WHERE entity_type='company' AND slug=$1 LIMIT 2", [slug])
+  return rows.length === 1 ? rows[0].name : null
 }
-
-/**
- * Fetch fraud alerts matching a company name via pg_trgm fuzzy search.
- * Used by FraudAlertsPanel on company detail page (F3 gated in page.tsx).
- */
-export async function getCompanyFraudAlerts(name: string): Promise<FraudAlertRow[] | null> {
-  if (!name || name.trim().length < 2) return null
-  const normalized = normalizeEntityName(name, true)
-  if (!normalized || normalized.length < 2) return null
-
-  try {
-    const { rows } = await db.query<FraudAlertRow & { sim: number }>(
-      `SELECT
-         source, source_name, source_url, company_name,
-         list_type, fraud_type, description, official_url, suspicious_domain, synced_at,
-         GREATEST(
-           similarity(normalized_name, $1),
-           word_similarity($1, normalized_name)
-         ) AS sim
-       FROM fraud_alerts
-       WHERE normalized_name % $1 OR $1 %> normalized_name
-       ORDER BY
-         CASE list_type WHEN 'blacklist' THEN 0 ELSE 1 END,
-         synced_at DESC
-       LIMIT 50`,
-      [normalized]
-    )
-    if (!rows.length && !(await industryCoverage()).complete) return null
-    return rows
-      .filter((r) => r.sim >= FRAUD_SIMILARITY_THRESHOLD)
-      .map(({ sim: _sim, ...r }) => r)
-  } catch {
-    return null
-  }
-}
-
-/**
- * Fetch fraud alerts matching a vessel by operator or manager name.
- * Used by FraudAlertsPanel on vessel detail page (F3 gated in page.tsx).
- *
- * D-04: matches by operator OR manager (vessel.manager not yet in schema;
- * parameter reserved for future Phase 11 extension when manager data is available).
- * D-05: SIMILARITY_THRESHOLD = 0.45 (consistent with fraud-check.ts).
- */
-export async function getVesselFraudAlerts(
-  operator: string | null | undefined,
-  manager?: string | null
-): Promise<FraudAlertRow[] | null> {
-  const names = [operator, manager].filter((n): n is string => !!n && n.trim().length >= 2)
-  if (names.length === 0) return null
-
-  const normalizedNames = names
-    .map((n) => normalizeEntityName(n, true))
-    .filter((n) => n.length >= 2)
-  if (normalizedNames.length === 0) return null
-
-  try {
-    // Query each name and union results; deduplicate by (source, company_name)
-    const seen = new Set<string>()
-    const results: FraudAlertRow[] = []
-
-    for (const normalized of normalizedNames) {
-      const { rows } = await db.query<FraudAlertRow & { sim: number }>(
-        `SELECT
-           source, source_name, source_url, company_name,
-           list_type, fraud_type, description, official_url, suspicious_domain, synced_at,
-           GREATEST(
-             similarity(normalized_name, $1),
-             word_similarity($1, normalized_name)
-           ) AS sim
-         FROM fraud_alerts
-         WHERE normalized_name % $1 OR $1 %> normalized_name
-         ORDER BY
-           CASE list_type WHEN 'blacklist' THEN 0 ELSE 1 END,
-           synced_at DESC
-         LIMIT 50`,
-        [normalized]
-      )
-      for (const row of rows) {
-        if (row.sim < FRAUD_SIMILARITY_THRESHOLD) continue
-        const key = `${row.source}::${row.company_name}`
-        if (seen.has(key)) continue  // deduplicate when operator and manager match same row
-        seen.add(key)
-        const { sim: _sim, ...alert } = row
-        results.push(alert)
-      }
-    }
-
-    // Final sort: blacklist first, then by synced_at DESC
-    results.sort((a, b) => {
-      const typeDiff =
-        (a.list_type === 'blacklist' ? 0 : 1) - (b.list_type === 'blacklist' ? 0 : 1)
-      if (typeDiff !== 0) return typeDiff
-      return new Date(b.synced_at).getTime() - new Date(a.synced_at).getTime()
-    })
-
-    if (!results.length && !(await industryCoverage()).complete) return null
-    return results
-  } catch {
-    return null
-  }
-}
-

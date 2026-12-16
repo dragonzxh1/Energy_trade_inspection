@@ -2,11 +2,13 @@ import Link from 'next/link'
 import UserAvatar from './UserAvatar'
 
 interface HeaderNavProps {
+  loginReturn?: string
   user?: { name?: string | null; image?: string | null; plan?: string } | null
   plan: string
 }
 
-export default function HeaderNav({ user, plan }: HeaderNavProps) {
+export default function HeaderNav({ user, plan, loginReturn }: HeaderNavProps) {
+  const login = loginReturn ? '/sign-in?callbackUrl=' + encodeURIComponent(loginReturn) : '/sign-in'
   const planLabel = plan === 'starter' ? 'Starter' : plan === 'professional' ? 'Pro' : plan === 'enterprise' ? 'Enterprise' : null
 
   const links: { href: string; label: string }[] = [
@@ -38,7 +40,7 @@ export default function HeaderNav({ user, plan }: HeaderNavProps) {
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
             <Link href="/sign-up" style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 500, textDecoration: 'none', padding: '6px 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }} className="hover-border-brand">Sign up</Link>
-            <Link href="/sign-in" className="btn-primary" style={{ fontSize: '13px', fontWeight: 600, textDecoration: 'none', padding: '6px 16px', borderRadius: '8px', display: 'inline-block' }}>Console Login</Link>
+            <Link href={login} className="btn-primary" style={{ fontSize: '13px', fontWeight: 600, textDecoration: 'none', padding: '6px 16px', borderRadius: '8px', display: 'inline-block' }}>Console Login</Link>
           </div>
         )}
       </div>
@@ -58,7 +60,7 @@ export default function HeaderNav({ user, plan }: HeaderNavProps) {
             </form>
           </> : <>
             <Link href="/sign-up" style={{ color: 'var(--text-secondary)', fontSize: '14px', fontWeight: 500, textDecoration: 'none', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', textAlign: 'center' }} className="hover-border-brand">Sign up</Link>
-            <Link href="/sign-in" className="btn-primary" style={{ fontSize: '14px', fontWeight: 600, textDecoration: 'none', padding: '10px 14px', borderRadius: '8px', textAlign: 'center', display: 'block' }}>Console Login</Link>
+            <Link href={login} className="btn-primary" style={{ fontSize: '14px', fontWeight: 600, textDecoration: 'none', padding: '10px 14px', borderRadius: '8px', textAlign: 'center', display: 'block' }}>Console Login</Link>
           </>}
         </div>
       </details>

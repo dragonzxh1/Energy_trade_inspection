@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface Tab {
   id: string
@@ -23,7 +23,25 @@ export default function TabNav({ tabs, defaultTab, panels, onChange }: TabNavPro
   const [active, setActive] = useState(defaultTab)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Profile links can select a tab on initial load or from the same page.
+  useEffect(() => {
+    function selectFragment() {
+      const index = tabs.findIndex(tab => '#' + tab.id === window.location.hash)
+      if (index < 0) return
+      setActive(tabs[index].id)
+      const tab = tabRefs.current[index]
+      tab?.focus({preventScroll:true})
+      tab?.scrollIntoView({block:'center',inline:'nearest'})
+    }
+    selectFragment()
+    window.addEventListener('hashchange', selectFragment)
+    return () => window.removeEventListener('hashchange', selectFragment)
+  }, [tabs])
+
   function handleSelect(id: string) {
+    if (tabs.some(tab => '#' + tab.id === window.location.hash)) {
+      window.history.replaceState(window.history.state, '', '#' + id)
+    }
     setActive(id)
     onChange?.(id)
   }

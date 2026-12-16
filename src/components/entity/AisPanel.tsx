@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import type { VesselAisData, PortCall, AisDarkPeriod } from '@/lib/ais-types'
-import { navStatusLabel, navStatusColor } from '@/lib/ais-utils'
+import { utcStamp } from '@/lib/verification'
+import { navStatusLabel, navStatusColor, signalAgeHours } from '@/lib/ais-utils'
 
 // ── Activity Timeline ──────────────────────────────────────────────────────────
 
@@ -280,16 +281,18 @@ function PositionCard({ data }: { data: VesselAisData }) {
   if (!pos) {
     return (
       <div style={card}>
-        <p style={sectionTitle}>Current Position</p>
+        <p style={sectionTitle}>Last reported position</p>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>No AIS position available.</p>
       </div>
     )
   }
 
   const statusColor = navStatusColor(pos.status)
-  const lastUpdateDate = new Date(pos.lastUpdate)
-  const minutesAgo = Math.round((Date.now() - lastUpdateDate.getTime()) / 60_000)
-  const ageLabel = minutesAgo < 60
+  const age = signalAgeHours(pos)
+  const knownTime = age != null
+  const minutesAgo = Math.round((age ?? 0) * 60)
+  const stale = knownTime && age * 60 > (pos.speed > 0 ? 10 : 45)
+  const ageLabel = !knownTime ? 'Unknown' : minutesAgo < 60
     ? `${minutesAgo}m ago`
     : minutesAgo < 1440
     ? `${Math.round(minutesAgo / 60)}h ago`
@@ -305,7 +308,7 @@ function PositionCard({ data }: { data: VesselAisData }) {
   return (
     <div style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--space-4)' }}>
-        <p style={{ ...sectionTitle, marginBottom: 0 }}>Current Position</p>
+        <p style={{ ...sectionTitle, marginBottom: 0 }}>Last reported position</p>
         <span style={{
           fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em',
           color: statusColor, backgroundColor: `${statusColor}18`,
@@ -315,6 +318,10 @@ function PositionCard({ data }: { data: VesselAisData }) {
         </span>
       </div>
 
+      <p style={{marginBottom:12,fontSize:13,color:stale || !knownTime ? 'var(--accent-amber)' : 'var(--text-secondary)'}}>
+        {knownTime ? 'Signal · ' + utcStamp(pos.lastUpdate) : 'Signal time unknown. Confirm the position independently.'}
+        {stale && ' · Older than the ETI refresh interval. Do not rely on this as a live location.'}
+      </p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)', marginBottom: 'var(--space-5)' }}>
         {[
           { label: 'Coordinates', value: `${Math.abs(parseFloat(lat))}° ${latDir}, ${Math.abs(parseFloat(lon))}° ${lonDir}` },
@@ -361,11 +368,6 @@ function PositionCard({ data }: { data: VesselAisData }) {
         View on MarineTraffic ↗
       </a>
 
-      {data.provider === 'mock' && (
-        <p style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: 'var(--space-3)', fontStyle: 'italic' }}>
-          Demo data — connect AIS provider in .env.local for live positions
-        </p>
-      )}
     </div>
   )
 }
@@ -618,7 +620,8 @@ export default function AisPanel({ imo }: { imo: string }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch(`/api/ais/vessel/${imo}`)
+    const controller = new AbortController()
+    fetch(`/api/ais/vessel/${imo}`, {signal:controller.signal, cache:'no-store'})
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json() as Promise<VesselAisData>
@@ -628,9 +631,11 @@ export default function AisPanel({ imo }: { imo: string }) {
         setLoading(false)
       })
       .catch((err: unknown) => {
+        if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : 'Failed to load AIS data')
         setLoading(false)
       })
+    return () => controller.abort()
   }, [imo])
 
   if (loading) {
@@ -641,16 +646,22 @@ export default function AisPanel({ imo }: { imo: string }) {
     )
   }
 
+  if (data?.provider === 'mock') return <div style={card}>
+    <p>No live AIS data is available for this vessel. Verify the position independently.</p>
+  </div>
+
   if (error || !data) {
     return (
       <div style={card}>
-        <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>AIS data unavailable.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{error === 'HTTP 403' || error === 'HTTP 401'
+          ? 'Sign in with a paid account to view AIS data.' : 'AIS data unavailable. Check again later.'}</p>
       </div>
     )
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      <p style={{fontSize:13}}>Provider · {data.provider} · Retrieved {utcStamp(data.fetchedAt)}</p>
       <PositionCard data={data} />
       <DarkPeriodsCard darkPeriods={data.darkPeriods} portCalls={data.portCalls} provider={data.provider} />
       <PortCallsCard portCalls={data.portCalls} provider={data.provider} />

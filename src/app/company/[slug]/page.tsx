@@ -11,10 +11,11 @@ import TabNav from '@/components/entity/TabNav'
 import ContentLock from '@/components/entity/ContentLock'
 import Header from '@/components/layout/Header'
 import type { Company, BeneficialOwner } from '@/lib/types'
-import { getIcijMatches, getIcijOfficerNetwork, getCompanyFraudAlerts, getNetworkGraph } from '@/lib/server/repository'
+import { getIcijMatches, getIcijOfficerNetwork, getNetworkGraph } from '@/lib/server/repository'
 import type { IcijMatch, IcijOfficerLink } from '@/lib/server/repository'
 import FraudAlertsPanel from '@/components/entity/FraudAlertsPanel'
 import NetworkGraph from '@/components/entity/NetworkGraph'
+import VerifyProfileEmail from '@/components/entity/VerifyProfileEmail'
 import { consumeQuota } from '@/lib/server/quota'
 import { auth } from '@/auth'
 import { getEntityWatchState } from '@/lib/server/watchlist'
@@ -22,7 +23,6 @@ import WatchButton from '@/components/entity/WatchButton'
 import IntelligencePanel from '@/components/entity/IntelligencePanel'
 import WarningBadge from '@/components/entity/WarningBadge'
 import { getWarningHits } from '@/lib/server/warning-lists'
-import type { WarningHit } from '@/lib/types'
 import DomainIntelPanel from '@/components/entity/DomainIntelPanel'
 
 interface PageProps {
@@ -309,7 +309,7 @@ function BeneficialOwnersPanel({ company }: { company: Company }) {
                       o.addressCountry ? `Address: ${o.addressCountry}` : null,
                 ].filter(Boolean).join(' · ')}
                   </p>
-                  {o.naturesOfControl.length > 0 && (
+                  {Array.isArray(o.naturesOfControl) && o.naturesOfControl.length > 0 && (
                     <p style={{ color: 'var(--text-secondary)', fontSize: '11px', marginTop: '4px' }}>
                       {o.naturesOfControl.map(formatControlType).join(', ')}
                     </p>
@@ -744,6 +744,7 @@ export default async function CompanyPage({ params }: PageProps) {
   if (session?.user) {
     const plan  = session.user.plan ?? 'free'
     const quota = await consumeQuota(session.user.id, plan, slug, slug)
+    if (quota.verificationRequired) return <VerifyProfileEmail />
     if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
   }
 
@@ -764,13 +765,12 @@ export default async function CompanyPage({ params }: PageProps) {
 
   // Watchlist check + ICIJ data (parallel)
   let isWatching = false
-  const [watchlistRows, icijMatches, icijOfficerLinks, fraudAlerts] = await Promise.all([
+  const [watchlistRows, icijMatches, icijOfficerLinks] = await Promise.all([
     session?.user && (plan === 'professional' || plan === 'enterprise')
       ? getEntityWatchState(session.user.id, company.id)
       : Promise.resolve(false),
     f3Unlocked ? getIcijMatches(company.id) : Promise.resolve([]),
     f3Unlocked ? getIcijOfficerNetwork(company.id) : Promise.resolve([]),
-    f3Unlocked ? getCompanyFraudAlerts(company.name) : Promise.resolve([]),  // per NETDATA-03, T-9-03
   ])
   isWatching = watchlistRows
 
@@ -780,7 +780,7 @@ export default async function CompanyPage({ params }: PageProps) {
     ? await getNetworkGraph(company.id)
     : { nodes: [], edges: [], truncated: false as const, totalNodeCount: 0 }
 
-  const warningHits: WarningHit[] = await getWarningHits(company.name, 'company')
+  const warningHits = await getWarningHits(company.name, 'company')
 
   // Extract domain from entity metadata_json.website for domain intelligence panel.
   // The website field is populated for seed entities and can be set by sync modules.
@@ -828,7 +828,7 @@ export default async function CompanyPage({ params }: PageProps) {
       <RiskFlagsPanel company={company} />
     </ContentLock>,
     <ContentLock key="fraud-alerts" unlocked={f3Unlocked} reason={lockReason}>
-      <FraudAlertsPanel alerts={fraudAlerts} />
+      {f3Unlocked && <FraudAlertsPanel role="Company" name={company.name} />}
     </ContentLock>,
     <ContentLock key="offshore" unlocked={f3Unlocked} reason={lockReason}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
@@ -848,7 +848,7 @@ export default async function CompanyPage({ params }: PageProps) {
       <IntelligencePanel entityType="company" entityKey={company.slug} />
     </ContentLock>,
     <ContentLock key="domain" unlocked={f3Unlocked} reason={lockReason}>
-      <DomainIntelPanel domain={companyDomain} />
+      {f3Unlocked && <DomainIntelPanel domain={companyDomain} showNotices />}
     </ContentLock>,
     <SourcesPanel key="sources" sources={company.dataSource} />,
   ]
@@ -883,18 +883,7 @@ export default async function CompanyPage({ params }: PageProps) {
             <div style={{ marginTop: 'var(--space-3)' }}>
               <RiskBadge level={company.riskLevel} />
             </div>
-            {warningHits.length > 0 && (
-              <div style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                {warningHits.map(hit => (
-                  <WarningBadge
-                    key={hit.source}
-                    source={hit.source}
-                    sourceName={hit.source_name}
-                    jurisdiction={hit.jurisdiction}
-                  />
-                ))}
-              </div>
-            )}
+            <WarningBadge result={warningHits} />
             <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-muted)', fontSize: '12px' }}>
               {scoreNote}
             </p>

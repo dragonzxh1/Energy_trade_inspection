@@ -13,7 +13,9 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { db } from '@/lib/server/db'
-import { checkFraudAlerts } from '@/lib/server/fraud-check'
+import { industryChange } from '@/lib/server/industry-change'
+import { displayHost } from '@/lib/verification'
+import { checkFraudAlerts, publicResult } from '@/lib/server/fraud-check'
 import { checkSanctions } from '@/lib/server/sync/sanctions'
 import { getPscSummary } from '@/lib/server/repository'
 import { refreshRelatedPartyScreening } from '@/lib/server/related-party-screening'
@@ -72,6 +74,11 @@ export async function POST() {
     }
     const issues = [...related.check.issues]
     if (industry.incomplete) issues.push('Industry check incomplete.')
+    if (industry.truncated) issues.push('Industry name matches truncated. Narrow the seller name.')
+    const prior = trade.last_screening_attempt
+    const snapshot = publicResult(industry)
+    const change = industryChange(snapshot, prior, trade.last_complete_screening)
+    if (change) alerts.push({ alert_type: 'industry_notice', detail: change.detail })
     const reportedDomain = industry.status === 'domain_match'
     if (sellerSanction.status === 'degraded') issues.push('Seller sanctions check incomplete.')
     if (vesselSanction.status === 'degraded') issues.push('Vessel sanctions check incomplete.')
@@ -80,14 +87,14 @@ export async function POST() {
       alerts.push({ alert_type: 'related_party_risk', detail })
     }
 
-    if (sellerSanction.listed && !trade.last_seller_sanctioned) {
+    if (sellerSanction.listed && !(prior?.observedSellerListed ?? trade.last_seller_sanctioned)) {
       alerts.push({
         alert_type: 'sanction_exposure',
         detail: `Seller "${trade.seller_name}" is now listed on sanctions - status has changed since this trade was saved.`,
       })
     }
 
-    if (vesselSanction.listed && !trade.last_vessel_sanctioned) {
+    if (vesselSanction.listed && !(prior?.observedVesselListed ?? trade.last_vessel_sanctioned)) {
       alerts.push({
         alert_type: 'sanction_exposure',
         detail: `Vessel "${trade.vessel_name}" is now listed on sanctions - status has changed since this trade was saved.`,
@@ -104,9 +111,9 @@ export async function POST() {
       if (
         livePscDetentions != null &&
         trade.last_psc_detentions != null &&
-        livePscDetentions > trade.last_psc_detentions
+        livePscDetentions > (prior?.observedDetentions ?? trade.last_psc_detentions)
       ) {
-        const newDetentions = livePscDetentions - trade.last_psc_detentions
+        const newDetentions = livePscDetentions - (prior?.observedDetentions ?? trade.last_psc_detentions)
         alerts.push({
           alert_type: 'psc_detention',
           detail: `Vessel "${trade.vessel_name}" (IMO ${trade.vessel_imo}) has ${newDetentions} new PSC detention(s) since this trade was saved. Total: ${livePscDetentions}.`,
@@ -125,7 +132,7 @@ export async function POST() {
     }
 
     if (
-      newRisk !== trade.last_overall_risk &&
+      newRisk !== prior?.observedRisk && newRisk !== trade.last_overall_risk &&
       (RISK_ORDER[newRisk] ?? 3) < (RISK_ORDER[trade.last_overall_risk] ?? 3)
     ) {
       alerts.push({
@@ -142,7 +149,7 @@ export async function POST() {
       reasons: ['Original risk evidence is not recorded. Run a full trade check to reassess.'],
     }
     const nameMatchSources = [
-      ...(reportedDomain ? [`Submitted domain ${sellerDomain} matches a reported website.`]
+      ...(reportedDomain ? [`Submitted domain ${displayHost(sellerDomain ?? "")} matches a reported website.`]
         : industry.flagged ? ['Industry notice name match or conflicting evidence. Verify identity.'] : []),
       ...(sellerSanction.potentialMatch ? sellerSanction.sources.map(source => `Seller name resembles an entry in ${source}.`) : []),
       ...(vesselSanction.potentialMatch ? vesselSanction.sources.map(source => `Vessel name resembles an entry in ${source}.`) : []),
@@ -152,6 +159,10 @@ export async function POST() {
     const attempt: TradeScreeningAttempt = {
       checkedAt: new Date().toISOString(), relatedPartyCheck: related.check, issues, sanctionsSnapshot,
       retainedAssessment, nameMatchSources, sellerDomain,
+      industry: snapshot, industryChange: change ?? prior?.industryChange,
+      observedRisk: newRisk, observedDetentions: livePscDetentions ?? prior?.observedDetentions,
+      observedSellerListed: sellerSanction.status === 'degraded' ? prior?.observedSellerListed : sellerSanction.listed,
+      observedVesselListed: vesselSanction.status === 'degraded' ? prior?.observedVesselListed : vesselSanction.listed,
       verdict: reportedDomain || hasSanctionMatch || retainedAssessment.verdict === 'block' ? 'block' : review ? 'review' : 'safe',
     }
     const { rowCount } = await db.query(

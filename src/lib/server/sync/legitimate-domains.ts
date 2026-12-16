@@ -15,6 +15,7 @@
  */
 
 import { db } from '@/lib/server/db'
+import { publishedWhere } from '../fraud-check'
 import { extractDomain } from '@/lib/server/domain-check'
 
 // ── Company name normalization ────────────────────────────────────────────────
@@ -490,7 +491,7 @@ async function loadFromWhitelist(): Promise<SeedEntry[]> {
   const { rows } = await db.query<WhitelistRow>(
     `SELECT company_name, official_url
      FROM fraud_alerts
-     WHERE list_type = 'whitelist'
+     WHERE list_type = 'whitelist' AND ${publishedWhere}
        AND official_url IS NOT NULL
        AND official_url != ''`
   )

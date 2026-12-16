@@ -1,3 +1,5 @@
+import type { IndustryResult, NoticeRef } from './verification'
+
 export interface RelatedPartyCheck {
   status: 'clear' | 'potential_match' | 'incomplete'
   checkedAt: string
@@ -14,6 +16,12 @@ export interface TradeScreeningAttempt {
   retainedAssessment?: { verdict: 'safe' | 'review' | 'block'; reasons: string[] }
   sellerDomain?: string
   nameMatchSources?: string[]
+  industry?: IndustryResult
+  industryChange?: { checkedAt: string; detail: string; previous: NoticeRef[] }
+  observedRisk?: string
+  observedSellerListed?: boolean
+  observedVesselListed?: boolean
+  observedDetentions?: number
 }
 
 export interface SanctionsSnapshot {

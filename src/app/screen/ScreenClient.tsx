@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { NoticeEvidence } from '@/components/notices/NoticeEvidence'
 import Link from 'next/link'
 import type { ScreeningReport, EntityScreeningResult, TradeAssessmentResult } from '@/app/api/screen/route'
 import type { RiskLevel } from '@/lib/types'
@@ -267,6 +268,7 @@ function EntityCard({ result }: { result: EntityScreeningResult }) {
         </div>
       </div>
 
+      {result.industry && <NoticeEvidence result={result.industry} />}
       {/* Flags row */}
       {(icijCount > 0 || pscDeficiencyRate != null) && (
         <div style={{
@@ -450,6 +452,7 @@ function OverallRiskBanner({ report }: { report: ScreeningReport }) {
   function buildReason(): string {
     if (listedCount > 0)
       return `${listedCount} sanctioned entit${listedCount !== 1 ? 'ies' : 'y'} detected`
+    if (report.domains?.review) return 'Review unassigned domains or incomplete document checks'
     if (fraudCount > 0)
       return `${fraudCount} entit${fraudCount !== 1 ? 'ies' : 'y'} with possible industry notice matches`
     if (highRiskCount > 0)
@@ -461,7 +464,7 @@ function OverallRiskBanner({ report }: { report: ScreeningReport }) {
 
   const tradeRisk = tradeAssessment?.overallRisk
   const entityDrivenRisk = (overallRisk === 'high' || overallRisk === 'critical') &&
-    (tradeRisk === 'low' || tradeRisk === 'medium')
+    highRiskCount > 0 && !report.domains?.review && (tradeRisk === 'low' || tradeRisk === 'medium')
 
   return (
     <div style={{
@@ -499,9 +502,8 @@ function OverallRiskBanner({ report }: { report: ScreeningReport }) {
           borderTop: `1px solid ${RISK_BORDER[overallRisk]}`,
           lineHeight: '18px',
         }}>
-          The trade structure itself shows no red flags (see Trade Assessment below).
-          The overall risk rating reflects the inherent risk profiles of the entities
-          extracted from this document — not the transaction itself.
+          Review the high-risk entity results below. The separate trade assessment
+          covers the extracted transaction details and may require additional checks.
         </p>
       )}
     </div>
@@ -514,6 +516,18 @@ function ResultView({ report, onReset }: { report: ScreeningReport; onReset: () 
   return (
     <>
       <OverallRiskBanner report={report} />
+      {report.domains && (report.domains.total>0 || report.domains.invalid>0) &&
+        <section style={{marginBottom:24,overflowWrap:'anywhere'}}>
+          <h2 style={{fontSize:18}}>Email domains in this document</h2>
+          <p>Unassigned to any party. Checked {report.domains.checks.length} of {report.domains.total} distinct hosts against industry records.
+            {' '}Skipped {report.domains.skipped} · Invalid {report.domains.invalid} · Entity extraction: {report.domains.extraction}.</p>
+          {report.domains.checks.map(c=><div key={c.host} style={{marginTop:14}}>
+            <strong>{c.host}</strong>
+            <p>Technical signals · {c.technical}</p>
+            {c.reasons.map(reason=><p key={reason}>{reason}</p>)}
+            <NoticeEvidence result={c.industry} />
+          </div>)}
+        </section>}
 
       {/* Actions */}
       <div style={{

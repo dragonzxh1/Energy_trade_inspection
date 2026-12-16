@@ -4,7 +4,8 @@ import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
 import { resolveScreeningCompany, screenRelatedParties } from './related-party-screening'
 import type { RelatedPartyCheck, SanctionsSnapshot } from '@/lib/trade-check-status'
 import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
-import { checkFraudAlerts, type FraudAlert } from './fraud-check'
+import { inputHost, type IndustryResult } from '@/lib/verification'
+import { checkFraudAlerts, publicResult, type FraudAlert } from './fraud-check'
 import {
   searchEntities,
   getEntityByKey,
@@ -25,10 +26,11 @@ import {
   type TradeRuleInput,
 } from './trade-rules'
 import type { SearchResult, RiskLevel, SanctionStatus } from '@/lib/types'
+import { signalAgeHours } from '@/lib/ais-utils'
 import type { VesselAisData } from '@/lib/ais-types'
 import type { DraftRiskResult } from './repository'
 import { getVesselAis } from './ais'
-import { checkDomain, extractDomain } from './domain-check'
+import { checkDomain } from './domain-check'
 
 export interface TradePartyResult {
   name: string
@@ -40,7 +42,7 @@ export interface TradePartyResult {
   incorporationDate?: string | null
   ultimateParentJurisdiction?: string | null
   /** Non-empty only when the seller appears on an industry fraud blacklist. */
-  fraudAlerts?: FraudAlert[]
+  fraudAlerts?: Pick<FraudAlert, 'source_name'>[]
   /** True when the seller is on a verified industry whitelist (e.g. Rotterdam Port). */
   whitelisted?: boolean
 }
@@ -72,11 +74,14 @@ export interface TradeCheckResult {
   input: {
     seller: string
     sellerDomain?: string
+    imo?: string
     vessel: string
     date: string | null
     loadingPort: string | null
     commodity: string | null
   }
+  industry?: IndustryResult
+  profileHost?: string
   seller: TradePartyResult
   vessel: TradeVesselResult
   port: TradePortResult | null
@@ -115,13 +120,14 @@ async function getCachedAis(imo: string): Promise<VesselAisData | null> {
 
 async function getAisForTrade(imo: string): Promise<VesselAisData | null> {
   const cached = await getCachedAis(imo)
-  if (cached) return cached
+  if (cached) return cached.provider === 'mock' ? null : cached
 
   try {
-    return await Promise.race([
+    const live = await Promise.race([
       getVesselAis(imo),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_000)),
     ])
+    return live?.provider === 'mock' ? null : live
   } catch {
     return null
   }
@@ -233,7 +239,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
   const rawDomain = input.sellerDomain
     ?? sellerFullEntity?.website
     ?? null
-  const resolvedDomain = rawDomain ? extractDomain(rawDomain) : null
+  const resolvedDomain = rawDomain ? inputHost(rawDomain) : null
 
   let sellerDomainCheck: TradeRuleInput['sellerDomainCheck'] = undefined
   if (resolvedDomain) {
@@ -318,14 +324,14 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
 
   const id = randomUUID()
   const checkedAt = new Date().toISOString()
-  const aisAge = vesselAis?.position
-    ? (Date.now() - new Date(vesselAis.position.lastUpdate).getTime()) / 3_600_000
-    : null
+  const aisAge = signalAgeHours(vesselAis?.position)
 
   const result: TradeCheckResult = {
     id,
     checkedAt,
-    input: { seller, sellerDomain: input.sellerDomain, vessel: vesselLabel, date, loadingPort, commodity },
+    industry: publicResult(sellerFraudCheck),
+    profileHost: !input.sellerDomain && resolvedDomain ? resolvedDomain : undefined,
+    input: { seller, sellerDomain: input.sellerDomain, imo: vesselImo ?? undefined, vessel: vesselLabel, date, loadingPort, commodity },
     seller: {
       name: seller,
       sanctionStatus: sellerSanctionStatus,
@@ -336,7 +342,7 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       incorporationDate: sellerIncorporationDate,
       ultimateParentJurisdiction: sellerUltimateParentJurisdiction,
       fraudAlerts: sellerFraudCheck.flagged
-        ? sellerFraudCheck.alerts.filter((a) => a.list_type === 'blacklist')
+        ? sellerFraudCheck.alerts.filter((a) => a.list_type === 'blacklist').map(({ source_name }) => ({ source_name }))
         : undefined,
       whitelisted: sellerFraudCheck.whitelisted || undefined,
     },
@@ -346,8 +352,8 @@ export async function runTradeCheck(userId: string, input: TradeCheckInput): Pro
       sanctionStatus: vesselSanctionStatus,
       sanctionSources: vesselSanction.sources,
       dbMatch: vesselDbResult,
-      hasRecentAis: !!vesselAis?.position && (aisAge ?? 999) < 72,
-      lastAisUpdate: vesselAis?.position?.lastUpdate ?? null,
+      hasRecentAis: aisAge != null && aisAge < 72,
+      lastAisUpdate: aisAge != null ? vesselAis?.position?.lastUpdate ?? null : null,
       darkPeriods: vesselAis?.darkPeriods?.length ?? 0,
       psc: pscSummary,
       riskLevel: vesselLevel,

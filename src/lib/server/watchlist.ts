@@ -49,9 +49,9 @@ export async function getEntityWatchState(userId: string, entityId: string): Pro
   return rows.length > 0
 }
 
-export async function getWatchlistPageData(userId: string) {
+export async function getWatchlistPageData(userId: string, includeEntities = true) {
   const [{ rows: items }, { rows: alerts }, { rows: trades }] = await Promise.all([
-    db.query<WatchlistItemRow>(
+    !includeEntities ? { rows: [] as WatchlistItemRow[] } : db.query<WatchlistItemRow>(
       `SELECT id, entity_id, entity_type, entity_key, entity_name,
               sanction_status, current_sanction_status, last_checked_at, added_at
        FROM watchlist
@@ -59,7 +59,7 @@ export async function getWatchlistPageData(userId: string) {
        ORDER BY added_at DESC`,
       [userId]
     ),
-    db.query<WatchlistAlertRow>(
+    !includeEntities ? { rows: [] as WatchlistAlertRow[] } : db.query<WatchlistAlertRow>(
       `SELECT id, entity_id, entity_name, entity_type, entity_key,
               alert_type, old_value, new_value, created_at
        FROM watchlist_alerts

@@ -1,4 +1,6 @@
 import { db } from './db'
+import { catalogPath, storageCases } from '@/lib/verification'
+import { publishedWhere } from './fraud-check'
 import { site } from '@/lib/public-site'
 import { guides, reviewed } from '@/lib/guides'
 import { INTELLIGENCE_COMMODITIES, INTELLIGENCE_CONTENT_TYPES } from '@/lib/intelligence'
@@ -64,6 +66,22 @@ export async function sitemapPart(file: string) {
     const pages: Entry[] = ['/', '/pricing', '/search'].map(path => ({ path }))
     for (const guide of ['/guides', ...guides.map(item => item.path)]) {
       for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide, modified: reviewed, guide })
+    }
+    // An unavailable industry source must not remove unrelated sitemap pages.
+    const { rows: examples } = await db.query<{host: string, updated: Date}>(`
+      SELECT suspicious_domain AS host,max(synced_at) AS updated FROM fraud_alerts
+      WHERE ${publishedWhere} AND source='storagespoofing' AND list_type='blacklist'
+        AND suspicious_domain=ANY($1::text[]) GROUP BY suspicious_domain ORDER BY host`,[storageCases.map(c=>c.warning)])
+      .catch(() => ({ rows: [] }))
+    for (const prefix of ['', '/zh']) {
+      for (const kind of ['storage','directory','fuel'] as const) {
+        const path = catalogPath(kind)
+        pages.push({ path: prefix + path, guide: path })
+      }
+      for (const row of examples) {
+        const path = catalogPath('storage') + '/' + row.host
+        pages.push({ path: prefix + path, modified: row.updated, guide: path })
+      }
     }
     const cases = sections.case
     if ((await db.query(cases.sql + ' LIMIT 1')).rowCount) pages.push({ path: '/case' })

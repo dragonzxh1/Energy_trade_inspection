@@ -114,6 +114,7 @@ async function fetchVesselApi(imo: string): Promise<VesselAisData | null> {
         draught:     v.draught   ?? 0,
         // VesselAPI free tier does not expose max draught.
         maxDraught:  0,
+        signalTimeKnown: !!v.timestamp,
         lastUpdate:  v.timestamp ?? new Date().toISOString(),
       },
       portCalls:   [],
@@ -218,6 +219,7 @@ async function fetchAisStream(mmsi: string): Promise<VesselAisData | null> {
                 eta:         null,
                 draught,
                 maxDraught,
+                signalTimeKnown: !!meta.time_utc,
                 lastUpdate:  meta.time_utc ?? new Date().toISOString(),
               },
               portCalls:   [],
@@ -332,6 +334,7 @@ async function fetchDatalastic(imo: string): Promise<VesselAisData | null> {
         eta:         v.eta ?? null,
         draught:     v.current_draught ?? 0,
         maxDraught:  v.maximum_draught ?? 0,
+        signalTimeKnown: !!v.last_position_UTC,
         lastUpdate:  v.last_position_UTC ?? new Date().toISOString(),
       },
       portCalls:   [], // populated by background sync (see scripts/sync-ais-portcalls.mjs)
@@ -540,6 +543,7 @@ async function fetchHifleet(mmsi: string, imo: string): Promise<VesselAisData | 
         eta:         (p.eta && p.eta !== '-') ? p.eta : null,
         draught:     parseFloat(p.draught) || 0,
         maxDraught:  0,   // not returned by HiFleet position endpoint
+        signalTimeKnown: !!p.ti && Number.isFinite(Date.parse(p.ti.replace(' ', 'T') + '+08:00')),
         lastUpdate:  hifleetToUtc(p.ti),
       },
       portCalls,

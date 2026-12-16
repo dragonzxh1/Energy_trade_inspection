@@ -27,6 +27,7 @@
 
 import type { RiskLevel, BeneficialOwner } from '@/lib/types'
 import type { SearchResult } from '@/lib/types'
+import { signalAgeHours } from '@/lib/ais-utils'
 import type { VesselAisData } from '@/lib/ais-types'
 import type { DraftRiskResult } from '@/lib/server/repository'
 
@@ -142,14 +143,12 @@ export interface TradeRuleInput {
 
   /**
    * Industry fraud blacklist alerts for the seller, from checkFraudAlerts().
-   * Each alert includes source_name and source_url for traceability.
+   * The separate industry result supplies public evidence links.
    */
   fraudIncomplete?: boolean
   fraudStatus?: import('./fraud-check').FraudCheckResult['status']
   sellerFraudAlerts?: Array<{
     source_name: string
-    source_url: string
-    fraud_type: string | null
   }>
 
   /**
@@ -336,14 +335,15 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
       dataSourceSyncedAt: null,
     })
   } else {
-    const ageH = (Date.now() - new Date(input.vesselAis.position.lastUpdate).getTime()) / 3_600_000
-    if (ageH > 72) {
+    const ageH = signalAgeHours(input.vesselAis.position)
+    if (ageH == null || ageH >= 72) {
       flags.push({
         code: 'NO_RECENT_ACTIVITY',
         severity: 'medium',
         target: 'vessel',
-        reason: `Vessel "${input.vesselName}" AIS signal last received ${Math.round(ageH)} hours ago - vessel tracking is stale.`,
-        evidence: [`Last AIS update: ${input.vesselAis.position.lastUpdate}`],
+        reason: ageH == null ? 'AIS signal time is unknown. Confirm vessel activity independently.' :
+          `Vessel "${input.vesselName}" AIS signal last received ${Math.round(ageH)} hours ago - vessel tracking is stale.`,
+        evidence: ageH == null ? [] : [`Last AIS update: ${input.vesselAis.position.lastUpdate}`],
         dataSource: 'AIS Tracking System (VesselAPI / aisstream)',
         dataSourceSyncedAt: null,
       })
@@ -694,13 +694,13 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
       reason: exact
         ? 'The submitted domain matches a reported website. Confirm the contact before proceeding.'
         : 'Possible name match or conflicting industry notices. Check the exact website and legal identity.',
-      evidence: [...new Set(input.sellerFraudAlerts.map(a => a.source_name + ' — ' + a.source_url))],
+      evidence: [...new Set(input.sellerFraudAlerts.map(a => a.source_name))],
       dataSource: 'Industry notices', dataSourceSyncedAt: null,
     })
   }
 
   // ── Rule 16: DOMAIN_SPOOFING_RISK ────────────────────────────────────────────
-  // A domain found in the trade document closely resembles a legitimate company's
+  // A domain found closely resembles a legitimate company's
   // official domain -- a classic impersonation technique (typosquatting, TLD swap).
   if (
     input.sellerDomainCheck?.flagged &&
@@ -711,7 +711,7 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
       code: 'DOMAIN_SPOOFING_RISK',
       severity: input.sellerDomainCheck.severity === 'critical' ? 'critical' : 'high',
       target: 'seller',
-      reason: `Domain "${input.sellerDomainCheck.domain}" in the trade document closely resembles "${best.legitimateDomain}" (${best.legitimateCompany}) -- ${Math.round(best.similarityScore * 100)}% similarity. This is consistent with impersonation fraud.`,
+      reason: `Domain "${input.sellerDomainCheck.domain}" in the trade document closely resembles "${best.legitimateDomain}" (${best.legitimateCompany}) -- ${Math.round(best.similarityScore * 100)}% similarity. Confirm the contact independently.`,
       evidence: input.sellerDomainCheck.evidence,
       dataSource: 'WHOIS / DNS Intelligence',
       dataSourceSyncedAt: null,

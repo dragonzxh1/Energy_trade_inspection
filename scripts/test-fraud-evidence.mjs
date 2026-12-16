@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import pg from 'pg'
-import { parseStorageAlerts, replaceFraudSource } from './lib/fraud-sources.mjs'
+import { parseStorageAlerts, parseStorageDirectory, replaceFraudSource } from './lib/fraud-sources.mjs'
 
 const samples = parseStorageAlerts(`<table>
 <tr><td>Warehouse Alpha</td><td>https:// a-one .example (official website https://real.example)</td></tr>
@@ -18,6 +18,25 @@ const merged = parseStorageAlerts(`<table>
 </table>`)
 assert.deepEqual(merged.map(row => [row.company_name, row.suspicious_domain]),
   [['Warehouse Charlie', 'charlie.example'], ['Warehouse Delta', null]])
+const directory = parseStorageDirectory(`<main>
+  <p>Editorial <a href="https://press.example">link</a></p>
+  <p>Atlas Marine<br>Atlas Delta (was: Delta Inc)<br><a href="https://www.atlas.example">A</a></p>
+  <p>Shared Site<br>Alpha:<a href="https://alpha.example">A</a><br>Beta:<a href="https://beta.example">B</a></p>
+</main><footer><p>Credits<br><a href="https://agency.example">link</a></p></footer>`)
+assert.deepEqual(directory.map(r => r.company_name), ['Atlas Marine','Atlas Delta','Shared Site','Shared Site'])
+assert.equal(new Set(directory.map(r=>r.id)).size,4)
+assert.equal(directory.at(-1).official_url,'https://beta.example')
+const paired = parseStorageDirectory(`<main>
+  <p>One BV<br><a href="https://one.example">One</a><br>Two BV<br>
+  <a href="https://two.example">Two</a><br><a href="https://extra.example">Two more</a></p>
+  <p><a href="https://unassigned.example">No operator</a><br>Unverified</p>
+  <p>One BV<br><a href="https://changed.example">Updated</a></p>
+</main>`)
+assert.deepEqual(paired.map(r=>[r.company_name,r.official_url]), [
+  ['One BV','https://one.example'], ['Two BV','https://two.example'],
+  ['Two BV','https://extra.example'], ['One BV','https://changed.example'],
+])
+assert.notEqual(paired[0].id, paired[3].id)
 const url = new URL(process.env.DATABASE_URL)
 assert.ok(['127.0.0.1','localhost'].includes(url.hostname) && url.pathname === '/eti_geo_audit' && !url.search)
 const client = new pg.Client({ connectionString: url.href })

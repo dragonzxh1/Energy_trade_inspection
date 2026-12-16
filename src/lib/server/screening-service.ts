@@ -20,8 +20,9 @@ import {
 import { finishSanctionsSnapshot, getSanctionsSnapshot } from './sanctions-snapshot'
 import type { SanctionsSnapshot } from '@/lib/trade-check-status'
 import { checkSanctions, sanctionStatusFor } from './sync/sanctions'
-import { checkFraudAlerts, type FraudAlert } from './fraud-check'
-import { checkDomain, extractDomain } from './domain-check'
+import { checkFraudAlerts, publicResult, type FraudAlert } from './fraud-check'
+import { bareHost, displayHost, type IndustryResult } from '@/lib/verification'
+import { checkDomain } from './domain-check'
 import {
   runTradeRules,
   overallRiskFromFlags,
@@ -38,9 +39,10 @@ export interface EntityScreeningResult {
   pscDeficiencyRate?: number
   riskLevel: RiskLevel
   needsManualReview?: boolean
+  industry?: IndustryResult
   fraudIncomplete?: boolean
   /** Non-empty when the entity appears on an industry fraud blacklist. */
-  fraudAlerts?: FraudAlert[]
+  fraudAlerts?: Pick<FraudAlert, 'source_name'>[]
   /** True when on a verified industry whitelist (e.g. Rotterdam Port). */
   whitelisted?: boolean
   /** True when the sanctions check returned degraded status (API unavailable). */
@@ -61,6 +63,7 @@ export interface ScreeningReport {
   filename: string
   screenedAt: string
   overallRisk: RiskLevel
+  domains?: DocumentDomains
   entities: EntityScreeningResult[]
   tradeAssessment: TradeAssessmentResult | null
   /** Entity names whose sanctions check was degraded (API unavailable during screening). */
@@ -74,21 +77,59 @@ export const ALLOWED_SCREENING_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ])
 
-/**
- * Extract unique email domains from document text.
- * Looks for email address patterns (user@domain.tld) and returns the domain parts.
- * Capped at 5 to keep RDAP lookup latency bounded.
- */
-function extractEmailDomains(text: string): string[] {
-  const domains = new Set<string>()
-  // Match email addresses: word chars/dots/plus/dash @ domain.tld
-  const emailRe = /[\w.+\-]+@([\w\-]+(?:\.[\w\-]+)+)/g
-  let m: RegExpExecArray | null
-  while ((m = emailRe.exec(text)) !== null && domains.size < 5) {
-    const domain = extractDomain(`@${m[1]}`)
-    if (domain && domain.length >= 4) domains.add(domain)
+// Domain evidence belongs to the document. A mailbox can be a broker's,
+// carrier's or buyer's. Without a verified role it cannot be assigned to a seller.
+export interface DocumentDomains {
+  total: number
+  skipped: number
+  invalid: number
+  extraction: 'complete' | 'none' | 'failed'
+  review: boolean
+  checks: {
+    host: string
+    industry: IndustryResult
+    technical: 'unavailable' | 'not checked' | 'no additional signal' | 'review'
+    reasons: string[]
+  }[]
+}
+
+function emailHosts(text: string) {
+  const hosts = new Set<string>()
+  let invalid = 0
+  for (const match of text.replaceAll('[.]','.').matchAll(/[^\s@]+@([^\s<>,;:"'()\[\]{}]+)/g)) {
+    const host = bareHost(match[1])
+    if (host) hosts.add(host)
+    else invalid++
   }
-  return [...domains]
+  return { hosts: [...hosts], invalid }
+}
+
+async function screenDocumentDomains(input: ReturnType<typeof emailHosts>, extraction: DocumentDomains['extraction']): Promise<DocumentDomains> {
+  const { hosts, invalid } = input
+  const checks: DocumentDomains['checks'] = []
+  // Cap external RDAP requests separately from local industry records.
+  const selected = hosts.slice(0,20)
+  for (let start=0; start<selected.length; start+=5) {
+    const batch = await Promise.all(selected.slice(start,start+5).map(async (host,i): Promise<DocumentDomains['checks'][number]> => {
+      const [industry, technical] = await Promise.all([
+        checkFraudAlerts('',host),
+        start+i<5 ? checkDomain(host).catch(()=>null) : null,
+      ])
+      return {
+        host: displayHost(host), industry: publicResult(industry),
+        technical: start+i>=5 ? 'not checked' : technical?.flagged ? 'review' :
+          technical?.whois?.ageDays == null ? 'unavailable' : 'no additional signal',
+        reasons: technical?.evidence ?? [],
+      }
+    }))
+    checks.push(...batch)
+  }
+  const skipped = hosts.length - checks.length
+  return {
+    total: hosts.length, skipped, invalid, extraction, checks,
+    review: skipped>0 || invalid>0 || extraction!=='complete' ||
+      checks.some(c=>c.industry.status!=='clear' || c.industry.incomplete || c.technical!=='no additional signal'),
+  }
 }
 
 function maskPassport(raw: string): string {
@@ -138,6 +179,7 @@ async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot
   let icijConnections: IcijOfficerLink[] | undefined
   let pscDeficiencyRate: number | undefined
   let fraudAlerts: FraudAlert[] | undefined
+  let industry: IndustryResult | undefined
   let fraudIncomplete = false
   let whitelisted: boolean | undefined
 
@@ -148,6 +190,7 @@ async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot
     ])
     dbEntity = results[0]
 
+    industry = publicResult(fraudCheck)
     fraudIncomplete = fraudCheck.incomplete
     if (fraudCheck.flagged) {
       fraudAlerts = fraudCheck.alerts.filter((a) => a.list_type === 'blacklist')
@@ -203,9 +246,10 @@ async function screenEntity(entity: ExtractedEntity, snapshot: SanctionsSnapshot
     icijConnections,
     pscDeficiencyRate,
     riskLevel: entityRiskLevel(sanctionStatus, icijConnections, dbEntity?.riskLevel, pscDeficiencyRate, fraudIncomplete || !!fraudAlerts?.length),
+    industry,
     fraudIncomplete,
     needsManualReview: fraudIncomplete || !!fraudAlerts?.length || sanctionStatus === 'unknown' || (icijConnections?.length ?? 0) > 0,
-    fraudAlerts: fraudAlerts?.length ? fraudAlerts : undefined,
+    fraudAlerts: fraudAlerts?.length ? fraudAlerts.map(({ source_name }) => ({ source_name })) : undefined,
     whitelisted,
   }
 }
@@ -214,23 +258,19 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
   const buffer = Buffer.from(await file.arrayBuffer())
   const text = await parseDocument(buffer, file.type)
 
-  if (!text || text.trim().length < 50) {
-    throw new Error('DOCUMENT_EMPTY')
-  }
-
-  let entities: Awaited<ReturnType<typeof extractEntities>>
+  const addresses = emailHosts(text || '')
+  if (!text || (text.trim().length < 50 && !addresses.hosts.length)) throw new Error('DOCUMENT_EMPTY')
+  let entities: Awaited<ReturnType<typeof extractEntities>> = []
+  let extraction: DocumentDomains['extraction'] = 'complete'
   try {
     entities = await extractEntities(text)
+    if (!entities.length) extraction = 'none'
   } catch (error) {
-    if (error instanceof EntityExtractionError) {
-      throw error
-    }
-    throw error
+    if (!addresses.hosts.length || !(error instanceof EntityExtractionError)) throw error
+    extraction = 'failed'
   }
-
-  if (entities.length === 0) {
-    throw new Error('NO_ENTITIES_FOUND')
-  }
+  if (!entities.length && !addresses.hosts.length) throw new Error('NO_ENTITIES_FOUND')
+  const domains = await screenDocumentDomains(addresses,extraction)
 
   const before = await getSanctionsSnapshot()
   const results: EntityScreeningResult[] = []
@@ -255,7 +295,8 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
 
   let tradeAssessment: TradeAssessmentResult | null = null
   try {
-    const params = await extractTradeParams(text)
+    const params = extraction === 'complete' && results.some(r=>r.extracted.type==='company') &&
+      results.some(r=>r.extracted.type==='vessel') ? await extractTradeParams(text) : null
     if (params && params.seller && params.vessel) {
       const sellerMatch = results.find(
         (r) => r.extracted.type === 'company' && r.extracted.name.toLowerCase() === params.seller!.toLowerCase()
@@ -266,65 +307,46 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
           (params.imo ? r.extracted.imo === params.imo : r.extracted.name.toLowerCase() === params.vessel!.toLowerCase())
       )
 
-      const loadingPortCC =
-        params.loadingPort && /^[A-Z]{2}[A-Z0-9]{3}$/i.test(params.loadingPort)
-          ? params.loadingPort.slice(0, 2).toLowerCase()
-          : null
+      // A separate extractor may return different parties. Only assess the
+      // trade if both parties actually went through the checks above.
+      if (sellerMatch && vesselMatch) {
+        const loadingPortCC =
+          params.loadingPort && /^[A-Z]{2}[A-Z0-9]{3}$/i.test(params.loadingPort)
+            ? params.loadingPort.slice(0, 2).toLowerCase()
+            : null
 
-      // Domain risk check: extract email domains from the document text and
-      // run WHOIS + spoofing checks. Use the highest-severity result.
-      const SEVERITY_ORDER: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 }
-      const emailDomains = extractEmailDomains(text)
-      const domainChecks = await Promise.all(
-        emailDomains.map((d) => checkDomain(d).catch(() => null))
-      )
-      const sellerDomainCheck = domainChecks
-        .filter((d): d is NonNullable<typeof d> => d !== null && d.flagged)
-        .reduce(
-          (worst, d) =>
-            !worst || SEVERITY_ORDER[d.severity] < SEVERITY_ORDER[worst.severity] ? d : worst,
-          null as (typeof domainChecks)[number] | null
-        )
+        const flags = runTradeRules({
+          sellerName: params.seller,
+          sellerDbMatch: sellerMatch?.dbEntity ?? null,
+          sellerSanctioned: sellerMatch?.sanctionStatus === 'listed',
+          sellerSanctionSources: sellerMatch?.sanctionSources ?? [],
+          sellerNameMatch: sellerMatch?.sanctionNameMatch,
+          vesselName: params.vessel,
+          vesselImo: params.imo ?? vesselMatch?.extracted.imo ?? null,
+          vesselDbMatch: vesselMatch?.dbEntity ?? null,
+          vesselSanctioned: vesselMatch?.sanctionStatus === 'listed',
+          vesselSanctionSources: vesselMatch?.sanctionSources ?? [],
+          vesselNameMatch: vesselMatch?.sanctionNameMatch,
+          vesselAis: null,
+          loadingPortLocode: params.loadingPort ?? null,
+          loadingPortCountry: loadingPortCC,
+          loadingPortName: params.loadingPort ?? null,
+          draftRisk: null,
+          tradeDate: params.tradeDate ?? null,
+          commodity: params.commodity ?? null,
+          skipAisRules: true,
+          fraudStatus: sellerMatch?.fraudIncomplete ? 'incomplete' : undefined,
+          sellerFraudAlerts: sellerMatch?.fraudAlerts,
+          sellerDomainCheck: null, // Unassigned document hosts are reported separately.
+        })
 
-      const flags = runTradeRules({
-        sellerName: params.seller,
-        sellerDbMatch: sellerMatch?.dbEntity ?? null,
-        sellerSanctioned: sellerMatch?.sanctionStatus === 'listed',
-        sellerSanctionSources: sellerMatch?.sanctionSources ?? [],
-        sellerNameMatch: sellerMatch?.sanctionNameMatch,
-        vesselName: params.vessel,
-        vesselImo: params.imo ?? vesselMatch?.extracted.imo ?? null,
-        vesselDbMatch: vesselMatch?.dbEntity ?? null,
-        vesselSanctioned: vesselMatch?.sanctionStatus === 'listed',
-        vesselSanctionSources: vesselMatch?.sanctionSources ?? [],
-        vesselNameMatch: vesselMatch?.sanctionNameMatch,
-        vesselAis: null,
-        loadingPortLocode: params.loadingPort ?? null,
-        loadingPortCountry: loadingPortCC,
-        loadingPortName: params.loadingPort ?? null,
-        draftRisk: null,
-        tradeDate: params.tradeDate ?? null,
-        commodity: params.commodity ?? null,
-        skipAisRules: true,
-        fraudStatus: sellerMatch?.fraudIncomplete ? 'incomplete' : undefined,
-        sellerFraudAlerts: sellerMatch?.fraudAlerts,
-        sellerDomainCheck: sellerDomainCheck
-          ? {
-              domain: sellerDomainCheck.domain,
-              flagged: sellerDomainCheck.flagged,
-              severity: sellerDomainCheck.severity,
-              evidence: sellerDomainCheck.evidence,
-              spoofingMatches: sellerDomainCheck.spoofingMatches,
-            }
-          : null,
-      })
-
-      const risk = overallRiskFromFlags(flags)
-      tradeAssessment = {
-        params,
-        flags,
-        overallRisk: risk,
-        summary: generateSummary(flags, risk, params.seller, params.vessel),
+        const risk = overallRiskFromFlags(flags)
+        tradeAssessment = {
+          params,
+          flags,
+          overallRisk: risk,
+          summary: generateSummary(flags, risk, params.seller, params.vessel),
+        }
       }
     }
   } catch (error) {
@@ -343,7 +365,8 @@ export async function runDocumentScreening(userId: string, file: File): Promise<
     filename: file.name,
     screenedAt,
     sanctionsSnapshot,
-    overallRisk: overallRisk(results),
+    domains,
+    overallRisk: overallRisk(results)==='critical' ? 'critical' : domains.review ? 'high' : overallRisk(results),
     entities: results,
     tradeAssessment,
     ...(degradedEntities.length > 0 && { degraded_sources: degradedEntities }),

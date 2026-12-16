@@ -110,10 +110,11 @@ export async function POST(req: NextRequest) {
       const issues = [...(result.relatedPartyCheck.issues ?? [])]
       if (result.sanctionDegraded && issues.length === 0) issues.push('Sanctions check incomplete.')
       if (result.flags.some(f => f.code === 'FRAUD_CHECK_INCOMPLETE')) issues.push('Industry check incomplete.')
+      if (result.industry?.truncated) issues.push('Industry name matches truncated. Narrow the seller name.')
       const industry = result.flags.filter(f => ['FRAUD_REVIEW', 'KNOWN_FRAUD_ALERT'].includes(f.code))
       const retained = result.flags.filter(flag => !['SANCTION_EXPOSURE', 'SANCTION_NAME_MATCH', 'RELATED_PARTY_RISK',
         'FRAUD_REVIEW', 'FRAUD_CHECK_INCOMPLETE', ...(result.input.sellerDomain ? ['KNOWN_FRAUD_ALERT'] : [])].includes(flag.code))
-      attempt = { sellerDomain: result.input.sellerDomain, nameMatchSources: industry.map(f => f.reason),
+      attempt = { industry: result.industry, sellerDomain: result.input.sellerDomain, nameMatchSources: industry.map(f => f.reason),
         retainedAssessment: { verdict: deriveVerdict(retained), reasons: retained.filter(flag => ['critical', 'high'].includes(flag.severity)).map(flag => flag.reason) },
         checkedAt: result.checkedAt, relatedPartyCheck: result.relatedPartyCheck, issues,
         verdict: result.verdict, sanctionsSnapshot: result.sanctionsSnapshot }

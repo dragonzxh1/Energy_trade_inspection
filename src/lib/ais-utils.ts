@@ -3,7 +3,13 @@
  * Import from here in client components instead of @/lib/server/ais.
  */
 
-import type { AisNavStatus } from './ais-types'
+import type { AisNavStatus, AisPosition } from './ais-types'
+
+export function signalAgeHours(position?: AisPosition | null, now = Date.now()): number | null {
+  if (!position?.lastUpdate || position.signalTimeKnown === false) return null
+  const age = (now - Date.parse(position.lastUpdate)) / 3_600_000
+  return Number.isFinite(age) && age >= 0 ? age : null
+}
 
 export function navStatusLabel(status: AisNavStatus): string {
   const MAP: Record<AisNavStatus, string> = {

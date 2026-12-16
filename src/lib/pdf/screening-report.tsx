@@ -5,6 +5,7 @@
  * Displays: overall risk banner · per-entity cards (sanctions, ICIJ, PSC).
  */
 
+import { IndustrySnapshot } from './IndustrySnapshot'
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import type { ScreeningReport, EntityScreeningResult, TradeAssessmentResult } from '@/app/api/screen/route'
@@ -197,7 +198,7 @@ function riskBgStyle(level: RiskLevel) {
 
 function riskBannerText(level: RiskLevel): string {
   if (level === 'critical') return 'CRITICAL RISK — Sanctioned entity detected in document'
-  if (level === 'high')     return 'HIGH RISK — ICIJ offshore leak connections or elevated risk found'
+  if (level === 'high')     return 'HIGH RISK — Check the evidence and incomplete checks below'
   if (level === 'medium')   return 'MEDIUM RISK — Further due diligence recommended'
   return 'LOW RISK — No immediate flags detected'
 }
@@ -266,6 +267,9 @@ function EntityCard({ result }: { result: EntityScreeningResult }) {
         {extracted.passport ? ` · Passport: ${extracted.passport}` : ''}
       </Text>
       <Text style={s.entityName}>{extracted.name}</Text>
+      <IndustrySnapshot result={result.industry} title="Company name" />
+      {!result.industry && (result.fraudIncomplete || result.fraudAlerts?.length) ?
+        <Text>Industry check requires review. Details unavailable in this saved report.</Text> : null}
 
       {/* Sanction status */}
       <View style={s.entityRow}>
@@ -460,6 +464,14 @@ export function ScreeningReportDocument({
           </Text>
         </View>
 
+        {report.domains && (report.domains.total>0 || report.domains.invalid>0) && <View style={{fontSize:10,marginBottom:10}}>
+          <Text>Email domains in document - unassigned to any party</Text>
+          <Text>Checked {report.domains.checks.length} of {report.domains.total} distinct hosts · Skipped {report.domains.skipped} · Invalid {report.domains.invalid} · Entity extraction: {report.domains.extraction}</Text>
+          {report.domains.checks.map(c=><View key={c.host}>
+            <IndustrySnapshot result={c.industry} title={c.host} />
+            <Text>Technical signals · {c.technical} {c.reasons.join(' ')}</Text>
+          </View>)}
+        </View>}
         {/* Summary stats */}
         <View style={s.metaRow}>
           <View style={s.metaBox}>

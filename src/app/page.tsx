@@ -1,3 +1,4 @@
+import { profilePath } from '@/lib/verification'
 import { site, jsonLd } from '@/lib/public-site'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
@@ -33,8 +34,8 @@ const TOOL_CARDS = [
       </svg>
     ),
     title: 'Check Domain Risk',
-    desc: 'Enter a domain name to check WHOIS records, spoofing risk, and email DNS configuration. Spot look-alike domains before you engage.',
-    href: '/search',
+    desc: 'Enter a domain name to check industry warnings, WHOIS records and spoofing risk. Spot look-alike domains before you engage.',
+    href: '/search?mode=domain',
     cta: 'Check domain →',
   },
   {
@@ -43,10 +44,10 @@ const TOOL_CARDS = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
     ),
-    title: 'Verify Email',
-    desc: 'Enter an email address or domain to verify deliverability, check MX records, and assess spoofing and fraud risk.',
-    href: '/search',
-    cta: 'Verify email →',
+    title: 'Check Email Domain',
+    desc: 'Compare a sender domain with industry notices. Paid plans also check mail routing and authentication records.',
+    href: '/search?mode=email',
+    cta: 'Check sender domain →',
   },
 ]
 
@@ -166,7 +167,7 @@ async function FeaturedEntities() {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {flagged.map((e) => {
-              const href = e.entity_type === 'vessel' ? `/vessel/${e.imo}` : `/company/${e.slug}`
+              const href = profilePath(e.entity_type,e)
               return (
                 <Link
                   key={e.id}
@@ -239,7 +240,7 @@ async function FeaturedEntities() {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {clean.map((e) => {
-              const href = e.entity_type === 'vessel' ? `/vessel/${e.imo}` : `/company/${e.slug}`
+              const href = profilePath(e.entity_type,e)
               return (
                 <Link
                   key={e.id}
@@ -912,6 +913,7 @@ export default function HomePage() {
                     ['/check/company-blacklist', 'Company blacklist check'],
                     ['/guides/fake-trading-company', 'Spot a fake trading company'],
                     ['/check/tank-storage-blacklist', 'Tank storage blacklist'],
+                    ['/blacklist/storage', 'Storage warning database'],
                     ['/guides/tank-storage-spoofing-2026-12', 'Tank storage research · Dec 2026'],
                     ['/guides/oil-trade-screening', 'Oil seller, tanker and port checks'],
                     ['/guides/how-we-verify', 'How we verify'],

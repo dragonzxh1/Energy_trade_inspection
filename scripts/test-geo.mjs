@@ -10,6 +10,9 @@ assert.equal(url.pathname, '/eti_geo_audit')
 assert.ok(!url.search && base.hostname === url.hostname && base.protocol === 'http:')
 const db = new pg.Client({ connectionString: url.href })
 const key = 'geo-' + randomUUID()
+const fixtureHash = randomUUID().replaceAll('-','').slice(0,24)
+const fixtureIds = [`storagespoofing:blacklist:${fixtureHash}`, `storagespoofing:whitelist:${fixtureHash}`,
+  `fuelscamalert:blacklist:${fixtureHash}`, `storagespoofing:whitelist:${fixtureHash}:real.invalid`]
 const site = 'https://etiverify.com'
 const get = async (path, status = 200) => {
   const response = await fetch(new URL(path,base), {redirect:'manual'})
@@ -78,7 +81,7 @@ function verifyEvidence($, path, routes) {
   assert.ok(schema.citation.includes(source),path)
   assert.equal(new Set(schema.citation).size,schema.citation.length,path)
   for (const url of schema.citation) assert.ok($('main a').toArray().some(el=>$(el).attr('href')===url),path)
-  const link = block.find('a[href^="/"]').attr('href')
+  const link = block.find('a[href^="/"]').last().attr('href')
   assert.ok(routes.includes(link) && link.endsWith('/'+next),path)
   assert.equal(link.startsWith('/zh/'),isZh,path)
   if (slug==='jet-a1-supplier-check') {
@@ -152,8 +155,11 @@ try {
     }
     if (path.endsWith('/tank-storage-spoofing-2026-12')) {
       assert.deepEqual($('dd').toArray().map(e=>$(e).text()),['1,504','1,480','1,422'])
-      assert.equal($('a[href="#industry"]').length,2)
-      assert.equal($('a[href*="alpha-terminals"],a[href*="alpheusshipping"]').length,0)
+      for (const host of ['alpha-terminals.com','alpheusshippingbv.com']) {
+        const href=(path.startsWith('/zh/') ? '/zh' : '')+'/blacklist/storage/'+host
+        assert.equal($('main a[href="'+href+'"]').length,1,path)
+        assert.equal($('a').toArray().some(el=>new URL($(el).attr('href'),site).hostname===host),false)
+      }
       assert.ok($('a[href$="/check/tank-storage-blacklist"]').length)
     }
     assert.equal($('main').attr('lang'),path.startsWith('/zh/')?'zh-Hans':'en')
@@ -170,26 +176,26 @@ try {
   console.log('Passed: 28 localizations, 12 sourced answers, canonical, language links, article, homepage, search privacy and Free')
   const domain = key+'.invalid'
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,suspicious_domain)
-    VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Wexleria','wexleria',$2)`, [key,domain])
+    VALUES ($1,'storagespoofing','Fixture','https://storagespoofing.nl/en/blacklist/','Wexleria','wexleria',$2)`, [fixtureIds[0],domain])
   assert.equal(await check('Wexleria Trading'),'review')
   assert.equal(await check(domain),'domain_match')
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,list_type,official_url)
-    VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Wexleria','wexleria','whitelist',$2)`,[key+'w','https://'+domain])
+    VALUES ($1,'storagespoofing','Fixture','https://storagespoofing.nl/en/whitelist/','Wexleria','wexleria','whitelist',$2)`,[fixtureIds[1],'https://'+domain])
   assert.equal(await check(domain),'review')
   const unknown = 'unseen-'+domain
   const { rows: [coverage] } = await db.query("SELECT count(*) > 0 AS fuel FROM fraud_alerts WHERE source='fuelscamalert' AND list_type='blacklist'")
   assert.equal(await check(unknown),coverage.fuel ? 'clear' : 'incomplete')
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name)
-    VALUES ($1,'fuelscamalert','Fixture','https://example.invalid','Fuel Example','fuel example')`,[key+'f'])
+    VALUES ($1,'fuelscamalert','Fixture','https://www.fuelscamalert.com/scam-tank-farms-terminals/fixture','Fuel Example','fuel example')`,[fixtureIds[2]])
   assert.equal(await check(unknown),'clear')
   await db.query(`INSERT INTO fraud_alerts(id,source,source_name,source_url,company_name,normalized_name,list_type,official_url)
-    VALUES ($1,'storagespoofing','Fixture','https://example.invalid','Real terminal','real terminal','whitelist',$2)`,[key+'d','https://www.real-'+domain])
+    VALUES ($1,'storagespoofing','Fixture','https://storagespoofing.nl/en/whitelist/','Real terminal','real terminal','whitelist',$2)`,[fixtureIds[3],'https://www.real-'+domain])
   assert.equal(await check('real-'+domain),'clear')
   assert.equal(await check('test@'+domain),'invalid')
   console.log('Passed: industry name, exact domain, directory conflict, absent domain, rejected email')
 } finally {
   await db.query('DELETE FROM entities WHERE id LIKE $1',[key+'%'])
   await db.query('DELETE FROM seo_content WHERE slug LIKE $1',[key+'%'])
-  await db.query('DELETE FROM fraud_alerts WHERE id IN ($1,$2,$3,$4)',[key,key+'w',key+'f',key+'d'])
+  await db.query('DELETE FROM fraud_alerts WHERE id IN ($1,$2,$3,$4)',fixtureIds)
   await db.end()
 }

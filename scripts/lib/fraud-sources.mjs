@@ -25,15 +25,26 @@ function normalizeEntityName(text, stripGeneric = false) {
 // ── HTTP fetch ────────────────────────────────────────────────────────────────
 
 async function fetchHtml(url) {
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'EnergyTradeInspection/1.0 (compliance@energytradeinspection.com)',
-      Accept: 'text/html,application/xhtml+xml',
-    },
-    signal: AbortSignal.timeout(20_000),
-  })
-  if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`)
-  return res.text()
+  // Retry transport failures and transient upstream errors only. Parse and
+  // replacement checks remain atomic, even if the directory fetch fails.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'EnergyTradeInspection/1.0 (compliance@energytradeinspection.com)', Accept: 'text/html,application/xhtml+xml' },
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (!res.ok) {
+        await res.body?.cancel()
+        const error = new Error(`HTTP ${res.status} fetching ${url}`)
+        error.permanent = res.status < 500 && res.status !== 429
+        throw error
+      }
+      return await res.text()
+    } catch (error) {
+      if (attempt >= 2 || error.permanent) throw error
+      await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)))
+    }
+  }
 }
 
 const EXCLUDED_DOMAINS = new Set([
@@ -116,55 +127,65 @@ export function parseStorageAlerts(html) {
 async function scrapeStorageSpoofing() {
   const entries = parseStorageAlerts(await fetchHtml('https://storagespoofing.nl/en/blacklist/'))
 
-  // ── Whitelist: <p> tags containing company name(s) + <a href> ─────────────
-  // Structure: <p>NAME<br />[ALIAS<br />...]<a href="URL">www.site.com</a></p>
-  {
-    const url = 'https://storagespoofing.nl/en/whitelist/'
-    const html = await fetchHtml(url)
-    const seen = new Set()
+  const url = 'https://storagespoofing.nl/en/whitelist/'
+  return entries.concat(parseStorageDirectory(await fetchHtml(url)))
+}
 
-    // Extract each <p> block
-    const pRe = /<p[^>]*>([\s\S]*?)<\/p>/gi
-    let pm
-    let whitelistCount = 0
-    while ((pm = pRe.exec(html)) !== null) {
-      const inner = pm[1]
-      // Only process <p> tags that contain an external <a href>
-      const aMatch = inner.match(/href=[\"'](https?:\/\/[^\"']+)[\"']/i)
-      if (!aMatch) continue
-      const officialUrl = aMatch[1]
-
-      // Remove the <a>...</a> tag, then split the remaining text on <br> or newlines
-      const withoutLink = inner.replace(/<a[^>]*>[\s\S]*?<\/a>/gi, '')
-      const lines = withoutLink
-        .replace(/<[^>]+>/g, '\n')  // convert all tags to newlines
-        .split(/\n/)
-        .map(l => l.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#\d+;/g, ' ').replace(/\s+/g, ' ').trim())
-        .filter(l => l.length >= 3)
-
-      if (lines.length === 0) continue
-
-      // Primary name: first line
-      const primaryName = lines[0]
-      if (!seen.has(primaryName)) {
-        seen.add(primaryName)
-        const e = makeEntry('storagespoofing', 'Rotterdam Port Whitelist', url, primaryName, 'whitelist', null, officialUrl)
-        if (e) { entries.push(e); whitelistCount++ }
+export function parseStorageDirectory(html) {
+  const $ = load(html)
+  const url = 'https://storagespoofing.nl/en/whitelist/'
+  const entries = []
+  // Only the operator paragraphs in the main article contain a name, line
+  // break and a website. Footer credits and editorial links are not operators.
+  for (const p of $('main p').has('br').toArray()) {
+    const body = $(p).clone()
+    const links = []
+    body.find('script, style').remove()
+    body.find('br').replaceWith('\n')
+    // Keep the order of names, aliases and websites. Starting another name
+    // after a link ends the previous group. Adjacent links share a group.
+    body.find('a').each((_, a) => {
+      links.push($(a).attr('href') ?? '')
+      $(a).replaceWith('\n\u0001' + (links.length-1) + '\n')
+    })
+    let names = []
+    let linked = false
+    for (const line of body.text().split('\n')) {
+      const token = /^\u0001(\d+)$/.exec(line)
+      if (!token) {
+        let name = line.replace(/\s+/g, ' ').trim()
+        if (!name || /^(?:overgenomen door|and )|[:@]$/i.test(name)) continue
+        if (linked) names = []
+        linked = false
+        if (name.length<3 || name.length>140 || /https?:|@/.test(name)) {
+          names = []
+          continue
+        }
+        if (names.length) name = name.replace(/\s*\((?:was|formerly):? [^)]*\)/i, '').trim()
+        if (name) names.push(name)
+        continue
       }
-
-      // Aliases: strip "(was: ...)" / "(formerly: ...)" annotations
-      for (let i = 1; i < lines.length; i++) {
-        const alias = lines[i].replace(/\s*\((?:was|formerly|formerly:|was:)[^)]*\)/gi, '').trim()
-        if (alias.length < 4 || seen.has(alias)) continue
-        seen.add(alias)
-        const e = makeEntry('storagespoofing', 'Rotterdam Port Whitelist', url, alias, 'whitelist', null, officialUrl)
-        if (e) { entries.push(e); whitelistCount++ }
+      const official = links[Number(token[1])]
+      linked = true
+      const host = directoryHost(official)
+      if (!host) { names = []; continue }
+      for (const name of names) {
+        const entry = makeEntry('storagespoofing','Rotterdam Port Whitelist',url,name,'whitelist',null,official)
+        if (entry) entries.push({ ...entry, id: entry.id + ':' + host })
       }
     }
-    console.log(`  storagespoofing whitelist: ${whitelistCount} candidates`)
   }
-
   return entries
+}
+
+function directoryHost(value) {
+  try {
+    const url = new URL(value)
+    const host = url.hostname.replace(/^www\./, '')
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port ||
+        !/^(?:[a-z0-9-]+\.)+[a-z]{2,24}$/.test(host) || host==='storagespoofing.nl' || EXCLUDED_DOMAINS.has(host)) return null
+    return host
+  } catch { return null }
 }
 
 async function scrapeFuelScamAlert() {
@@ -198,9 +219,16 @@ async function scrapeFuelScamAlert() {
 // Conservative floors from the 2026-12-13 baseline (1405, 71 and 36 records).
 // Check each list separately so a partial scrape cannot erase a whole category.
 export async function replaceFraudSource(client, source, entries) {
-  const unique = [...new Map(entries.map(row => [row.id, row])).values()]
   const { rows: previous } = await client.query(
-    'SELECT list_type, normalized_name, suspicious_domain FROM fraud_alerts WHERE source = $1', [source])
+    'SELECT id, list_type, normalized_name, suspicious_domain, official_url FROM fraud_alerts WHERE source = $1', [source])
+  // Keep the earlier name-only ID and first observation only for the same
+  // host. A changed host must archive the old evidence for historical links.
+  const legacy = new Map(previous.filter(r => r.list_type==='whitelist' && r.id.split(':').length===3)
+    .map(r => [r.id + ':' + directoryHost(r.official_url), r.id]))
+  const unique = [...new Map(entries.map(row => {
+    const id = legacy.get(row.id) ?? row.id
+    return [id, { ...row, id }]
+  })).values()]
   const floors = source === 'storagespoofing' ? { blacklist: 1000, whitelist: 50 } : { blacklist: 25 }
   for (const [list, floor] of Object.entries(floors)) {
     const rows = unique.filter(row => row.list_type === list)

@@ -3,6 +3,9 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import type { TradeSessionRow } from '@/lib/server/report-history'
+import { NoticeEvidence } from '@/components/notices/NoticeEvidence'
+import { displayHost, inputHost } from '@/lib/verification'
 import type { TradeCheckResult, TradePartyResult, TradeVesselResult, TradePortResult } from '@/app/api/trade/route'
 import type { TradeFlag, TradeVerdict } from '@/lib/server/trade-rules'
 import { relatedPartyStatusLabel, sanctionsSnapshotLabel } from '@/lib/trade-check-status'
@@ -90,31 +93,30 @@ const secondaryBtnStyle: React.CSSProperties = {
   display: 'inline-block',
 }
 
-// ── Recent Checks (localStorage) ─────────────────────────────────────────────
-
-const LS_KEY = 'eti_recent_trade_checks'
-const MAX_RECENT = 5
-
+// Only restore inputs from reports authorized for the current account.
 interface RecentCheck {
+  id: string
   seller: string
   vessel?: string
   commodity?: string
   loadingPort?: string
   overallRisk: RiskLevel
-  checkedAt: string  // ISO string
+  checkedAt: string
 }
 
-function getRecent(): RecentCheck[] {
-  try {
-    return JSON.parse(localStorage.getItem(LS_KEY) ?? '[]') as RecentCheck[]
-  } catch { return [] }
+async function getRecent(): Promise<RecentCheck[]> {
+  const res = await fetch('/api/reports?type=trade&limit=5',{cache:'no-store'})
+  if (!res.ok) return []
+  const { rows } = await res.json() as { rows: TradeSessionRow[] }
+  return rows.map(r => ({ ...r.input_json, id:r.id, overallRisk:r.overall_risk as RiskLevel, checkedAt:r.created_at }))
 }
 
-function pushRecent(entry: RecentCheck) {
-  const list = [entry, ...getRecent().filter(
-    r => r.seller !== entry.seller || r.vessel !== entry.vessel
-  )]
-  localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0, MAX_RECENT)))
+function originalValues(report: TradeCheckResult): FormValues {
+  const { input } = report
+  return {
+    seller: input.seller, vessel: input.vessel ?? '', date: input.date ?? '', imo: input.imo ?? report.vessel.imo ?? '',
+    commodity: input.commodity ?? '', loadingPort: input.loadingPort ?? '', sellerDomain: input.sellerDomain ?? '',
+  }
 }
 
 // ── Badges ────────────────────────────────────────────────────────────────────
@@ -279,7 +281,7 @@ function TradeForm({ values, setValues, onSubmit }: TradeFormProps) {
         {field('Trade Date', 'date', '', 'Used to correlate AIS dark periods', false, 'date')}
         {field('Loading Port (LOCODE)', 'loadingPort', 'e.g. CNHAK, SGSIN, AEDXB', 'UN/LOCODE — enables draft risk and geo checks')}
         {field('Commodity', 'commodity', 'e.g. Fuel Oil, Crude Oil, LNG', 'Optional context')}
-        {field('Seller Domain (optional)', 'sellerDomain', 'e.g. seller.com', 'Used for domain fraud detection')}
+        {field('Seller Domain (optional)', 'sellerDomain', 'e.g. seller.com', 'Checks the submitted host only. Email accounts and URL paths are excluded.')}
       </div>
 
       <div style={{ marginTop: '20px' }}>
@@ -561,7 +563,7 @@ function VesselCard({ vessel }: { vessel: TradeVesselResult }) {
         flexWrap: 'wrap',
       }}>
         <span style={{ fontSize: '12px', color: vessel.hasRecentAis ? 'var(--status-clear)' : 'var(--text-muted)' }}>
-          AIS: {vessel.hasRecentAis ? `Live (${vessel.lastAisUpdate ? new Date(vessel.lastAisUpdate).toLocaleDateString() : 'recent'})` : 'No recent signal'}
+          AIS: {vessel.hasRecentAis ? `Reported (${vessel.lastAisUpdate ? new Date(vessel.lastAisUpdate).toLocaleDateString() : 'recent'})` : 'No recent signal'}
         </span>
         {vessel.darkPeriods > 0 && (
           <span style={{ fontSize: '12px', color: 'var(--risk-high)' }}>
@@ -696,7 +698,7 @@ function SaveTradeWatchButton({ result }: { result: TradeCheckResult }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sellerName:            result.input.seller,
+          sellerName: result.input.seller,
           vesselName:            result.input.vessel,
           vesselImo:             result.vessel.imo,
           loadingPort:           result.input.loadingPort,
@@ -745,6 +747,10 @@ function ResultsView({ result, onReset }: { result: TradeCheckResult; onReset: (
   return (
     <>
       <ResultBanner result={result} />
+      <p>Seller domain · {result.input.sellerDomain ? displayHost(result.input.sellerDomain)+' (submitted)' :
+        'Not provided. Industry screening covers the name only.'}</p>
+      {result.profileHost && <p>Profile website · {displayHost(result.profileHost)} (technical checks only)</p>}
+      {result.industry && <NoticeEvidence result={result.industry} />}
       <p>Related parties · {relatedPartyStatusLabel(result.relatedPartyCheck)}</p>
       <p>Sanctions snapshot · {sanctionsSnapshotLabel(result.sanctionsSnapshot)}</p>
       {result.relatedPartyCheck?.issues?.map(issue => <p key={issue}>{issue}</p>)}
@@ -846,22 +852,54 @@ export default function TradeClient({ initialSessionId }: { initialSessionId?: s
   const [error, setError]           = useState('')
   const [lastInput, setInput]       = useState<FormValues | null>(null)
 
-  // Recent Checks state (SSR-safe: only access localStorage in useEffect)
   const [recent, setRecent] = useState<RecentCheck[]>([])
-  useEffect(() => { setRecent(getRecent()) }, [])
+  const [restored, setRestored] = useState('')
+  const requestVersion = useRef(0)
+  const historyVersion = useRef(0)
+  const loadRecent = useCallback(() => {
+    const version = ++historyVersion.current
+    getRecent().then(rows=>{ if (historyVersion.current===version) setRecent(rows) }).catch(()=>{})
+  },[])
+  useEffect(loadRecent, [loadRecent])
 
-  // Restore session from Reports page navigation
-  useEffect(() => {
-    if (!initialSessionId) return
+  const restore = useCallback(async (id: string) => {
+    const version = ++requestVersion.current
     setPanelState('loading')
-    setInput({ seller: '', vessel: '', imo: '', date: '', loadingPort: '', commodity: '', sellerDomain: '' })
-    fetch(`/api/trade/${encodeURIComponent(initialSessionId)}`)
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(data => { setResult(data as TradeCheckResult); setPanelState('result') })
-      .catch(() => { setError('Could not load report.'); setPanelState('error') })
-  }, [initialSessionId])
+    setRestored('')
+    setInput(null)
+    setResult(null)
+    try {
+      const response = await fetch('/api/trade/'+encodeURIComponent(id),{cache:'no-store'})
+      if (!response.ok) throw new Error()
+      const report: TradeCheckResult = await response.json()
+      if (requestVersion.current!==version) return
+      const original = originalValues(report)
+      setValues(original)
+      setInput(original)
+      setResult(report)
+      setRestored('Saved check from '+fmt(report.checkedAt)+'. Review the inputs before running again.'+
+        (!original.sellerDomain ? ' No seller domain recorded. Add it to check the sender website.' : '')+
+        (!original.imo ? ' No IMO recorded.' : '')+(!original.date ? ' No trade date recorded.' : ''))
+      setPanelState('result')
+    } catch {
+      if (requestVersion.current!==version) return
+      setError('Could not restore this report. Re-enter all inputs, including the seller domain.')
+      setPanelState('error')
+    }
+  },[])
+  useEffect(() => {
+    if (initialSessionId) void restore(initialSessionId)
+    return () => { requestVersion.current++ }
+  }, [initialSessionId,restore])
 
   async function submit(v: FormValues) {
+    const version = ++requestVersion.current
+    setRestored('')
+    if (v.sellerDomain.trim() && !inputHost(v.sellerDomain)) {
+      setError('Invalid seller domain. Enter a domain, email address or website URL.')
+      setPanelState('error')
+      return
+    }
     setInput(v)
     setPanelState('loading')
     setError('')
@@ -876,10 +914,11 @@ export default function TradeClient({ initialSessionId }: { initialSessionId?: s
           date:         v.date || undefined,
           loadingPort:  v.loadingPort.trim() || undefined,
           commodity:    v.commodity.trim() || undefined,
-          sellerDomain: v.sellerDomain.trim() || undefined,
+          sellerDomain: inputHost(v.sellerDomain) ?? undefined,
         }),
       })
       const json = await res.json()
+      if (version!==requestVersion.current) return
       if (!res.ok) {
         setError((json as { error?: string }).error ?? 'Trade check failed.')
         setPanelState('error')
@@ -889,24 +928,17 @@ export default function TradeClient({ initialSessionId }: { initialSessionId?: s
       setResult(tradeResult)
       setPanelState('result')
 
-      // Write to Recent Checks
-      const entry: RecentCheck = {
-        seller:      v.seller.trim(),
-        vessel:      v.vessel.trim() || undefined,
-        commodity:   v.commodity.trim() || undefined,
-        loadingPort: v.loadingPort.trim() || undefined,
-        overallRisk: tradeResult.overallRisk,
-        checkedAt:   new Date().toISOString(),
-      }
-      pushRecent(entry)
-      setRecent(getRecent())
+      loadRecent()
     } catch {
+      if (version!==requestVersion.current) return
       setError('Unable to process the trade check. Verify your inputs and retry, or contact support if the issue persists.')
       setPanelState('error')
     }
   }
 
   function reset() {
+    requestVersion.current++
+    setRestored('')
     setPanelState('empty')
     setResult(null)
     setError('')
@@ -937,6 +969,7 @@ export default function TradeClient({ initialSessionId }: { initialSessionId?: s
         </div>
 
         {/* Form */}
+        {restored && <p role="status" style={{fontSize:13,marginBottom:12}}>{restored}</p>}
         <TradeForm values={values} setValues={setValues} onSubmit={submit} />
 
         {/* Error display (left column below form) */}
@@ -970,27 +1003,11 @@ export default function TradeClient({ initialSessionId }: { initialSessionId?: s
                 key={i}
                 role="button"
                 tabIndex={0}
-                onClick={() => setValues({
-                  seller:      r.seller,
-                  vessel:      r.vessel ?? '',
-                  commodity:   r.commodity ?? '',
-                  loadingPort: r.loadingPort ?? '',
-                  imo:         '',
-                  date:        '',
-                  sellerDomain: '',
-                })}
+                onClick={() => void restore(r.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
-                    setValues({
-                      seller: r.seller,
-                      vessel: r.vessel ?? '',
-                      commodity: r.commodity ?? '',
-                      loadingPort: r.loadingPort ?? '',
-                      imo: '',
-                      date: '',
-                      sellerDomain: '',
-                    })
+                    void restore(r.id)
                   }
                 }}
                 style={{ padding: '8px 10px', borderRadius: '7px', cursor: 'pointer', transition: 'background 0.1s ease' }}

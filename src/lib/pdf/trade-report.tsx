@@ -4,6 +4,8 @@
  * Used by GET /api/trade/[id]/report.
  */
 
+import { IndustrySnapshot } from './IndustrySnapshot'
+import { displayHost } from '@/lib/verification'
 import React from 'react'
 import {
   Document,
@@ -544,6 +546,9 @@ export function TradeReportDocument({ result }: { result: TradeCheckResult }) {
         </View>
 
         {/* Risk flags */}
+        <InfoRow label="Seller domain" value={result.input.sellerDomain ? displayHost(result.input.sellerDomain)+' (submitted)' : 'Not provided - name only'} />
+        {result.profileHost && <InfoRow label="Profile website" value={displayHost(result.profileHost)+' (technical checks only)'} />}
+        <IndustrySnapshot result={result.industry} title="Seller industry notices" />
         <FlagSection flags={result.flags} />
 
         {/* Seller details */}

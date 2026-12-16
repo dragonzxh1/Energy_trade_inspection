@@ -11,14 +11,17 @@ import TabNav from '@/components/entity/TabNav'
 import ContentLock from '@/components/entity/ContentLock'
 import Header from '@/components/layout/Header'
 import type { Terminal } from '@/lib/types'
+import VerifyProfileEmail from '@/components/entity/VerifyProfileEmail'
 import { consumeQuota } from '@/lib/server/quota'
 import { auth } from '@/auth'
 import { getEntityWatchState } from '@/lib/server/watchlist'
 import WatchButton from '@/components/entity/WatchButton'
 import IntelligencePanel from '@/components/entity/IntelligencePanel'
+import FraudAlertsPanel from '@/components/entity/FraudAlertsPanel'
+import IndustryCheck from '@/components/guides/IndustryCheck'
+import { getOwnerName } from '@/lib/server/repository'
 import WarningBadge from '@/components/entity/WarningBadge'
 import { getWarningHits } from '@/lib/server/warning-lists'
-import type { WarningHit } from '@/lib/types'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -351,6 +354,7 @@ export default async function TerminalPage({ params }: PageProps) {
   if (session?.user) {
     const plan  = session.user.plan ?? 'free'
     const quota = await consumeQuota(session.user.id, plan, id, id)
+    if (quota.verificationRequired) return <VerifyProfileEmail />
     if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
   }
 
@@ -371,7 +375,8 @@ export default async function TerminalPage({ params }: PageProps) {
       ? await getEntityWatchState(session.user.id, terminal.id)
       : false
 
-  const warningHits: WarningHit[] = await getWarningHits(terminal.name, 'terminal')
+  const ownerName = f3Unlocked ? await getOwnerName(terminal.ownerCompanySlug).catch(() => null) : null
+  const warningHits = await getWarningHits(terminal.name, 'terminal')
 
   // Intelligence key: same as rescore.ts — slug ?? id
   const intelKey = terminal.slug ?? terminal.id
@@ -392,6 +397,7 @@ export default async function TerminalPage({ params }: PageProps) {
   const tabs = [
     { id: 'details',      label: 'Terminal Details' },
     { id: 'flags',        label: 'Risk Flags' },
+    { id: 'fraud-alerts', label: 'Industry notices' },
     { id: 'intelligence', label: 'Intelligence' },
     { id: 'sources',      label: 'Sources' },
   ]
@@ -400,6 +406,15 @@ export default async function TerminalPage({ params }: PageProps) {
     <TerminalDetailsPanel key="details" terminal={terminal} />,
     <ContentLock key="flags" unlocked={f3Unlocked} reason={lockReason}>
       <RiskFlagsPanel terminal={terminal} />
+    </ContentLock>,
+    <ContentLock key="fraud-alerts" unlocked={f3Unlocked} reason={lockReason}>
+      {f3Unlocked && <>
+        <FraudAlertsPanel role="Terminal" name={terminal.name} />
+        <FraudAlertsPanel role="Operator" name={terminal.operator} />
+        <FraudAlertsPanel role="Owner" name={ownerName} />
+        <p>Check a sender’s domain separately. This lookup does not assign the domain to a terminal, operator or owner.</p>
+        <IndustryCheck zh={false} />
+      </>}
     </ContentLock>,
     <ContentLock key="intelligence" unlocked={f3Unlocked} reason={lockReason}>
       <IntelligencePanel entityType="terminal" entityKey={intelKey} />
@@ -437,18 +452,7 @@ export default async function TerminalPage({ params }: PageProps) {
             <div style={{ marginTop: 'var(--space-3)' }}>
               <RiskBadge level={terminal.riskLevel} />
             </div>
-            {warningHits.length > 0 && (
-              <div style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                {warningHits.map(hit => (
-                  <WarningBadge
-                    key={hit.source}
-                    source={hit.source}
-                    sourceName={hit.source_name}
-                    jurisdiction={hit.jurisdiction}
-                  />
-                ))}
-              </div>
-            )}
+            <WarningBadge result={warningHits} />
 
             {f3Unlocked ? (
               <a

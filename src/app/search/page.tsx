@@ -1,4 +1,12 @@
-﻿import type { Metadata } from 'next'
+﻿import { Suspense } from 'react'
+import { getSanctionsSnapshot } from '@/lib/server/sanctions-snapshot'
+import { auth } from '@/auth'
+import { checkPublicNotices, publicResult } from '@/lib/server/fraud-check'
+import { inputHost, displayHost, looksLikeContact } from '@/lib/verification'
+import { normalizeEntityName } from '@/lib/server/normalize'
+import { NoticeEvidence, BrowseNotices } from '@/components/notices/NoticeEvidence'
+import DomainIntelPanel from '@/components/entity/DomainIntelPanel'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import SearchBox from '@/components/search/SearchBox'
@@ -8,7 +16,7 @@ import { searchEntities, getBrowseEntities, searchSanctionsEntries, type BrowseR
 import { checkDomain, type DomainCheckResult } from '@/lib/server/domain-check'
 
 interface PageProps {
-  searchParams: Promise<{ q?: string; type?: string; sort?: string }>
+  searchParams: Promise<{ q?: string; type?: string; sort?: string; mode?: string }>
 }
 
 // Search results are dynamic, so ISR is disabled.
@@ -25,26 +33,17 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 // ── Domain detection ──────────────────────────────────────────────────────────
 
-const DOMAIN_TLDS =
-  /\.(com|net|org|io|co|biz|info|us|uk|eu|de|nl|fr|ae|sg|hk|cn|ru|az|kz|mx|br|au|no|ch|it|za|qa|ng|ca|jp|in|id|my|th|vn|pk|ly|me|ai|app|dev|tech|trade|energy)$/i
-
-/**
- * Returns the domain string if the query looks like a domain name or email.
- * Returns null for ordinary company/person/vessel names.
- */
-function detectDomainQuery(query: string): string | null {
-  const q = query.trim()
-  if (!q || q.includes(' ') || q.length < 4) return null
-
-  // Email address: extract the domain part
-  const emailMatch = q.match(/^[\w.+\-]+@([\w\-]+(?:\.[\w\-]+)+)$/i)
-  if (emailMatch) return emailMatch[1].toLowerCase()
-
-  // Domain name: no spaces, contains a dot, has a recognized TLD
-  if (/^[\w\-.]+$/.test(q) && q.includes('.') && DOMAIN_TLDS.test(q)) {
-    return q.toLowerCase()
+async function TechnicalSignals({ domain, email }: { domain: string, email: boolean }) {
+  if (email) {
+    const session = await auth()
+    if (session?.user?.plan && session.user.plan!=='free') return <DomainIntelPanel domain={domain} />
   }
-  return null
+  const result = await runDomainCheck(domain)
+  return <>
+    {email && <p>MX, SPF and DMARC describe mail infrastructure, not mailbox ownership.
+      {' '}<Link href="/pricing">Compare plans</Link> · <Link href={'/sign-in?callbackUrl='+encodeURIComponent('/search?mode=email&q='+domain)}>Sign in for email DNS checks</Link></p>}
+    {result ? <DomainCheckCard result={result} /> : <p>Technical lookup incomplete. Industry notices are shown separately.</p>}
+  </>
 }
 
 /**
@@ -81,27 +80,27 @@ function DomainCheckCard({ result }: { result: DomainCheckResult }) {
     <div
       style={{
         padding: 'var(--space-4) var(--space-5)',
-        backgroundColor: result.flagged ? `${color}12` : '#22c55e10',
-        border: `1px solid ${result.flagged ? `${color}50` : '#22c55e40'}`,
+        backgroundColor: result.flagged ? `${color}12` : 'var(--bg-elevated)',
+        border: `1px solid ${result.flagged ? `${color}50` : 'var(--border-solid)'}`,
         borderRadius: '8px',
         marginBottom: 'var(--space-5)',
       }}
       role="alert"
-      aria-label={`Domain risk assessment: ${result.severity}`}
+      aria-label="Technical signals only"
     >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: result.flagged ? 'var(--space-3)' : 0 }}>
         <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
-          Domain check
+          Registration & similarity only
         </span>
         <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-mono, monospace)' }}>
-          {result.domain}
+          {displayHost(result.domain)}
         </span>
         <span style={{
           fontSize: '10px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
-          backgroundColor: color, color: 'var(--text-on-accent)', borderRadius: '4px', padding: '2px 7px',
+          backgroundColor: result.flagged ? color : 'var(--bg-elevated)', color: result.flagged ? 'var(--text-on-accent)' : 'var(--text-secondary)', borderRadius: '4px', padding: '2px 7px',
         }}>
-          {result.severity}
+          {result.flagged ? result.severity : 'Technical signals'}
         </span>
       </div>
 
@@ -136,7 +135,7 @@ function DomainCheckCard({ result }: { result: DomainCheckResult }) {
 
       {!result.flagged && (
         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-          No spoofing matches or WHOIS risk signals detected.
+          {result.whois?.ageDays == null ? 'Registration data incomplete. No similar domain found in the comparison set.' : 'No additional technical signals detected. This does not clear industry warnings.'}
         </p>
       )}
     </div>
@@ -154,12 +153,12 @@ async function search(query: string, type?: string): Promise<SearchResult[]> {
   }
 }
 
-async function searchSanctions(query: string): Promise<SanctionHit[]> {
-  if (!query || query.length < 2) return []
+async function searchSanctions(query: string) {
   try {
-    return await searchSanctionsEntries(query)
+    const [hits,snapshot] = await Promise.all([searchSanctionsEntries(query),getSanctionsSnapshot()])
+    return { hits, status:snapshot.status }
   } catch {
-    return []
+    return { hits:[], status:'unavailable' }
   }
 }
 
@@ -173,7 +172,7 @@ async function getBrowseList(type?: string): Promise<BrowseResult> {
 
 // ── Sanctions hits section ────────────────────────────────────────────────────
 
-function SanctionHitsSection({ hits, query }: { hits: SanctionHit[]; query: string }) {
+function SanctionHitsSection({ hits }: { hits: SanctionHit[] }) {
   return (
     <div style={{ marginBottom: 'var(--space-6)' }}>
       <div style={{
@@ -186,10 +185,11 @@ function SanctionHitsSection({ hits, query }: { hits: SanctionHit[]; query: stri
           backgroundColor: 'rgba(239,68,68,0.1)', borderRadius: '4px',
           padding: '2px 8px',
         }}>
-          Found in sanctions lists
+          Sanctions candidates
         </span>
         <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-          Not yet in entity database
+          {hits[0]?.matchedImo ? 'IMO ' + hits[0].matchedImo + ' appears in a record.' : 'Name similarity only.'}
+          {' '}Confirm identifiers and current authority records.
         </span>
       </div>
 
@@ -218,16 +218,14 @@ function SanctionHitsSection({ hits, query }: { hits: SanctionHit[]; query: stri
                 {hit.dataset && ` · ${hit.dataset.split(';')[0]}`}
               </p>
             </div>
-            <Link
-              href={`/screen?q=${encodeURIComponent(hit.name)}`}
-              style={{
-                flexShrink: 0, fontSize: '12px', fontWeight: 500,
-                color: 'var(--accent-primary)', textDecoration: 'none',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Screen entity →
-            </Link>
+            <details style={{maxWidth:'48%',fontSize:13,overflowWrap:'anywhere'}}>
+              <summary style={{cursor:'pointer'}}>Review candidate</summary>
+              <p>Record · {hit.id}</p>
+              <p>{hit.dataset || 'Dataset unavailable'}</p>
+              <p>{hit.countries || 'Country unavailable'} · {hit.sanctions || 'List details unavailable'}</p>
+              <p>Compare legal identifiers or IMO before attribution.</p>
+              <a href={'https://www.opensanctions.org/entities/'+encodeURIComponent(hit.id)+'/'} rel="noreferrer" target="_blank">Source record ↗</a>
+            </details>
           </div>
         ))}
       </div>
@@ -253,7 +251,7 @@ function NoResultsState({ query, type }: { query: string; type: string }) {
         Try a company name, registration number (e.g. 202012345A), or IMO number (e.g. 9412847).
       </p>
       <Link
-        href={`/screen?q=${encodeURIComponent(query)}`}
+        href="/screen"
         style={{
           display: 'inline-block',
           fontSize: '13px', fontWeight: 600,
@@ -264,7 +262,7 @@ function NoResultsState({ query, type }: { query: string; type: string }) {
           textDecoration: 'none',
         }}
       >
-        Screen this entity →
+        Upload a document for screening →
       </Link>
       {type && type !== 'all' && (
         <div style={{ marginTop: 'var(--space-4)' }}>
@@ -352,28 +350,37 @@ function normalizeToSearchResult(row: BrowseRow): SearchResult {
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
-  const { q, type } = await searchParams
-  const query  = q?.trim() ?? ''
+  const params = await searchParams
+  const raw = typeof params.q === 'string' ? params.q.trim() : ''
+  const detectedDomain = inputHost(raw)
+  const type = ['company','vessel','terminal'].includes(String(params.type)) ? params.type : undefined
   const filter = type ?? 'all'
-
-  const detectedDomain = detectDomainQuery(query)
-
+  const contact = looksLikeContact(raw)
+  const query = detectedDomain ?? (contact ? '' : raw.slice(0,512))
   const hasQuery = query.length >= 2
-
-  const [searchResults, browseResult, domainResult, sanctionHits] = await Promise.all([
-    hasQuery ? search(query, type === 'all' ? undefined : type) : Promise.resolve([]),
-    hasQuery ? Promise.resolve({ rows: [], total: 0 } as BrowseResult) : getBrowseList(type === 'all' ? undefined : type),
-    detectedDomain ? runDomainCheck(detectedDomain) : Promise.resolve(null),
-    hasQuery ? searchSanctions(query) : Promise.resolve([]),
+  const email = params.mode === 'email' || (raw.includes('@') && !/[/?#]/.test(raw))
+  const domainMode = email || params.mode === 'domain'
+  const invalidHost = !detectedDomain && !!raw && (domainMode || contact)
+  const nameSearch = hasQuery && !detectedDomain && !invalidHost
+  const [searchResults, browseResult, industry, sanctionHits] = await Promise.all([
+    nameSearch ? search(query,type) : [],
+    raw || domainMode ? { rows: [], total: 0 } as BrowseResult : getBrowseList(type),
+    detectedDomain ? checkPublicNotices('',detectedDomain) :
+      nameSearch && !/^\d+$/.test(query) && normalizeEntityName(query,true).length>=3 ? checkPublicNotices(query) : null,
+    nameSearch && query.length>=3 ? searchSanctions(query) : null,
   ])
 
-  const items      = hasQuery ? searchResults : []
-  const browseList = !hasQuery ? browseResult.rows : []
+  const returnParams = new URLSearchParams()
+  if (query && !invalidHost) returnParams.set('q', query)
+  if (type) returnParams.set('type',type)
+  if (domainMode) returnParams.set('mode',email ? 'email' : 'domain')
+  const items = searchResults
+  const browseList = browseResult.rows
   const browseTotal = browseResult.total
 
   return (
     <>
-      <Header />
+      <Header loginReturn={'/search'+(returnParams.size ? '?'+returnParams : '')} />
       <main
         style={{
           maxWidth: 'var(--max-width)',
@@ -383,43 +390,42 @@ export default async function SearchPage({ searchParams }: PageProps) {
       >
         {/* Search bar */}
         <div style={{ maxWidth: '640px', marginBottom: 'var(--space-6)' }}>
-          <SearchBox />
+          <SearchBox key={query+String(params.mode)} />
         </div>
 
-        {/* Type filter tabs */}
-        <TypeFilterTabs current={filter} query={query} />
-
-        {/* Domain check card — shown when query looks like a domain or email */}
-        {domainResult && <DomainCheckCard result={domainResult} />}
-
-        {hasQuery ? (
-          /* ── Search results ── */
-          <>
-            {/* Sanctions fallback — shown when no entity results */}
-            {items.length === 0 && sanctionHits.length > 0 && (
-              <SanctionHitsSection hits={sanctionHits} query={query} />
-            )}
-
-            {items.length === 0 ? (
-              <NoResultsState query={query} type={filter} />
-            ) : (
+        <BrowseNotices />
+        {invalidHost ? <p role="alert">Enter a valid domain or email address. Only the domain is checked.</p> :
+        detectedDomain ? <>
+          <h1 style={{fontSize:23,overflowWrap:'anywhere'}}>Domain check · {displayHost(detectedDomain)}</h1>
+          <p>Only the full host is checked. This check does not verify a mailbox, payment authority, URL path or legal identity.</p>
+          {industry && <NoticeEvidence result={publicResult(industry)} />}
+          <Suspense key={detectedDomain + String(email)} fallback={<p>Checking technical signals…</p>}>
+            <TechnicalSignals domain={detectedDomain} email={email} />
+          </Suspense>
+        </> : <>
+          {industry && <NoticeEvidence result={publicResult(industry)} />}
+          {domainMode && !raw ? <p>{email
+            ? 'Enter an email or domain. Only the domain is sent. Email DNS details require a paid plan.'
+            : 'Enter a website domain to check industry notices, registration and look-alike signals.'}</p> : <>
+          <TypeFilterTabs current={filter} query={query} />
+          {sanctionHits && sanctionHits.status !== 'current' && <p role="status">
+            Sanctions snapshot {sanctionHits.status}. Confirm current listings with the issuing authorities.
+          </p>}
+          {!!sanctionHits?.hits.length && <SanctionHitsSection hits={sanctionHits.hits} />}
+          {hasQuery ? (
+            items.length === 0 ? <NoResultsState query={query} type={filter} /> :
               <SearchFiltersPanel results={items} query={query} entityType={filter} />
-            )}
-          </>
-        ) : (
-          /* ── Browse mode (no query) ── */
-          <>
-            <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: 'var(--space-5)' }}>
-              Showing top {browseList.length} of{' '}
-              <strong style={{ color: 'var(--text-secondary)' }}>
-                {browseTotal.toLocaleString()}
-              </strong>{' '}
-              entities{type && type !== 'all' && ` · ${TYPE_LABELS[type]}`}
-              {' '}— sorted by risk level · search above to find specific entities
-            </p>
-            <SearchFiltersPanel results={browseList.map(normalizeToSearchResult)} query="" entityType={filter} />
-          </>
-        )}
+          ) : (
+            <>
+              <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: 'var(--space-5)' }}>
+                Showing top {browseList.length} of <strong>{browseTotal.toLocaleString()}</strong> entities{type && ' · '+TYPE_LABELS[type]}
+                {' '}— sorted by risk level · search above to find specific entities
+              </p>
+              <SearchFiltersPanel results={browseList.map(normalizeToSearchResult)} query="" entityType={filter} />
+            </>
+          )}
+          </>}
+        </>}
       </main>
     </>
   )

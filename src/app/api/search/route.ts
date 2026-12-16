@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { inputHost, looksLikeContact } from '@/lib/verification'
 import { pinyin } from 'pinyin-pro'
 import type { SearchResponse } from '@/lib/types'
 import { searchEntities } from '@/lib/server/repository'
@@ -23,7 +24,8 @@ function normalizeQueryForSearch(raw: string): string {
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
-  const rawQuery = searchParams.get('q') ?? ''
+  const raw = searchParams.get('q') ?? ''
+  const rawQuery = inputHost(raw) ?? (looksLikeContact(raw) ? '' : raw)
   const query = normalizeQueryForSearch(rawQuery)
   const entityType = searchParams.get('type') ?? undefined
 

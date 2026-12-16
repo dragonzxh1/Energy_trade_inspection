@@ -21,6 +21,7 @@
  */
 
 import { db } from '@/lib/server/db'
+import { operatorHost, publishedWhere } from './fraud-check'
 
 // ── RDAP server routing ───────────────────────────────────────────────────────
 // Maps TLD → RDAP base URL. Falls back to rdap.org for unlisted TLDs.
@@ -480,7 +481,10 @@ async function findSpoofingMatches(domain: string): Promise<SpoofingMatch[]> {
   // cases like "vitol-energy.net → vitol.com" (low raw-string trigram similarity
   // but high normalized similarity due to substring containment).
   const { rows } = await db.query<LegitDomainRow>(
-    `SELECT domain, company_name FROM legitimate_domains WHERE domain != $1`,
+    `SELECT domain, company_name FROM legitimate_domains WHERE domain != $1 AND source <> 'whitelist'
+     UNION
+     SELECT ${operatorHost} AS domain, company_name FROM fraud_alerts
+     WHERE ${publishedWhere} AND list_type='whitelist' AND ${operatorHost} != $1`,
     [domain]
   )
 

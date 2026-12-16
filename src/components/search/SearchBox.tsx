@@ -1,11 +1,14 @@
 'use client'
 
+import { inputHost, looksLikeContact } from '@/lib/verification'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 export default function SearchBox() {
   const searchParams = useSearchParams()
-  const [query, setQuery] = useState(searchParams.get('q') ?? '')
+  const raw = searchParams.get('q') ?? ''
+  const [query, setQuery] = useState(inputHost(raw) ?? (looksLikeContact(raw) ? '' : raw))
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [focused, setFocused] = useState(false)
   const router = useRouter()
@@ -18,10 +21,24 @@ export default function SearchBox() {
     e.preventDefault()
     const trimmed = query.trim()
     if (requireInput && !trimmed) return
+    const host = inputHost(trimmed)
+    const mode = type || searchParams.get('mode')
+    const domainMode = mode === 'email' || mode === 'domain'
+    if (!host && (looksLikeContact(trimmed) || (domainMode && trimmed))) {
+      setError('Enter a valid domain or email. Only the host is checked.')
+      return
+    }
+    setError('')
+    if (host) setQuery(host)
     setLoading(true)
     const params = new URLSearchParams()
-    if (trimmed) params.set('q', trimmed)
-    if (type) params.set('type', type)
+    if (trimmed) params.set('q',host ?? trimmed)
+    const isEmail = trimmed.includes('@') && !/[/?#]/.test(trimmed)
+    if (domainMode || isEmail) params.set('mode', isEmail ? 'email' : mode!)
+    else if (!host) {
+      const selected = type ?? searchParams.get('type')
+      if (selected && ['company','vessel','terminal'].includes(selected)) params.set('type',selected)
+    }
     router.push(`/search?${params.toString()}`)
   }
 
@@ -158,6 +175,7 @@ export default function SearchBox() {
             </button>
           </div>
 
+          {error && <p role="alert">{error}</p>}
           {/* Type filters */}
           <div
             style={{
@@ -169,9 +187,10 @@ export default function SearchBox() {
           >
             {[
               { label: 'Company', type: 'company' as const },
-              { label: 'Vessel / Terminal', type: 'vessel' as const },
-              { label: 'Domain Risk', type: undefined, requiresInput: false },
-              { label: 'Email Verify', type: undefined, requiresInput: false },
+              { label: 'Vessel', type: 'vessel' as const },
+              { label: 'Terminal', type: 'terminal' as const },
+              { label: 'Domain Risk', type: 'domain', requiresInput: false },
+              { label: 'Email DNS', type: 'email', requiresInput: false },
             ].map((f) => (
               <button
                 key={f.label}

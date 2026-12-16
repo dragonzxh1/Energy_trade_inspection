@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { bareHost } from '@/lib/verification'
 import { auth } from '@/auth'
 import { checkDomain, checkEmailDomain } from '@/lib/server/domain-check'
 
@@ -28,9 +29,8 @@ export async function GET(
   // Validate domain format before making any DNS/RDAP calls.
   // Accepts: plain domains (example.com), www-prefixed (www.example.com).
   // Rejects: URLs with paths, IP addresses, single labels.
-  const domainParam = decodeURIComponent(domain).toLowerCase().replace(/^www\./, '').trim()
-  const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,}$/
-  if (!DOMAIN_RE.test(domainParam) || domainParam.length > 253) {
+  const domainParam = bareHost(domain)
+  if (!domainParam) {
     return NextResponse.json({ error: 'Invalid domain format' }, { status: 400 })
   }
 

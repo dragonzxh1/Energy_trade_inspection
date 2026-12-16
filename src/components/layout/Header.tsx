@@ -5,11 +5,12 @@ import UserAvatar from './UserAvatar'
 import HeaderNav from './HeaderNav'
 
 interface HeaderProps {
+  loginReturn?: string
   entityName?: string
   sanctionStatus?: SanctionStatus
 }
 
-export default async function Header({ entityName, sanctionStatus }: HeaderProps) {
+export default async function Header({ entityName, sanctionStatus, loginReturn }: HeaderProps) {
   const session = await auth()
   const user    = session?.user
   const plan    = user?.plan ?? 'free'
@@ -115,7 +116,7 @@ export default async function Header({ entityName, sanctionStatus }: HeaderProps
             )}
           </div>
 
-          <HeaderNav user={user} plan={plan} />
+          <HeaderNav user={user} plan={plan} loginReturn={loginReturn} />
         </div>
       </header>
     </>

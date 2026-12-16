@@ -12,16 +12,7 @@ export type {
   TradeVesselResult,
 } from '@/lib/server/trade-service'
 
-// CR-01 fix: allowlist-style domain validator for sellerDomain (CR-02 fix)
-const DOMAIN_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i
-
-function parseSellerDomain(raw: unknown): string | undefined {
-  if (!raw) return undefined
-  const cleaned = String(raw).trim().toLowerCase()
-    .replace(/^https?:\/\//i, '')  // strip scheme if user pasted URL
-    .split('/')[0]                  // drop path component
-  return DOMAIN_RE.test(cleaned) && cleaned.length <= 253 ? cleaned : undefined
-}
+import { inputHost } from '@/lib/verification'
 
 export async function POST(req: NextRequest) {
   // CR-01 fix: null session returns 401 instead of crashing with TypeError
@@ -45,6 +36,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid trade data.' }, { status: 400 })
+  }
+
   const seller = String(body.seller ?? '').trim()
   const vessel = String(body.vessel ?? '').trim()
   const date = body.date ? String(body.date).trim() : null
@@ -56,7 +51,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Enter a seven-digit vessel IMO number.' }, { status: 400 })
   }
   // CR-02 fix: validate domain format before passing to RDAP/WHOIS (blocks SSRF)
-  const sellerDomain = parseSellerDomain(body.sellerDomain)
+  const rawDomain = String(body.sellerDomain ?? '').trim()
+  const sellerDomain = inputHost(rawDomain) ?? undefined
+  if ((body.sellerDomain != null && typeof body.sellerDomain !== 'string') || (rawDomain && !sellerDomain)) {
+    return NextResponse.json({ error: 'Invalid seller domain. Enter a domain, email address or website URL.' }, { status: 400 })
+  }
 
   if (!seller || seller.length < 2) {
     return NextResponse.json({ error: 'Field \"seller\" is required (min 2 chars).' }, { status: 400 })

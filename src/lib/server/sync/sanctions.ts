@@ -72,6 +72,12 @@ export async function findLocalSanctions(name: string, options: { imo?: string |
     identity ? [options.entryId ?? `IMO${imo}`, schemas] : [query, schemas, options.relatedParty ? 0.60 : 0.72]
   )
 
+  return filterTradeSanctions(rows,options.relatedParty)
+}
+
+export function filterTradeSanctions<T extends { dataset: string | null; sanctions: string | null }>(
+  rows: T[], relatedParty = false,
+): Array<T & {sources: string[]}> {
   // Exclude regulatory enforcement datasets such as banking orders and procurement blacklists.
   // These rows may have non-null `sanctions` fields but are not trade sanctions in our model.
   const EXCLUDED_REGULATORY_DATASETS = [
@@ -119,7 +125,7 @@ export async function findLocalSanctions(name: string, options: { imo?: string |
     if (tradeSources.length > 0) return [{ ...r, sources: tradeSources }]
     // Exclude regulatory enforcement datasets first.
     if (datasets.some((ds) => EXCLUDED_REGULATORY_DATASETS.some((name) => ds.includes(name)))) return []
-    if (options.relatedParty || !TRADE_SANCTION_KEYWORDS.some((kw) => r.sanctions?.includes(kw))) return []
+    if (relatedParty || !TRADE_SANCTION_KEYWORDS.some((kw) => r.sanctions?.includes(kw))) return []
     return [{ ...r, sources: datasets.length ? datasets : ['OpenSanctions'] }]
   })
 }

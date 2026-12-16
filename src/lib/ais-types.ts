@@ -22,6 +22,7 @@ export interface AisPosition {
   draught: number
   maxDraught: number
   lastUpdate: string
+  signalTimeKnown?: boolean
 }
 
 export interface PortCall {
