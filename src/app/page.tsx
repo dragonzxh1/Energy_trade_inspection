@@ -487,6 +487,11 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
+            <p style={{ marginTop: 'var(--space-5)', fontSize: 14, textAlign: 'left' }}>
+              <Link href="/guides" style={{ color: 'var(--accent-primary)' }}>
+                How to check an oil seller, a tank farm website or a cargo document →
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -903,13 +908,14 @@ export default function HomePage() {
                 <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-on-accent)', marginBottom: 'var(--space-3)' }}>Resources</h4>
                 <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {[
+                    ['/guides', 'Oil trade tools and sources'],
                     ['/check/company-blacklist', 'Company blacklist check'],
                     ['/guides/fake-trading-company', 'Spot a fake trading company'],
                     ['/check/tank-storage-blacklist', 'Tank storage blacklist'],
                     ['/guides/tank-storage-spoofing-2026-12', 'Tank storage research · Dec 2026'],
                     ['/guides/oil-trade-screening', 'Oil seller, tanker and port checks'],
                     ['/guides/how-we-verify', 'How we verify'],
-                    ['/zh/check/company-blacklist', '中文能源贸易防骗指南'],
+                    ['/zh/guides', '中文能源贸易防骗指南'],
                     ['/case', 'Enforcement cases'],
                   ].map(([href, label]) => (
                     <li key={href}><Link style={{ fontSize: '13px', color: 'var(--text-secondary)' }} href={href}>{label}</Link></li>

@@ -1,5 +1,5 @@
 .guide { font-family: system-ui, sans-serif; max-width: 1120px; margin: auto; padding: 24px clamp(18px,4vw,48px) 80px; color: var(--text-secondary); line-height: 1.7; overflow-wrap: anywhere; }
-.guide nav { display: flex; justify-content: space-between; margin-bottom: 36px; }
+.guide nav { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 36px; }
 .guide a { color: var(--accent-primary); text-underline-offset: 4px; }
 .guide a:hover { text-decoration: underline; }
 .grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(300px,1fr); align-items: start; gap: 5%; }
@@ -38,3 +38,10 @@
 .evidence { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border-solid); scroll-margin-top: 110px; }
 .evidence h2 { margin-top: 0; line-height: 1.35; }
 .evidence a { font-size: .95rem; }
+.directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 6px 24px; list-style: disc; padding-inline-start: 18px; }
+.directory li { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 18px; }
+.actions a { display: inline-flex; align-items: center; min-height: 36px; }
+.actions a:first-child { font-weight: 600; }
+.evidence .caseNote h3 { line-height: 1.45; }
+.evidence .caseNote h3 a { font-size: 1.1rem; }

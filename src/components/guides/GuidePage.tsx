@@ -52,18 +52,23 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
     '@context': 'https://schema.org', '@type': 'Article', headline: title, description: answer,
     mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
     author: { '@type': 'Organization', name: 'ETI Verify', url: site },
-    citation: sources.map(key => references[key][1]),
+    isPartOf: { '@type': 'CollectionPage', url: site + prefix + '/guides' },
+    citation: [...new Set([
+      ...sources.map(key => references[key][1]),
+      ...examples.flatMap(example => example.sources.map(source => source.href)),
+    ])],
   }
   return <>
     <Header />
     <main className={styles.guide} lang={zh ? 'zh-Hans' : 'en'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
-      <nav><a href="/">ETI Verify</a><a href={(zh ? '' : '/zh') + path} hrefLang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '简体中文'}</a></nav>
+      <nav><a href={prefix + '/guides'}>{zh ? '能源贸易核验工具与来源' : 'Oil trade tools and sources'}</a><a href={(zh ? '' : '/zh') + path} hrefLang={zh ? 'en' : 'zh-Hans'}>{zh ? 'English' : '简体中文'}</a></nav>
       <div className={styles.grid}>
         <article>
           <small>{zh ? '能源贸易防骗指南' : 'Energy trade verification'} · ETI Verify · <time dateTime={reviewed}>{reviewed}</time></small>
           <h1>{title}</h1>
           <p className={styles.lead}>{answer}</p>
+          {examples.length > 0 && <a href="#case-examples">{zh ? '查看相关案例与原始记录' : 'See the case evidence'} ↓</a>}
           <h2>{zh ? '核验步骤' : 'What to verify'}</h2>
           <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
           <aside><strong>{zh ? '假设案例' : 'Illustrative example'}</strong><p>{example}</p></aside>
@@ -84,14 +89,18 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
       </div>
       {examples.length > 0 && <section id="case-examples" className={styles.evidence} aria-labelledby="case-examples-heading">
         <h2 id="case-examples-heading">{zh ? '从公开案例核对证据' : 'Questions from public records'}</h2>
-        <p>{zh ? '以下链接直达英文案例中的问答，可继续查看依据和原始文件。' : 'Each answer links to the evidence and the original record.'}</p>
-        <ol>{examples.map(item => (
-          <li key={item.slug + '-' + item.ordinal}>
-            <a href={'/case/' + encodeURIComponent(item.slug) + '#question-' + item.ordinal} hrefLang="en">
+        <p>{zh ? '下列答复摘自 ETI 英文案例。点问题查看证据，点来源查看发布机构原文。' : 'ETI case answers are shown below. Follow a question to its evidence or open the original source.'}</p>
+        {examples.map(item => (
+          <div className={styles.caseNote} key={item.slug + '-' + item.ordinal}>
+            <h3><a href={'/case/' + encodeURIComponent(item.slug) + '#question-' + item.ordinal} hrefLang="en">
               {zh ? item.zh : item.question}
-            </a>
-          </li>
-        ))}</ol>
+            </a></h3>
+            <p lang="en">{item.answer}</p>
+            {item.sources.map(source => <p key={source.href}>
+              <a href={source.href}>{zh ? '原始记录' : 'Original record'} · {source.host} · <time dateTime={source.date}>{source.date}</time> ↗</a>
+            </p>)}
+          </div>
+        ))}
       </section>}
       <EnergyChecks path={path} zh={zh} />
       {path === '/guides/tank-storage-spoofing-2026-12' && <StorageStudy zh={zh} />}

@@ -26,16 +26,24 @@ const sections = {
   },
 }
 
-interface Entry { path: string, modified?: string | Date }
+interface Entry { path: string, modified?: string | Date, guide?: string }
+function escapeXml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
 function xml(entries: Entry[], index = false) {
   const root = index ? 'sitemapindex' : 'urlset'
   const tag = index ? 'sitemap' : 'url'
-  const body = entries.map(({ path, modified }) => {
-    const loc = (site + path).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const xhtml = entries.some(entry => entry.guide) ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''
+  const body = entries.map(({ path, modified, guide }) => {
+    const loc = escapeXml(site + path)
+    const versions = guide ? ['en', 'zh-Hans', 'x-default'].map(lang => {
+      const href = escapeXml(site + (lang === 'zh-Hans' ? '/zh' : '') + guide)
+      return `<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`
+    }).join('') : ''
     const date = modified ? '<lastmod>' + new Date(modified).toISOString() + '</lastmod>' : ''
-    return `<${tag}><loc>${loc}</loc>${date}</${tag}>`
+    return `<${tag}><loc>${loc}</loc>${date}${versions}</${tag}>`
   }).join('\n')
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</${root}>`, {
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${xhtml}>\n${body}\n</${root}>`, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=300' },
   })
 }
@@ -54,8 +62,8 @@ export async function sitemapIndex() {
 export async function sitemapPart(file: string) {
   if (file === 'pages.xml') {
     const pages: Entry[] = ['/', '/pricing', '/search'].map(path => ({ path }))
-    for (const guide of guides) {
-      for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide.path, modified: reviewed })
+    for (const guide of ['/guides', ...guides.map(item => item.path)]) {
+      for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide, modified: reviewed, guide })
     }
     const cases = sections.case
     if ((await db.query(cases.sql + ' LIMIT 1')).rowCount) pages.push({ path: '/case' })

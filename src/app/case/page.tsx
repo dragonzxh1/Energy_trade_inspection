@@ -44,7 +44,7 @@ export default async function CaseListPage({ searchParams }: { searchParams: Pro
 
   return (
     <div style={{ fontFamily: 'var(--font-sans, system-ui, sans-serif)', maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-6) var(--space-4)' }}>
-      <Link href="/guides/how-we-verify">Screening methodology →</Link>
+      <Link href="/guides">Oil trade tools and sources</Link> · <Link href="/guides/how-we-verify">Screening methodology →</Link>
       <h1 style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-2)', fontSize: '24px', fontWeight: 600 }}>
         Energy Trade Cases
       </h1>

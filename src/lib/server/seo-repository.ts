@@ -1,4 +1,5 @@
 import { db } from './db'
+import { type ExampleRow, relatedQuestions, verifiedExample } from './guide-examples'
 import {
   type DistributionStatus,
   DISTRIBUTION_STATUS,
@@ -268,11 +269,15 @@ export async function getSeoContentBySlug(slug: string): Promise<SeoContent | nu
   return result.rows[0] ? normalizeSeoRow(result.rows[0]) : null
 }
 
-// A guide may refer only to the exact reviewed, still-public revision.
-// Link to the real position in the FAQ array, never to a filtered ordinal.
+// Require the published digest and the original position, even for related reading.
 export async function listGuideExamples(path: string) {
-  const { rows } = await db.query<{ slug: string, question: string, zh: string, ordinal: number }>(`
-    SELECT s.slug, q.item->>'question' AS question, q.item->'guide'->>'zh' AS zh, q.n::int AS ordinal
+  const related = relatedQuestions[path]
+  const { rows } = await db.query<ExampleRow>(`
+    SELECT s.slug, q.n::int AS ordinal, q.item AS faq, s.verified_facts::jsonb AS facts, s.source_urls AS urls,
+      CASE WHEN q.item->'guide'->>'path'=$1 THEN q.item->'guide'->>'zh' ELSE $4::text END AS zh,
+      (q.item->'guide'->>'path'=$1) IS TRUE AS primary_link,
+      r.payload->'item'->'questions'->(q.n::int-1) AS reviewed_question,
+      r.payload->'item'->'facts' AS reviewed_facts, r.payload->'item'->'sources' AS reviewed_sources
     FROM seo_content s
     JOIN case_events e ON e.page_id=s.id AND e.slug=s.slug
     JOIN case_revisions r ON r.event_key=e.event_key AND r.digest=s.source_file_hash AND r.state='published'
@@ -280,13 +285,17 @@ export async function listGuideExamples(path: string) {
       CASE WHEN jsonb_typeof(s.faq::jsonb)='array' THEN s.faq::jsonb ELSE '[]'::jsonb END
     ) WITH ORDINALITY q(item,n)
     WHERE s.published AND NOT s.internal_only AND s.content_type='case_study' AND s.review_status='published'
-      AND q.item->'guide'->>'path'=$1 AND coalesce(q.item->'guide'->>'zh','')<>''
+      AND ((q.item->'guide'->>'path'=$1 AND coalesce(q.item->'guide'->>'zh','')<>'')
+        OR (s.slug=$2 AND q.item->>'question'=$3))
       AND q.item->>'question'=r.payload->'item'->'questions'->(q.n::int-1)->>'question'
-      AND q.item->'guide'=r.payload->'item'->'questions'->(q.n::int-1)->'guide'
+      AND q.item->>'answer'=r.payload->'item'->'questions'->(q.n::int-1)->>'answer'
+      AND (q.item->'guide') IS NOT DISTINCT FROM (r.payload->'item'->'questions'->(q.n::int-1)->'guide')
       AND jsonb_typeof(q.item->'fact_index')='number'
-    ORDER BY s.year DESC NULLS LAST,s.slug,q.n LIMIT 2
-  `, [path])
-  return rows
+    ORDER BY primary_link DESC,s.year DESC NULLS LAST,s.slug,q.n LIMIT 3
+  `, [path, related?.slug, related?.question, related?.zh])
+  const examples = rows.map(row => ({ primary: row.primary_link, value: verifiedExample(row) }))
+  const primary = examples.some(x => x.primary && x.value)
+  return examples.flatMap(x => x.value && (x.primary || !primary) ? [x.value] : []).slice(0, 2)
 }
 
 // Keep the main trading questions reachable when a large batch of historical records arrives.

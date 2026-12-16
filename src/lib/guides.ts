@@ -41,7 +41,7 @@ export interface Guide {
   zh: Copy
   sources: (keyof typeof references)[]
 }
-export const reviewed = '2026-12-13'
+export const reviewed = '2026-12-16'
 export const guides: Guide[] = [
   {
     "path": "/guides/jet-a1-supplier-check",

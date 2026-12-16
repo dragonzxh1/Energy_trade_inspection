@@ -170,13 +170,22 @@ if (process.argv[2] === '--postgres') {
       for(const path of guidePaths) {
         for(const [prefix,lang] of [['','en'],['/zh','zh']]) {
           const guide=await get(prefix+path)
-          const links=guide('#case-examples a')
+          const links=guide('#case-examples a[href^="/case/"]')
           const expected=examples.filter(x=>x.path===path)
           assert.equal(links.length,Math.min(2,expected.length),path)
           for(const a of links.toArray()) {
             const row=expected.find(x=>x.href===guide(a).attr('href'))
             assert.ok(row,prefix+path+' '+guide(a).attr('href'))
             assert.equal(guide(a).text().trim(),row[lang],row.href)
+            const card=guide(a).closest('div')
+            const item=trials.find(t=>row.href.startsWith('/case/'+t.path+'#'))
+            const q=item.questions.find(x=>x.question===row.en)
+            assert.equal(card.find('p[lang="en"]').text(),q.answer)
+            const records=[q.evidence,...(q.support||[])].map(id=>item.sources.find(s=>s.id===item.facts.find(f=>f.id===id).ref))
+            const evidence=[...new Set(records.map(r=>new URL(r.url).href))]
+            assert.deepEqual(card.find('a[href^="https://"]').toArray().map(x=>guide(x).attr('href')),evidence)
+            const schema=JSON.parse(guide('main script[type="application/ld+json"]').text())
+            for (const src of evidence) assert.ok(schema.citation.includes(src),row.href)
           }
         }
       }
