@@ -161,6 +161,9 @@ if (process.argv[2] === '--postgres') {
           assert.deepEqual(article.hasPart[j].acceptedAnswer.citation,links.length===1 ? links[0] : links)
         })
         assert.deepEqual(JSON.parse($('script[type="application/ld+json"]').first().text()).citation,i.sources.map(s=>s.url))
+        const alternatives = i.sources.filter(s=>new URL(s.url).hostname==='uitspraken.rechtspraak.nl')
+          .map(s=>'https://data.rechtspraak.nl/uitspraken/content?id='+new URL(s.url).searchParams.get('id'))
+        assert.deepEqual($('a[type="application/xml"]').toArray().map(a=>$(a).attr('href')),alternatives)
       }
       const examples=trials.flatMap(i=>i.questions.flatMap((q,n)=>q.guide?[{
         path:q.guide.path, href:'/case/'+i.path+'#question-'+(n+1), en:q.question, zh:q.guide.zh
@@ -183,7 +186,7 @@ if (process.argv[2] === '--postgres') {
             assert.equal(card.find('p[lang="en"]').text(),q.answer)
             const records=[q.evidence,...(q.support||[])].map(id=>item.sources.find(s=>s.id===item.facts.find(f=>f.id===id).ref))
             const evidence=[...new Set(records.map(r=>new URL(r.url).href))]
-            assert.deepEqual(card.find('a[href^="https://"]').toArray().map(x=>guide(x).attr('href')),evidence)
+            assert.deepEqual(card.find('a[href^="https://"]:not([type="application/xml"])').toArray().map(x=>guide(x).attr('href')),evidence)
             const schema=JSON.parse(guide('main script[type="application/ld+json"]').text())
             for (const src of evidence) assert.ok(schema.citation.includes(src),row.href)
           }

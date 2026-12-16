@@ -88,6 +88,7 @@ async function checkDiscovery() {
   assert.ok(home('a[href="/guides"]').length && home('a[href="/zh/guides"]').length)
   let guideCount=0, examples=0
   const answers=new Map()
+  const courtRecords=new Set()
   for (const prefix of ['', '/zh']) {
     const route=prefix+'/guides'
     const hub=await page(route)
@@ -137,14 +138,27 @@ async function checkDiscovery() {
         assert.ok(article('#'+id).text().includes(q.name))
         const card=$(a).closest('div')
         assert.equal(card.find('p[lang=en]').text(),q.acceptedAnswer.text)
-        const sources=card.find('a[href^="https://"]').toArray().map(el=>$(el).attr('href'))
+        const sources=card.find('a[href^="https://"]:not([type="application/xml"])').toArray().map(el=>$(el).attr('href'))
+        const alternateUrls=card.find('a[type="application/xml"]').toArray().map(el=>$(el).attr('href'))
+        const official=sources.filter(href=>new URL(href).hostname==='uitspraken.rechtspraak.nl')
+        assert.equal(official.length,alternateUrls.length)
+        for(const src of official) {
+          const ecli=new URL(src).searchParams.get('id')
+          const xml='https://data.rechtspraak.nl/uitspraken/content?id='+ecli
+          assert.ok(alternateUrls.includes(xml))
+          assert.ok(article('a[type="application/xml"][href="'+xml+'"]').length)
+          assert.ok(!structured.citation.includes(xml))
+          assert.ok(!schemaOf(article).citation.includes(xml))
+          courtRecords.add(ecli)
+        }
         assert.deepEqual(sources,[q.acceptedAnswer.citation].flat())
         for (const src of sources) assert.ok(structured.citation.includes(src))
         examples++
       }
     }
   }
-  console.log('PASS discovery', {guideCount, examples, distinctCases:answers.size, localizedUrls:guideCount+2})
+  assert.ok(courtRecords.size>0)
+  console.log('PASS discovery', {guideCount, examples, distinctCases:answers.size, localizedUrls:guideCount+2, courtRecords:courtRecords.size})
   let baseline
   for (const client of clients) {
     const actual=[]
@@ -193,6 +207,12 @@ async function local() {
     await checkDiscovery()
     assert.equal((await page(samplePath))('#case-examples a[href="'+exampleLink+'"]').length,1)
     const clean=(await db.query('SELECT * FROM seo_content WHERE slug=$1',[seedSlug])).rows[0]
+    const court='https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:GHAMS:2025:3803'
+    await db.query('UPDATE seo_content SET source_urls=$2 WHERE id=$1',[clean.id,[
+      court+'&next=untrusted',court.replace('.nl/', '.nl.invalid/'),court.replace('https:', 'http:'),court+'#extra',
+    ]])
+    assert.equal((await page('/case/'+seedSlug))('a[type="application/xml"]').length,0)
+    await db.query('UPDATE seo_content SET source_urls=$2 WHERE id=$1',[clean.id,clean.source_urls])
     for (const change of [
       "faq=jsonb_set(faq::jsonb,'{1,answer}',to_jsonb('Unapproved text'::text))",
       "verified_facts='[]'", "source_urls='{}'", "internal_only=true", "review_status='draft'",

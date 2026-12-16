@@ -5,6 +5,7 @@ import { guides, issuerNotices, references, reviewed } from '@/lib/guides'
 import { site, jsonLd } from '@/lib/public-site'
 import { evidenceChecks } from './evidence-checks'
 import EnergyChecks from './EnergyChecks'
+import CourtRecordLink from './CourtRecordLink'
 import StorageStudy from './StorageStudy'
 import IndustryCheck from './IndustryCheck'
 import styles from './guide.module.css'
@@ -98,6 +99,7 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
             <p lang="en">{item.answer}</p>
             {item.sources.map(source => <p key={source.href}>
               <a href={source.href}>{zh ? '原始记录' : 'Original record'} · {source.host} · <time dateTime={source.date}>{source.date}</time> ↗</a>
+              <CourtRecordLink href={source.href} zh={zh} />
             </p>)}
           </div>
         ))}

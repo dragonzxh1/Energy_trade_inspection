@@ -1,4 +1,5 @@
 import { guides } from '@/lib/guides'
+import CourtRecordLink from '@/components/guides/CourtRecordLink'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -164,7 +165,10 @@ export default async function CasePage({ params }: PageProps) {
           <details style={{ marginBottom: 24 }}>
             <summary>Original records ({references.length})</summary>
             <ol>{references.map((url,i) => (
-              <li key={i} style={{ overflowWrap: 'anywhere' }}><a href={url} rel="noopener noreferrer" target="_blank">{url}</a></li>
+              <li key={i} style={{ overflowWrap: 'anywhere' }}>
+                <a href={url} rel="noopener noreferrer" target="_blank">{url}</a>
+                <CourtRecordLink href={url} />
+              </li>
             ))}</ol>
             {sources.some(url => url?.hostname === 'www.gov.uk') && <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>}
           </details>
