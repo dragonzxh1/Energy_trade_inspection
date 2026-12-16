@@ -402,6 +402,24 @@ async function screenSanctions(name: string): Promise<SanctionStatus> {
   return sanctionStatusFor(result, (await finishSanctionsSnapshot(before)).status === 'current')
 }
 
+/** A spelling comparison, not a relationship. Never send a host to a live registry. */
+export async function similarCompanyNamesForHost(host: string) {
+  const words = normalizeEntityName(host.split('.').slice(0,-1).join(' '), false)
+  if (words.length < 4) return []
+  const { rows } = await db.query<{ name: string, slug: string }>(`
+    WITH candidates AS (
+      SELECT name, COALESCE(NULLIF(slug,''),id) AS slug, similarity(normalized_name,$1) AS score
+        FROM public_entities
+        WHERE entity_type='company' AND normalized_name % $1 AND similarity(normalized_name,$1)>0.45
+      UNION ALL
+      SELECT legal_name, 'lei-'||lower(lei), similarity(legal_name,$1)
+        FROM lei_cache
+        WHERE entity_status='ACTIVE' AND legal_name % $1 AND similarity(legal_name,$1)>0.55
+    )
+    SELECT name,slug FROM candidates ORDER BY score DESC, name, slug LIMIT 5`,[words])
+  return rows
+}
+
 export async function searchEntities(query: string, entityType?: string): Promise<SearchResult[]> {
   // Query-time: strip legal suffixes only (keep generic words to preserve user intent)
   const normalized = normalizeEntityName(query, false).replace(/^imo\s*(\d{7})$/, '$1')

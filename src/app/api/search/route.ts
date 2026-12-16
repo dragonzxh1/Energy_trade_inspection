@@ -26,6 +26,10 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const raw = searchParams.get('q') ?? ''
   const rawQuery = inputHost(raw) ?? (looksLikeContact(raw) ? '' : raw)
+  if (looksLikeContact(raw)) {
+    return NextResponse.json<SearchResponse>({ results: [], query: rawQuery, total: 0 },
+      { headers: { 'Cache-Control':'private, no-store' } })
+  }
   const query = normalizeQueryForSearch(rawQuery)
   const entityType = searchParams.get('type') ?? undefined
 

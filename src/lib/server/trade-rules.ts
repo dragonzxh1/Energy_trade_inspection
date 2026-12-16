@@ -256,8 +256,8 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
       code: 'NO_REGISTRY_MATCH',
       severity: 'high',
       target: 'seller',
-      reason: `Seller "${input.sellerName}" could not be found in any company registry (local database, Singapore ACRA, UK Companies House, Swiss Zefix, or GLEIF LEI register).`,
-      evidence: ['Local Entity Database', 'Singapore ACRA', 'UK Companies House', 'Swiss Zefix', 'GLEIF LEI Registry'],
+      reason: `Seller "${input.sellerName}" has no matching registry profile in the available results. Confirm the registration with the issuing authority.`,
+      evidence: ['ETI company search'],
       dataSource: 'Company Registry',
       dataSourceSyncedAt: null,
     })
@@ -700,7 +700,7 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
   }
 
   // ── Rule 16: DOMAIN_SPOOFING_RISK ────────────────────────────────────────────
-  // A domain found closely resembles a legitimate company's
+  // The checked domain closely resembles a legitimate company's
   // official domain -- a classic impersonation technique (typosquatting, TLD swap).
   if (
     input.sellerDomainCheck?.flagged &&
@@ -711,7 +711,7 @@ export function runTradeRules(input: TradeRuleInput): TradeFlag[] {
       code: 'DOMAIN_SPOOFING_RISK',
       severity: input.sellerDomainCheck.severity === 'critical' ? 'critical' : 'high',
       target: 'seller',
-      reason: `Domain "${input.sellerDomainCheck.domain}" in the trade document closely resembles "${best.legitimateDomain}" (${best.legitimateCompany}) -- ${Math.round(best.similarityScore * 100)}% similarity. Confirm the contact independently.`,
+      reason: `Domain "${input.sellerDomainCheck.domain}" closely resembles "${best.legitimateDomain}" (${best.legitimateCompany}) -- ${Math.round(best.similarityScore * 100)}% similarity. Confirm the contact independently.`,
       evidence: input.sellerDomainCheck.evidence,
       dataSource: 'WHOIS / DNS Intelligence',
       dataSourceSyncedAt: null,
@@ -871,12 +871,12 @@ export const FLAG_EXPLANATIONS: Record<FlagCode, { title: string; description: s
   },
   DOMAIN_SPOOFING_RISK: {
     title: 'Domain Spoofing Risk',
-    description: 'A domain found in the trade document closely resembles the domain of a legitimate, known trading company. Typosquatting and TLD swapping are classic impersonation techniques used to divert payments or goods.',
+    description: 'The checked website resembles another recorded domain. Compare the full spelling and confirm the sender independently before relying on payment instructions.',
     sourceHint: 'WHOIS / DNS Intelligence',
   },
   DOMAIN_WHOIS_RISK: {
     title: 'Domain WHOIS Risk',
-    description: 'The seller\'s contact domain has suspicious registration signals: newly registered, very short registration period, hidden registrant, or no corporate registrant identity. Fraudulent intermediaries frequently use disposable or anonymous domains.',
+    description: 'The checked domain has registration signals worth reviewing, such as newly registered, very short registration period, hidden registrant, or no corporate registrant identity. Fraudulent intermediaries frequently use disposable or anonymous domains.',
     sourceHint: 'WHOIS / RDAP Registry',
   },
   RELATED_PARTY_RISK: {

@@ -12,7 +12,7 @@ import Header from '@/components/layout/Header'
 import SearchBox from '@/components/search/SearchBox'
 import SearchFiltersPanel from '@/components/search/SearchFiltersPanel'
 import type { SearchResult } from '@/lib/types'
-import { searchEntities, getBrowseEntities, searchSanctionsEntries, type BrowseRow, type SanctionHit, type BrowseResult } from '@/lib/server/repository'
+import { searchEntities, similarCompanyNamesForHost, getBrowseEntities, searchSanctionsEntries, type BrowseRow, type SanctionHit, type BrowseResult } from '@/lib/server/repository'
 import { checkDomain, type DomainCheckResult } from '@/lib/server/domain-check'
 
 interface PageProps {
@@ -143,6 +143,19 @@ function DomainCheckCard({ result }: { result: DomainCheckResult }) {
 }
 
 // ── Data fetchers ─────────────────────────────────────────────────────────────
+
+async function SimilarCompanyNames({ host }: { host: string }) {
+  const candidates = await similarCompanyNamesForHost(host).catch(() => null)
+  if (!candidates) return <p>Company name comparison unavailable. Check the registered name separately.</p>
+  if (!candidates.length) return null
+  return <details style={{marginTop:20, overflowWrap:'anywhere'}} data-company-names>
+    <summary style={{cursor:'pointer'}}>Similar company names ({candidates.length})</summary>
+    <p>These profiles have similar spelling. This does not establish website ownership or link anyone to a warning.</p>
+    <ul>{candidates.map(row=><li key={row.slug}>
+      <Link prefetch={false} href={'/company/'+encodeURIComponent(row.slug)}>{row.name} →</Link>
+    </li>)}</ul>
+  </details>
+}
 
 async function search(query: string, type?: string): Promise<SearchResult[]> {
   if (!query || query.length < 2) return []
@@ -402,6 +415,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
           <Suspense key={detectedDomain + String(email)} fallback={<p>Checking technical signals…</p>}>
             <TechnicalSignals domain={detectedDomain} email={email} />
           </Suspense>
+          {!email && <Suspense key={'names-'+detectedDomain} fallback={null}>
+            <SimilarCompanyNames host={detectedDomain} />
+          </Suspense>}
         </> : <>
           {industry && <NoticeEvidence result={publicResult(industry)} />}
           {domainMode && !raw ? <p>{email

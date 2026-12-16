@@ -1,6 +1,6 @@
 ﻿/**
  * GET  /api/watchlist/trades lists watched trade patterns for the current user.
- * POST /api/watchlist/trades saves or toggles off a trade pattern watch.
+ * POST /api/watchlist/trades saves a watch once. Only explicit removal can clear its history.
  *
  * Access: Starter+ plan users only (Professional plan required for entity watchlist,
  * but trade watches are available from Starter since they're tied to the trade check).
@@ -68,17 +68,14 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({})) as Record<string, unknown>
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  }
   const sellerName  = String(body.sellerName  ?? '').trim()
   const vesselName  = String(body.vesselName  ?? '').trim()
   const vesselImo   = body.vesselImo   ? String(body.vesselImo).trim()   : null
   const loadingPort = body.loadingPort ? String(body.loadingPort).trim() : null
   const tradeDate   = body.tradeDate   ? String(body.tradeDate).trim()   : null
-  const lastOverallRisk      = String(body.lastOverallRisk ?? 'low')
-  const lastFlagCount        = Number(body.lastFlagCount ?? 0)
-  const lastSellerSanctioned = Boolean(body.lastSellerSanctioned)
-  const lastVesselSanctioned = Boolean(body.lastVesselSanctioned)
-  const lastPscDetentions    = body.lastPscDetentions != null ? Number(body.lastPscDetentions) : null
-
   if (!sellerName || sellerName.length < 2) {
     return NextResponse.json({ error: 'sellerName is required.' }, { status: 400 })
   }
@@ -86,56 +83,53 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'vesselName is required.' }, { status: 400 })
   }
 
-  // Toggle: if already watching, remove it
-  const { rows: existing } = await db.query<{ id: string }>(
-    `SELECT id FROM watched_trades WHERE user_id = $1 AND seller_name = $2 AND vessel_name = $3`,
-    [session.user.id, sellerName, vesselName]
-  )
-
-  if (existing.length > 0) {
-    await db.query(
-      `DELETE FROM watched_trades WHERE id = $1`,
-      [existing[0].id]
-    )
-    return NextResponse.json({ watching: false })
-  }
-
   let attempt: TradeScreeningAttempt | null = null
-  if (typeof body.tradeSessionId === 'string') {
-    const { rows: [row] } = await db.query<{ result_json: TradeCheckResult }>(
-      `SELECT result_json FROM trade_sessions WHERE id = $1 AND user_id = $2`, [body.tradeSessionId, session.user.id],
-    )
-    const result = row?.result_json
-    if (result?.relatedPartyCheck?.status && result.input.seller === sellerName && result.input.vessel === vesselName && (result.vessel.imo ?? null) === vesselImo) {
-      const issues = [...(result.relatedPartyCheck.issues ?? [])]
-      if (result.sanctionDegraded && issues.length === 0) issues.push('Sanctions check incomplete.')
-      if (result.flags.some(f => f.code === 'FRAUD_CHECK_INCOMPLETE')) issues.push('Industry check incomplete.')
-      if (result.industry?.truncated) issues.push('Industry name matches truncated. Narrow the seller name.')
-      const industry = result.flags.filter(f => ['FRAUD_REVIEW', 'KNOWN_FRAUD_ALERT'].includes(f.code))
-      const retained = result.flags.filter(flag => !['SANCTION_EXPOSURE', 'SANCTION_NAME_MATCH', 'RELATED_PARTY_RISK',
-        'FRAUD_REVIEW', 'FRAUD_CHECK_INCOMPLETE', ...(result.input.sellerDomain ? ['KNOWN_FRAUD_ALERT'] : [])].includes(flag.code))
-      attempt = { industry: result.industry, sellerDomain: result.input.sellerDomain, nameMatchSources: industry.map(f => f.reason),
-        retainedAssessment: { verdict: deriveVerdict(retained), reasons: retained.filter(flag => ['critical', 'high'].includes(flag.severity)).map(flag => flag.reason) },
-        checkedAt: result.checkedAt, relatedPartyCheck: result.relatedPartyCheck, issues,
-        verdict: result.verdict, sanctionsSnapshot: result.sanctionsSnapshot }
+  let result: TradeCheckResult | undefined
+  if ('tradeSessionId' in body) {
+    if (typeof body.tradeSessionId !== 'string' || !/^[a-z0-9-]{1,100}$/i.test(body.tradeSessionId)) {
+      return NextResponse.json({ error: 'Invalid report reference.' }, { status:400 })
     }
+    const { rows:[row] } = await db.query<{result_json: TradeCheckResult}>(
+      'SELECT result_json FROM trade_sessions WHERE id::text = $1 AND user_id = $2', [body.tradeSessionId,session.user.id])
+    result = row?.result_json
+    if (!result) return NextResponse.json({ error:'Report not found.' }, { status:404 })
+    if (!result.relatedPartyCheck?.status || result.input?.seller !== sellerName ||
+        result.input?.vessel !== vesselName || (result.vessel?.imo ?? null) !== vesselImo) {
+      return NextResponse.json({ error:'Run the trade check again before monitoring this pair.' }, { status:400 })
+    }
+    const issues = [...(result.relatedPartyCheck.issues ?? [])]
+    if (result.sanctionDegraded && issues.length === 0) issues.push('Sanctions check incomplete.')
+    if (result.flags.some(f => f.code === 'FRAUD_CHECK_INCOMPLETE')) issues.push('Industry check incomplete.')
+    if (result.industry?.truncated) issues.push('Industry name matches truncated. Narrow the seller name.')
+    const industry = result.flags.filter(f => ['FRAUD_REVIEW', 'KNOWN_FRAUD_ALERT'].includes(f.code))
+    const { sellerDomain } = result.input
+    const retained = result.flags.filter(flag => !['SANCTION_EXPOSURE', 'SANCTION_NAME_MATCH', 'RELATED_PARTY_RISK',
+      'FRAUD_REVIEW', 'FRAUD_CHECK_INCOMPLETE', ...(sellerDomain ? ['KNOWN_FRAUD_ALERT'] : [])].includes(flag.code))
+    attempt = { industry: result.industry, sellerDomain, nameMatchSources: industry.map(f => f.reason),
+      retainedAssessment: { verdict: deriveVerdict(retained), reasons: retained.filter(flag => ['critical', 'high'].includes(flag.severity)).map(flag => flag.reason) },
+      checkedAt: result.checkedAt, relatedPartyCheck: result.relatedPartyCheck, issues,
+      verdict: result.verdict, sanctionsSnapshot: result.sanctionsSnapshot }
   }
   const complete = attempt && attempt.issues.length === 0 ? attempt : null
-  await db.query(
+  const saved = await db.query(
     `INSERT INTO watched_trades
        (user_id, seller_name, vessel_name, vessel_imo, loading_port, trade_date,
         last_overall_risk, last_flag_count, last_seller_sanctioned, last_vessel_sanctioned,
         last_psc_detentions, last_screening_attempt, last_complete_screening, last_checked_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+     ON CONFLICT (user_id, seller_name, vessel_name) DO NOTHING`,
     [
-      session.user.id, sellerName, vesselName, vesselImo, loadingPort, tradeDate,
-      lastOverallRisk, lastFlagCount, lastSellerSanctioned, lastVesselSanctioned,
-      lastPscDetentions,
+      session.user.id, sellerName, vesselName, vesselImo,
+      result ? result.input.loadingPort : loadingPort, result ? result.input.date : tradeDate,
+      result?.overallRisk ?? 'medium', result?.flags.length ?? 0, result?.seller.sanctionStatus === 'listed',
+      result?.vessel.sanctionStatus === 'listed', result?.vessel.psc?.detentions ?? null,
       attempt, complete, complete?.checkedAt ?? null,
     ]
   )
 
-  return NextResponse.json({ watching: true })
+  // The existing seller/vessel pair may monitor a different domain or IMO.
+  // Never replace its evidence or alerts implicitly when an old report is opened.
+  return NextResponse.json({ watching:true, existing:saved.rowCount===0 })
 }
 
 

@@ -17,7 +17,7 @@ export default function HeaderNav({ user, plan, loginReturn }: HeaderNavProps) {
     { href: '/pricing', label: 'Pricing' },
     ...(plan !== 'free' ? [{ href: '/screen', label: 'Screen' }] : []),
     ...(plan !== 'free' ? [{ href: '/trade', label: 'Trade' }] : []),
-    ...((plan === 'professional' || plan === 'enterprise') ? [{ href: '/watchlist', label: 'Watchlist' }] : []),
+    ...(plan !== 'free' ? [{ href: '/watchlist', label: 'Watchlist' }] : []),
   ]
 
   return (

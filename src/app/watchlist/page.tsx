@@ -471,7 +471,7 @@ export default async function WatchlistPage() {
                             overflow: 'hidden',
             }}>
               {/* Column headers */}
-              <div style={{
+              <div className="wl-trade-header" style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr 90px 100px 80px 70px',
                 padding: 'var(--space-3) var(--space-5)',
                 borderBottom: '1px solid var(--border-solid)',

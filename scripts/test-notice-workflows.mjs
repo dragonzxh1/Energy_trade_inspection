@@ -97,6 +97,7 @@ async function seed() {
     VALUES($1,'fuelscamalert','Fuel Scam Alert','https://www.fuelscamalert.com/scam-tank-farms-terminals/fiction-b.v.','Voltexquay','voltexquay')`,[fuelId])
   for(const [slug,type,name,meta] of [
     ['notice-seller','company',seller,{directors:[],beneficial_owners:[],website:'https://'+host+'/profile'}],
+    ['notice-similar','company','Published ETI',{}],
     ['notice-owner','company','Oceansquare',{directors:[{name:'Quasar Director',role:'Director'}],beneficial_owners:[{name:'Meridianquay'}],vessels:[{name:vessel,imo}]}],
     ['notice-vessel','vessel',vessel,{currentOperator:operator}],
     ['notice-terminal','terminal','Harbourtrio',{ownerCompanySlug:'notice-owner'}],
@@ -137,6 +138,31 @@ async function coverage() {
     assert.equal(failed.feeds.filter(f=>f.state==='failed').length,2)
     assert.match(await html(path+host),/Update failed, last records retained/)
   } finally { await sql('DELETE FROM fraud_sync_log WHERE id=$1',[err.id]) }
+  await sql('ALTER TABLE fraud_sync_log RENAME TO eti_fixture_coverage_unavailable')
+  try {
+    const partial=await check(host)
+    assert.equal(partial.status,'domain_match')
+    assert.ok(partial.incomplete)
+    for (const target of [path+host,'/blacklist/storage']) {
+      const text=load(await html(target))('main').text()
+      assert.match(text,/List updates unavailable/)
+      assert.match(text,/Meridianquay/)
+    }
+  } finally { await sql('ALTER TABLE eti_fixture_coverage_unavailable RENAME TO fraud_sync_log') }
+  const clean = load(await html('/search?q='+encodeURIComponent('https://www.'+host+':8443/terms?q=secret-case-32'),null,'guest'))
+  assert.ok(clean('main a[href="'+path+host+'"]').length)
+  assert.ok(clean('[data-company-names] a[href="/company/notice-similar"]').length)
+  assert.match(clean('[data-company-names]').text(),/does not establish website ownership/)
+  assert.equal(clean('[data-result] a[href="/company/notice-similar"]').length,0)
+  assert.ok(!clean('a').toArray().some(el=>String(clean(el).attr('href')).includes('secret-case-32')))
+  const bad = load(await html('/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'guest'))
+  assert.match(bad('main').text(),/Enter a valid domain/)
+  assert.ok(!bad('a').toArray().some(el=>String(bad(el).attr('href')).includes('secret-case-32')))
+  const response=await read('/api/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'guest')
+  assert.match(response.headers.get('cache-control'),/no-store/)
+  const blocked=await response.json()
+  assert.deepEqual(blocked.results,[])
+  assert.equal(blocked.query,'')
   await publicRecord(8,'Withdrawn Fiction',null)
   const archived=path+'notice/'+hash(noticeId(8))
   assert.match(await html(archived),/Withdrawn Fiction/)
@@ -225,7 +251,7 @@ async function profiles() {
 
 async function trades() {
   const input = {seller,vessel,imo,date:'2026-12-14',commodity:'Diesel',loadingPort:'SGSIN'}
-  for(const sellerDomain of ['bad@', 'acme..com','http://username:password@bad.invalid','https://localhost/test']) {
+  for(const sellerDomain of ['bad@', 'acme..com','http://username:password@bad.invalid','https://localhost/test','example.org:99999',[]]) {
     await read('/api/trade',{...input,sellerDomain},'enterprise',400)
   }
   await read('/api/trade',input,'free',403)
@@ -233,8 +259,24 @@ async function trades() {
   assert.equal(profile.profileHost,host)
   assert.equal(profile.input.sellerDomain,undefined)
   assert.equal(profile.industry.status,'clear')
+  const [{data_json: ais}] = await sql('SELECT data_json FROM ais_cache WHERE imo=$1',[imo])
+  try {
+    for (const bad of [{signalTimeKnown:false},{lastUpdate:'invalid'},{lastUpdate:'2099-01-01T00:00:00Z'}]) {
+      const changed = {...ais,position:{...ais.position,...bad}}
+      await sql('UPDATE ais_cache SET data_json=$2 WHERE imo=$1',[imo,changed])
+      const missing = await json('/api/trade',{...input,sellerDomain:'https://'+host+':443/ref?token=drop-me'})
+      assert.equal(missing.input.sellerDomain,host)
+      assert.equal(missing.vessel.hasRecentAis,false)
+      assert.equal(missing.vessel.lastAisUpdate,null)
+      assert.ok(missing.flags.some(f=>f.code==='NO_RECENT_ACTIVITY' && f.reason.includes('time is unknown')))
+      assert.doesNotMatch(JSON.stringify(missing),/drop-me|Private note 84CC/)
+    }
+  } finally { await sql('UPDATE ais_cache SET data_json=$2 WHERE imo=$1',[imo,ais]) }
   const report=await json('/api/trade',{...input,sellerDomain:'private-mailbox@WWW.PUBLISHED-ETI[.]INVALID'})
   assert.equal(report.profileHost,undefined)
+  assert.equal(report.vessel.hasRecentAis,true)
+  assert.ok(!report.flags.some(f=>f.code==='NO_RECENT_ACTIVITY'))
+  assert.doesNotMatch(JSON.stringify(report),/Private note 84CC/)
   assert.equal(report.input.sellerDomain,host)
   assert.equal(report.input.imo,imo)
   assert.equal(report.input.date,input.date)
@@ -264,8 +306,8 @@ async function documents() {
       res.writeHead(400,{'content-type':'application/json'})
       return res.end('{"error":{"message":"Simulated local extraction failure"}}')
     }
-    const output = trade ? (mode==='multiple'?{seller:operator,vessel,imo}:{}) :
-      {entities:mode==='multiple'?[{type:'company',name:operator},{type:'vessel',name:vessel,imo}]:[]}
+    const output = trade ? {seller:mode==='unmatched'?'Different Party':operator,vessel,imo} :
+      {entities:['multiple','unmatched'].includes(mode)?[{type:'company',name:operator},{type:'vessel',name:vessel,imo}]:[]}
     res.writeHead(200,{'content-type':'application/json'})
     res.end(JSON.stringify({choices:[{message:{role:'assistant',content:JSON.stringify(output)}}]}))
   })
@@ -292,6 +334,12 @@ async function documents() {
     mode='failed'
     const failed=await screen('broker@'+host)
     assert.equal(failed.domains.extraction,'failed')
+    assert.equal(single.tradeAssessment,null)
+    assert.equal(failed.tradeAssessment,null)
+    mode='unmatched'
+    const unmatched=await screen([operator,vessel,'aa@'+host,'bb@second-eti.invalid'].join(','))
+    assert.equal(unmatched.domains.total,2)
+    assert.equal(unmatched.tradeAssessment,null)
     assert.equal(failed.domains.checks[0].industry.status,'domain_match')
     mode='multiple'
     const extra = Array.from({length:20},(_,i)=>'agent@sample'+i+'.invalid')
@@ -304,7 +352,9 @@ async function documents() {
     const company=mixed.entities.find(e=>e.extracted.type==='company')
     assert.ok(company.industry.records.every(r=>r.basis==='name'))
     assert.equal(company.industry.status,'review')
-    assert.ok(!mixed.tradeAssessment?.flags.some(r=>r.code==='KNOWN_FRAUD_ALERT'))
+    assert.ok(mixed.tradeAssessment)
+    assert.doesNotMatch(JSON.stringify(mixed),/Private note 84CC|private-mailbox/)
+    assert.ok(!mixed.tradeAssessment.flags.some(r=>r.code==='KNOWN_FRAUD_ALERT'))
     await pdf('/api/screen/report?sessionId='+mixed.id,[/Checked 20 of 22/,/Skipped 2/,/Company name/,/Name lead/,/Conflicting records/],path+host)
     await sql("UPDATE screening_sessions SET result_json=result_json - 'domains' #- '{entities,0,industry}' WHERE id=$1",[mixed.id])
     await pdf('/api/screen/report?sessionId='+mixed.id,[/fixture\.xlsx/i])
@@ -319,7 +369,12 @@ async function monitoring() {
   assert.equal(trade.input.sellerDomain,monitored)
   assert.equal(trade.industry.status,'clear')
   assert.ok(!JSON.stringify(trade).includes('source=private'))
-  await json('/api/watchlist/trades',{sellerName:seller,vesselName:vessel,tradeSessionId:trade.id})
+  const save = {sellerName:seller,vesselName:vessel,tradeSessionId:trade.id}
+  await read('/api/watchlist/trades',{...save,sellerName:'Different owner'},'enterprise',400)
+  await read('/api/watchlist/trades',save,'starter',404)
+  await read('/api/watchlist/trades',{...save,tradeSessionId:randomUUID()},'enterprise',404)
+  const saves = await Promise.all([1,2].map(()=>json('/api/watchlist/trades',save)))
+  assert.deepEqual(saves.map(s=>s.existing).sort(),[false,true])
   const current = await mapped()
   assert.equal(current.last_complete_screening?.industry?.status,'clear')
   const alerts = async ()=>sql(`SELECT detail,alert_type FROM watched_trade_alerts WHERE watched_trade_id=$1 ORDER BY created_at,id`,[current.id])
@@ -330,6 +385,13 @@ async function monitoring() {
   assert.equal(newHit.last_screening_attempt.verdict,'block')
   assert.match(newHit.last_screening_attempt.industryChange.detail,/Exact reported/)
   const before=await alerts()
+  assert.equal((await json('/api/watchlist/trades',save)).existing,true)
+  const another=await json('/api/trade',{seller,vessel,sellerDomain:host})
+  assert.equal((await json('/api/watchlist/trades',{...save,tradeSessionId:another.id})).existing,true)
+  const unchanged=await mapped()
+  assert.equal(unchanged.id,current.id)
+  assert.equal(unchanged.last_screening_attempt.sellerDomain,monitored)
+  assert.deepEqual(await alerts(),before)
   await sql('UPDATE fraud_alerts SET synced_at=now() WHERE id=$1',[noticeId(20)])
   await refresh()
   assert.deepEqual(await alerts(),before)
@@ -363,12 +425,47 @@ async function monitoring() {
   assert.equal(cleared.last_screening_attempt.industryChange.previous.length,1)
   assert.match(cleared.last_screening_attempt.industryChange.detail,/no longer match/)
   assert.equal(await countChanges(),4)
-  await refresh()
+  const latestComplete = await refresh()
   assert.equal(await countChanges(),4)
   assert.match(await html(path+monitored),/No longer in the active list/)
   assert.match(await html('/watchlist'),/Previously matched records/)
   assert.deepEqual((await json('/api/trade/'+trade.id)).industry,trade.industry)
-  console.log('B10 · new, conflict, failed refresh, last complete retained, withdrawal, historical report unchanged and no duplicate alerts')
+  // Coverage failure with a positive observation is not a second new
+  // record when the feed recovers. A truncated page cannot prove a removal.
+  await publicRecord(22,'New Wharf',monitored)
+  const [outage]=await sql("INSERT INTO fraud_sync_log(source,status) VALUES ('fuelscamalert','error') RETURNING id")
+  try {
+    const during = await refresh()
+    assert.match(during.last_screening_attempt.industryChange.detail,/new matching/)
+    assert.deepEqual(during.last_complete_screening,latestComplete.last_complete_screening)
+  } finally { await sql('DELETE FROM fraud_sync_log WHERE id=$1',[outage.id]) }
+  const resumed = await refresh()
+  assert.match(resumed.last_screening_attempt.industryChange.detail,/restored/)
+  assert.doesNotMatch(resumed.last_screening_attempt.industryChange.detail,/new matching|Conflicting domain/)
+  await publicRecord(23,seller,'baseline-name.invalid')
+  const complete = await refresh()
+  await sql(`INSERT INTO fraud_alerts (id,source,source_name,source_url,company_name,normalized_name,list_type,suspicious_domain)
+    SELECT 'storagespoofing:blacklist:' || lpad(i::text,24,'0'),'storagespoofing','Storage Spoofing',$1,$2,lower($2),'blacklist','bulk-'||i||'.invalid'
+    FROM generate_series(1,103) i`,[storage,seller])
+  try {
+    const many = await refresh()
+    assert.ok(many.last_screening_attempt.industry.truncated)
+    assert.deepEqual(many.last_complete_screening,complete.last_complete_screening)
+    assert.doesNotMatch(many.last_screening_attempt.industryChange.detail,/no longer/)
+    assert.equal(many.last_screening_attempt.industryChange.previous.length,0)
+    const n = await countChanges()
+    await refresh()
+    assert.equal(await countChanges(),n)
+  } finally { await sql("DELETE FROM fraud_alerts WHERE suspicious_domain LIKE 'bulk-%.invalid'") }
+  const back = await refresh()
+  assert.doesNotMatch(back.last_screening_attempt.industryChange.detail,/new matching|no longer/)
+  const starter = load(await html('/watchlist',null,'starter'))
+  assert.match(starter('body').text(),/Trade watchlist/)
+  assert.ok(starter('a[href="/watchlist"]').length)
+  assert.doesNotMatch(starter('body').text(),/Add entities|Veriprobe Counterparty/)
+  await read('/api/watchlist/trades',null,'free',403)
+  await read('/api/watchlist/refresh',{},'starter',403)
+  console.log('B10 · concurrent and repeat saves, unchanged domain, conflict, failed refresh and recovery, last complete retained, withdrawal, truncation, historical snapshots, no duplicate alerts')
 }
 
 try {

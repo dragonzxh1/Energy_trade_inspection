@@ -685,12 +685,12 @@ function ResultBanner({ result }: { result: TradeCheckResult }) {
 
 // ── Save trade watch button ───────────────────────────────────────────────────
 
-type WatchState = 'idle' | 'saving' | 'watching' | 'error'
+type WatchState = 'idle' | 'saving' | 'watching' | 'existing' | 'error' | 'unavailable'
 
 function SaveTradeWatchButton({ result }: { result: TradeCheckResult }) {
   const [state, setState] = useState<WatchState>('idle')
 
-  const toggle = useCallback(async () => {
+  const save = useCallback(async () => {
     if (state === 'saving') return
     setState('saving')
     try {
@@ -703,40 +703,30 @@ function SaveTradeWatchButton({ result }: { result: TradeCheckResult }) {
           vesselImo:             result.vessel.imo,
           loadingPort:           result.input.loadingPort,
           tradeDate:             result.input.date,
-          lastOverallRisk:       result.overallRisk,
-          lastFlagCount:         result.flags.length,
-          lastSellerSanctioned:  result.seller.sanctionStatus === 'listed',
-          lastVesselSanctioned:  result.vessel.sanctionStatus === 'listed',
-          lastPscDetentions:     result.vessel.psc?.detentions ?? null,
           tradeSessionId:        result.id,
         }),
       })
       if (!res.ok) {
-        setState('error')
+        setState(res.status===400 || res.status===404 ? 'unavailable' : 'error')
         return
       }
-      const json = await res.json() as { watching: boolean }
-      setState(json.watching ? 'watching' : 'idle')
+      const json = await res.json() as { existing: boolean }
+      setState(json.existing ? 'existing' : 'watching')
     } catch {
       setState('error')
     }
   }, [state, result])
 
-  const label =
-    state === 'saving'   ? 'Saving...' :
-    state === 'watching' ? 'Watching' :
-    state === 'error'    ? 'Error - retry' :
-    'Watch trade'
-
+  if (!result.input.vessel) return <span>Add a vessel to monitor this trade.</span>
+  if (state === 'unavailable') return <span role="alert">Run this trade check again before saving.</span>
+  if (state === 'watching' || state === 'existing') return (
+    <Link href="/watchlist" style={secondaryBtnStyle}>
+      {state === 'existing' ? 'Pair already monitored. Check saved domain and IMO →' : 'Watching · View watchlist →'}
+    </Link>
+  )
   return (
-    <button
-      onClick={toggle}
-      style={state === 'watching'
-        ? { ...secondaryBtnStyle, color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' }
-        : secondaryBtnStyle
-      }
-    >
-      {label}
+    <button onClick={save} disabled={state === 'saving'} style={secondaryBtnStyle}>
+      {state === 'saving' ? 'Saving…' : state === 'error' ? 'Retry watch' : 'Watch trade'}
     </button>
   )
 }
@@ -774,7 +764,7 @@ function ResultsView({ result, onReset }: { result: TradeCheckResult; onReset: (
 
       {/* Actions */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', flexWrap: 'wrap' }}>
-        <SaveTradeWatchButton result={result} />
+        <SaveTradeWatchButton key={result.id} result={result} />
         <a
           href={`/api/trade/${result.id}/report`}
           download
