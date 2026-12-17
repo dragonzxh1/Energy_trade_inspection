@@ -1,5 +1,22 @@
 # ETI 的生成式搜索监测
 
+## 本地免费日报
+
+在 Windows 登录状态下，任务 `ETI-GEO-Free-Daily` 每天北京时间 09:10 运行，错过时由系统补跑。输出在 `reports/geo-free/latest.md`，按日期留存。落盘文件、授权确认和运行副本不进入 Git。当天完整的结果会跳过。关机、未登录、SSH 或网络不可用均可能造成缺测。
+
+| 数据 | 自动化范围 | 解释 |
+|---|---|---|
+| Tavily | 周四 28 题，其他日期 8 题，每题只搜一次 basic，最多返回 10 项 | 只反映搜索候选。31 天含 5 个周四时最多计划 348 次 |
+| Nginx | 只读 SSH 汇总前一个北京时间自然日的 GET，匹配公开网段 | 服务器共用日志没有 Host，无法确认每条均属于本站。UA 未验证的访问单列 |
+| 站长报告 | 自动汇总本地导出，只有运行环境存在有效的 ETI_GSC_READONLY_TOKEN 才额外查询 Google 生成式 AI 数据 | 网页会话不会转存为接口凭据。Bing 处理期及空表不计为零 |
+| 模型回答 | 每周四按下文建立人工网页抽样轮次，将输出保存为该轮 summary.json | 只统计有完整来源且审校通过的回答。日常任务不调用付费模型 |
+
+在 `reports/geo-free/webmasters/` 放置 Google 生成式 AI 或 Bing AI Performance 的页面明细，文件名分别为 `google-ai-YYYY-MM-DD_YYYY-MM-DD.csv` 和 `bing-ai-YYYY-MM-DD_YYYY-MM-DD.csv`。保留英文或中文表头。只加总该文件导出页，不合并重叠时间段。运行 `node scripts/geo-free-daily.mjs report` 可离线重建日报。
+
+任何新安装都先用 `node --use-env-proxy scripts/geo-tavily.mjs usage` 查主账号。仅在账号所有者确认按量付费已关闭后，执行一次 `node --use-env-proxy scripts/geo-tavily.mjs confirm-paygo-off` 绑定主密钥和题库指纹。接口未必返回按量开关，后续应始终保持关闭。免费计划信息不符、出现付费用量、预算不足、接口异常或请求结果不明时暂停搜索。每题先记录占位，每 5 题重新核对账户，用接口和本地估算的较高值限制月用量至 400 点，不使用备用密钥。不要删除月内记录或重试结果不明的请求。
+
+安装时在项目根目录运行 `./scripts/install-geo-free.ps1`，要求系统 Node 支持 --use-env-proxy、依赖已安装且当前用户可用 SSH 非交互读取生产日志。任务以普通用户权限运行，复制必要脚本和题库到 `reports/geo-free/runtime`，依赖本机项目的 node_modules 及 .env.local。切分支不会自动更新运行副本。可用 `Disable-ScheduledTask -TaskName ETI-GEO-Free-Daily` 暂停。离线测试用 `node scripts/test-geo-free.mjs`。
+
 本轮以 2026 年 12 月 16 日部署的 `0a117101` 为基线。先核对 [D01、D02、D03、D12](../../data/energy-evidence/discovery.json) 四组中英文题，分别询问 EN590 授权、名单区别、油库核查和交易联查。D02 保留原文作观察对照。D12 的交易联查页本轮也做了修改，不能用作未修改对照。新页面正式发布后再开始比较，保留发布时间、提交号、索引和抓取状态。
 
 ## 已有结果
