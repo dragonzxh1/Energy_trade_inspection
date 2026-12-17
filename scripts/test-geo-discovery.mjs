@@ -205,6 +205,8 @@ async function local() {
       for (const r of revisions) await decide(db,'publish',r.event,r.digest,'local-test','Isolated discovery fixture')
     })
     await checkDiscovery()
+    const translated = async () => (await page('/zh'+samplePath))('#case-examples').text().includes('掌握装船信息')
+    assert.ok(await translated())
     assert.equal((await page(samplePath))('#case-examples a[href="'+exampleLink+'"]').length,1)
     const clean=(await db.query('SELECT * FROM seo_content WHERE slug=$1',[seedSlug])).rows[0]
     const court='https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:GHAMS:2025:3803'
@@ -219,6 +221,7 @@ async function local() {
     ]) {
       await db.query('UPDATE seo_content SET '+change+' WHERE id=$1',[clean.id])
       await hidden()
+      assert.equal(await translated(),false)
       await db.query(`UPDATE seo_content SET faq=$2,verified_facts=$3,source_urls=$4,
         internal_only=false,review_status='published' WHERE id=$1`,
         [clean.id,JSON.stringify(clean.faq),JSON.stringify(clean.verified_facts),clean.source_urls])

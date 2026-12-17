@@ -1,0 +1,16 @@
+{
+  "title": "December 2026 storage warning snapshot",
+  "analysisBy": "ETI Verify",
+  "importedAt": "2026-12-13T04:45:00Z",
+  "study": "https://etiverify.com/guides/tank-storage-spoofing-2026-12#study-heading",
+  "studyZh": "https://etiverify.com/zh/guides/tank-storage-spoofing-2026-12#study-heading",
+  "sources": ["https://storagespoofing.nl/en/blacklist/", "https://storagespoofing.nl/en/whitelist/"],
+  "warningEntries": 1504,
+  "entriesWithHost": 1480,
+  "entriesWithoutHost": 24,
+  "uniqueWarningHosts": 1422,
+  "hostsAlsoInDirectory": 1,
+  "method": "Count active imported entries, excluding archived rows and replaced keys. Split multiple hosts. Lowercase, remove initial www. and paths, preserve other subdomains, deduplicate and intersect host sets.",
+  "limits": "The shared host had different paths. The original directory included page text and footer links, as corrected on 16 December. No operator count is inferred. This global snapshot counts entries and hosts, not companies or incidents. Import time is not an incident date. Live lists change.",
+  "scopeZh": "全球历史快照。按主机名去重，保留 www 以外的子域名。同一主机在两处的路径不同。原目录含网页说明和页脚链接，12 月 16 日已更正说明。不能由此推算企业数、鹿特丹案件数或当前风险。"
+}

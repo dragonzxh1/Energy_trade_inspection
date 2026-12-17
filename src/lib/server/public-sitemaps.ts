@@ -2,7 +2,7 @@ import { db } from './db'
 import { catalogPath, storageCases } from '@/lib/verification'
 import { publishedWhere } from './fraud-check'
 import { site } from '@/lib/public-site'
-import { guides, reviewed } from '@/lib/guides'
+import { guides, guideReviewDate } from '@/lib/guides'
 import { INTELLIGENCE_COMMODITIES, INTELLIGENCE_CONTENT_TYPES } from '@/lib/intelligence'
 
 const size = 10000
@@ -65,7 +65,7 @@ export async function sitemapPart(file: string) {
   if (file === 'pages.xml') {
     const pages: Entry[] = ['/', '/pricing', '/search'].map(path => ({ path }))
     for (const guide of ['/guides', ...guides.map(item => item.path)]) {
-      for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide, modified: reviewed, guide })
+      for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide, modified: guideReviewDate(guide), guide })
     }
     // An unavailable industry source must not remove unrelated sitemap pages.
     const { rows: examples } = await db.query<{host: string, updated: Date}>(`

@@ -28,7 +28,7 @@ export default function StorageStudy({ zh }: { zh: boolean }) {
       <a href={catalogPath('storage',zh)+'/'+warning}>{zh ? '查看 ETI 核验详情' : 'View ETI verification'} · {entry} →</a>
     </section>)}
     <p><a href={catalogPath('storage',zh)}>{zh ? '浏览全部仓储警示' : 'Browse all storage warnings'} →</a></p>
-    <h2>{zh ? '统计方法与限制' : 'Method and limitations'}</h2>
+    <h2 id="method">{zh ? '统计方法与限制' : 'Method and limitations'}</h2>
     <p>{zh ? '本版只统计 ETI 于 2026-12-13 04:45 UTC 导入的 Storage Spoofing 有效警示及目录。该时间是导入时间，原始事件日期未逐条提供。当前查询结果可能已有变化。' :
       'This edition counts active Storage Spoofing notices and directory records imported by ETI on 13 December 2026 at 04:45 UTC. This is the import time. Individual incident dates were not consistently available. Live results may change.'}</p>
     <p>{zh ? '一个来源条目含多个可疑域名时分别计入。提取主机名，转小写并移除开头的 www.，保留其他子域名，忽略网址路径。排除历史归档及换键记录。没有按城市筛选，不能由此推算鹿特丹案件数、涉诈企业数、损失或发生率。' :
@@ -38,6 +38,13 @@ export default function StorageStudy({ zh }: { zh: boolean }) {
       'Correction on 16 December 2026. The original directory totals included explanatory text and footer links. They should not be used as an operator count. The current directory excludes those items and preserves aliases and separate websites.'}
       {' '}<a href={catalogPath('directory',zh)}>{zh ? '查看当前运营商目录' : 'View the current operator directory'}</a>
     </p>
-    <small>{zh ? '2026-12-13 首次发布 · 2026-12-16 更新目录说明' : 'First published 13 December 2026 · Directory note updated 16 December 2026'}</small>
+    <h2 id="cite">{zh ? '如何引用本次统计' : 'How to cite this snapshot'}</h2>
+    <p>{zh ? 'ETI Verify，《2026 年 12 月仓储警示快照》，2026 年 12 月 13 日。原始警示和目录由 Storage Spoofing 发布，主机名去重及交叉比对由 ETI Verify 完成。' :
+      'ETI Verify, “December 2026 storage warning snapshot,” 13 December 2026. Storage Spoofing published the original warnings and directory. ETI Verify counted unique hosts and compared the two lists.'}</p>
+    <div className={styles.actions}>
+      <a href="/research/storage-warnings-2026-12-13.json" download>{zh ? '下载汇总数据与统计口径' : 'Download counts and method'} (JSON)</a>
+      <a href="#study-heading">{zh ? '统计快照永久链接' : 'Snapshot permalink'}</a>
+    </div>
+    <small>{zh ? '2026-12-13 首次发布 · 2026-12-16 更新目录说明 · 2026-12-17 补充引用信息' : 'Published 13 December 2026 · Directory correction 16 December · Citation details added 17 December'}</small>
   </section>
 }

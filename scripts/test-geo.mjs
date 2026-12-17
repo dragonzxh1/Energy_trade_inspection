@@ -142,6 +142,17 @@ try {
     assert.equal($('main h1').text(),JSON.parse($('main script[type="application/ld+json"]').text()).headline)
     assert.equal($('main ol li').length,3)
     assert.equal($('main form').length,1)
+    const schema = JSON.parse($('main script[type="application/ld+json"]').text())
+    const topic = path.replace(/^\/zh/,'')
+    const changed = ['/guides/fake-trading-company','/guides/fake-supplier','/guides/oil-trade-screening',
+      '/check/tank-storage-blacklist','/guides/tank-storage-spoofing-2026-12'].includes(topic)
+    if (changed) {
+      assert.match(schema.description,/ETI Verify/)
+      assert.equal($('meta[name=description]').attr('content'),schema.description)
+      assert.equal($('article > p').first().text(),schema.description)
+      assert.equal($('article time').first().attr('datetime'),schema.dateModified)
+      assert.equal($('article a[href="'+(topic.endsWith('oil-trade-screening')?'/trade':'#industry')+'"]').length,1)
+    }
     verifyEvidence($,path,routes)
     verifyNotice($,path)
     if (path.endsWith('/oil-trade-screening')) {
@@ -154,6 +165,17 @@ try {
       if (!path.endsWith('/fake-bill-of-lading')) assert.ok($('main a[href^="https://www.sgs.com/"]').length)
     }
     if (path.endsWith('/tank-storage-spoofing-2026-12')) {
+      assert.match(schema.description,/13 December 2026|2026 年 12 月 13 日/)
+      const file = $('a[download]').attr('href')
+      assert.equal(file,'/research/storage-warnings-2026-12-13.json')
+      const snapshot = JSON.parse(await get(file))
+      assert.equal(snapshot.entriesWithHost + snapshot.entriesWithoutHost, snapshot.warningEntries)
+      assert.equal(snapshot.hostsAlsoInDirectory,1)
+      assert.equal(snapshot.importedAt,'2026-12-13T04:45:00Z')
+      assert.equal(snapshot[path.startsWith('/zh/') ? 'studyZh':'study'],site+path+'#study-heading')
+      assert.ok(snapshot.sources.every(s => schema.citation.includes(s)))
+      assert.deepEqual([snapshot.warningEntries,snapshot.entriesWithHost,snapshot.uniqueWarningHosts],
+        $('dd').toArray().map(e=>Number($(e).text().replaceAll(',',''))))
       assert.deepEqual($('dd').toArray().map(e=>$(e).text()),['1,504','1,480','1,422'])
       for (const host of ['alpha-terminals.com','alpheusshippingbv.com']) {
         const href=(path.startsWith('/zh/') ? '/zh' : '')+'/blacklist/storage/'+host

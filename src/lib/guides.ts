@@ -42,6 +42,11 @@ export interface Guide {
   sources: (keyof typeof references)[]
 }
 export const reviewed = '2026-12-16'
+export const priorityGuides = new Set([
+  '/guides/fake-supplier', '/guides/fake-trading-company', '/check/tank-storage-blacklist',
+  '/guides/tank-storage-spoofing-2026-12', '/guides/oil-trade-screening',
+])
+export const guideReviewDate = (path: string) => priorityGuides.has(path) ? '2026-12-17' : reviewed
 export const guides: Guide[] = [
   {
     "path": "/guides/jet-a1-supplier-check",
@@ -78,7 +83,7 @@ export const guides: Guide[] = [
     ],
     "en": [
       "How to screen an oil seller, tanker and loading port together",
-      "Use the seller’s registered identity, the tanker’s IMO number and the actual loading location in one trade check. Follow up on missing evidence even if the other two checks return no matches.",
+      "ETI Verify’s paid trade check screens the seller, tanker and loading port in one report. Enter the registered seller name, tanker IMO number and loading port. Confirm the booking and cargo directly with the terminal.",
       "Resolve the seller and its representatives. Compare the contract name with registry details and check the authority of any agent or alternative payee.",
       "Search by the seven-digit IMO number after a rename. Compare the ship’s particulars and the notice date with the original list. A port state control (PSC) inspection or detention alone does not establish a sanctions listing.",
       "Confirm the loading port and the operator separately. Ask the terminal through an independent channel to verify the nomination, loading window and cargo reference.",
@@ -86,7 +91,7 @@ export const guides: Guide[] = [
     ],
     "zh": [
       "如何一起核查原油卖家、油轮和装货港？",
-      "在交易筛查中填入卖方法定身份、油轮 IMO 编号和实际装货地点。即使两项未命中，剩下的缺项仍要复核。",
+      "在 ETI Verify 的付费交易联查中输入卖方注册全名、油轮 IMO 编号和装货港，可在一份报告里查看三方风险。订舱和货物情况仍需向码头独立确认。",
       "先核对卖方与代理人的身份。比对合同名称和注册信息，核实代理与代收授权。",
       "油轮更名后按七位 IMO 编号查询，逐项对照船舶资料、正式名单原文和日期。港口国监督（PSC）检查或滞留本身不足以认定船舶受到制裁。",
       "分别核实装货港和实际运营商。通过独立渠道向码头确认船舶提名、装货窗口和货物编号。",
@@ -101,7 +106,7 @@ export const guides: Guide[] = [
     ],
     "en": [
       "Fake tank storage websites and upfront fees in oil deals",
-      "Before paying a tank extension fee, confirm the website, booking and payee separately. ETI found 1,422 distinct suspect hosts across 1,504 imported warnings, including one host also present in the operator directory.",
+      "ETI Verify found 1,422 distinct suspect hosts in 1,504 storage warning entries imported on 13 December 2026. One host also appeared in the operator directory under a different URL path. Check the full address before paying a tank extension fee.",
       "Compare the full sender domain with the original warning and directory. Check the complete URL if sources disagree.",
       "Call the terminal via a separately verified number. Ask it to confirm the tank reference, storage dates and fee.",
       "Confirm the beneficiary and authority to collect through the accounts department. Keep unresolved requests on hold.",
@@ -109,7 +114,7 @@ export const guides: Guide[] = [
     ],
     "zh": [
       "假油库网站识别与仓储预付款核验",
-      "支付延罐费前，分别核实域名、仓储订单和收款人。ETI 从 1,504 条仓储警示中提取了 1,422 个不同的可疑域名，其中 1 个也出现在运营商目录。",
+      "ETI Verify 在 2026 年 12 月 13 日导入的 1,504 条仓储警示中识别出 1,422 个不同的可疑主机名。其中 1 个也出现在运营商目录，两处网址的路径不同。支付延罐费前，请核对完整网址。",
       "将完整发件域名与警示和目录逐项比对。来源冲突时核对完整路径。",
       "通过独立核实的电话联系油库，确认储罐编号、存储日期和费用。",
       "向运营商财务部门核对收款人及代收授权。仍有疑点时暂停付款。",
@@ -134,42 +139,42 @@ export const guides: Guide[] = [
   {
     path: '/guides/fake-trading-company', sources: ['email', 'cargo', 'trade'],
     en: ['How do I spot a fake trading company selling EN590 diesel?',
-      'Before paying a diesel supplier or shipping to a buyer, verify three things independently. Does the business exist, does this person represent it, and can the other side deliver on this deal?',
+      'Check the seller’s trading name and email domain separately in ETI Verify’s industry notices. A match can reveal impersonation. Only the company that issued the mandate can confirm this agent’s authority for your EN590 order.',
       'Get the full legal name and registry extract. Compare incorporation dates with claimed years of trading.',
       'Call the main office using a number you found independently. Ask it to confirm the person, order number and payment instructions.',
       'Ask the warehouse or carrier to verify the cargo reference through its own channel. Pause if the only way to verify is to pay the broker.',
-      'A broker sends a genuine company certificate, then replaces the beneficiary on a revised invoice. Confirm the revision through the original switchboard before acting.'],
+      'The seller’s name has no match, but the sender’s domain matches a warning. Pause the transfer. Call the refinery through its published switchboard and ask who can sign and receive payment for this order.'],
     zh: ['EN590 柴油交易中如何识别假贸易公司？',
-      '给柴油供应商打款或给买家发货前，分别核实企业是否存在、联系人是否获授权，以及对方能否履行这笔交易。',
+      '在 ETI Verify 的行业警示中分别查询卖方英文名和发件邮箱域名，排查冒名线索。再请授权书签发方确认代理人是否有权签署这笔 EN590 订单。',
       '查公司全名和注册记录，核对成立日期与自称的经营年限。',
       '独立查找总机号码，确认经办人、订单编号和付款指令。',
       '通过仓库或承运人自己的渠道核对货物编号。如果中间人要求先付费才能核实，暂停交易。',
-      '中间人提供的营业执照真实，却在新版发票中换了收款人。通过原公司的总机核实变更。'],
+      '卖方名称未命中，发件域名却精确命中警示。先暂停转账，通过炼厂公开总机确认谁有权签约和收款。'],
   },
   {
     path: '/check/tank-storage-blacklist', sources: ['storage', 'directory', 'fuel'],
     en: ['Tank storage blacklist and fake oil terminal websites',
-      'Check the domain on the tank storage receipt against reported sites and the terminal directory. A real tank farm can be impersonated. Its name on a warning does not establish wrongdoing by the operator.',
+      'For a Rotterdam tank farm, enter the exact website domain in ETI Verify to compare Storage Spoofing warnings with the operator directory. A warning can name an impersonated operator. Confirm the booking directly with the terminal.',
       'Compare the domain after the @ sign with the operator’s independently published address, including the ending and all subdomains.',
       'Call the operator via its directory entry. Ask whether it issued that receipt number for that location, tank and date.',
       'Before paying a dip test or extension fee, ask terminal accounts to confirm the invoice, beneficiary and any authority to collect on its behalf.',
-      'The receipt names a real terminal but the sender uses a different domain. Contact the operator directly without following links in the receipt.'],
+      'The same host appears in a warning and a directory entry, but the paths differ. Keep the invoice on hold while the terminal checks the full URL and booking number.'],
     zh: ['油罐仓储黑名单怎么查？如何识别假码头网站？',
-      '把罐储收据上的域名与行业警示和运营商目录分别对照。真实油库可能被冒名，仅凭名称出现在警示中无法认定运营商有问题。',
+      '核查鹿特丹油库网站时，在 ETI Verify 输入完整域名，同时比对 Storage Spoofing 仓储警示和运营商目录。警示中提到的运营商可能是被冒名方，请另向码头确认订舱。',
       '对比邮箱 @ 后的完整域名与运营商独立公布的网址，逐字符核对后缀和子域名。',
       '通过运营商目录找到电话，核实收据编号、库区、储罐和日期。',
       '支付验罐或延罐费前，独立联系码头财务核对发票号、受益人和第三方代收授权。',
-      '收据写的是真实码头，发件人却使用另一个域名。直接联系运营商核实，避开收据内的链接。'],
+      '同一主机名同时出现在警示和目录中，两边网址的路径却不同。先暂停付款，请码头核对完整网址和预订编号。'],
   },
   {path: "/guides/fake-supplier",
     en: ["How to verify an EN590 diesel supplier before the first order",
-      "A registered company may have no connection to the person quoting you. Establish who issued the offer and who controls the goods.",
+      "Use ETI Verify to check the supplier’s name and sender domain against fuel and storage warnings. A clean search leaves two questions open. Who authorised the offer, and who controls this batch of diesel?",
       "Ask the supplier’s headquarters to confirm the quotation number, the salesperson and the delivery site.",
       "Request evidence for this lot. Cross-check stock location, grade and availability with the named custodian.",
       "Compare the beneficiary with the seller in the contract. Resolve third-party collection arrangements before a deposit.",
       "A supplier sends photos of tanks at a port. The terminal can confirm the facility exists but cannot confirm this seller’s allocation. Leave supply unverified."],
     zh: ["首次购买 EN590 柴油，如何核验供应商？",
-      "查到公司注册记录后，还要查清谁发了报价、谁实际控制货物。",
+      "先在 ETI Verify 分别查供应商英文名和发件域名是否命中燃料或仓储警示。即使都未命中，还要查清谁批准了这份报价、谁实际控制这批柴油。",
       "向供应商总部确认报价编号、销售人员和交付地点。",
       "索取本批次的货物依据，向保管方核对地点、等级和可用量。",
       "对照合同卖方和收款户名。如涉及第三方代收，先核实授权再考虑定金。",
