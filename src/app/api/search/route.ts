@@ -3,6 +3,8 @@ import { inputHost, looksLikeContact } from '@/lib/verification'
 import { pinyin } from 'pinyin-pro'
 import type { SearchResponse } from '@/lib/types'
 import { searchEntities } from '@/lib/server/repository'
+import { auth } from '@/auth'
+import { consumeQuota } from '@/lib/server/quota'
 
 export const runtime = 'nodejs'
 
@@ -23,6 +25,13 @@ function normalizeQueryForSearch(raw: string): string {
 }
 
 export async function GET(request: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { results: [], query: '', total: 0, error: 'Authentication required.' } as SearchResponse & { error: string },
+      { status: 401 }
+    )
+  }
   const { searchParams } = new URL(request.url)
   const raw = searchParams.get('q') ?? ''
   const rawQuery = inputHost(raw) ?? (looksLikeContact(raw) ? '' : raw)
@@ -40,6 +49,20 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, query)
+  if (quota.verificationRequired) {
+    return NextResponse.json<SearchResponse & { error: string }>(
+      { results: [], query: rawQuery, total: 0, error: 'Email verification required.' },
+      { status: 403 }
+    )
+  }
+  if (quota.blocked) {
+    return NextResponse.json<SearchResponse & { error: string }>(
+      { results: [], query: rawQuery, total: 0, error: 'Monthly query limit reached.' },
+      { status: 429 }
+    )
+  }
+
   try {
     const results = await searchEntities(query, entityType)
 
@@ -48,7 +71,7 @@ export async function GET(request: NextRequest) {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          'Cache-Control': 'private, no-store',
         },
       }
     )

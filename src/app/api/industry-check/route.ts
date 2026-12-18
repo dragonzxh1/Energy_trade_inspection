@@ -1,12 +1,15 @@
 import { bareHost } from '@/lib/verification'
 import { checkPublicNotices, publicResult } from '@/lib/server/fraud-check'
 import { normalizeEntityName } from '@/lib/server/normalize'
+import { auth } from '@/auth'
 
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } })
 }
 
 export async function POST(request: Request) {
+  const session = await auth()
+  if (!session?.user?.id) return reply({ status: 'signin', error: 'Authentication required.' }, 401)
   if (!request.headers.get('content-type')?.startsWith('application/json') ||
       Number(request.headers.get('content-length')) > 2048) return reply({ status: 'invalid' }, 400)
   const body = await request.json().catch(() => null)

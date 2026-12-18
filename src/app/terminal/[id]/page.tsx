@@ -1,7 +1,7 @@
 import { site } from '@/lib/public-site'
 ﻿import type { Metadata } from 'next'
 import { publicEntityForPage } from '@/lib/server/public-entity-page'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getScoreTier, buildTerminalJsonLd, buildTerminalNarrative } from '@/lib/utils'
 import SanctionBadge from '@/components/entity/SanctionBadge'
@@ -350,13 +350,14 @@ function QuotaExceededPage({ resetDate }: { resetDate: string }) {
 export default async function TerminalPage({ params }: PageProps) {
   const [{ id }, session] = await Promise.all([params, auth()])
 
-  // Quota enforcement for authenticated users
-  if (session?.user) {
-    const plan  = session.user.plan ?? 'free'
-    const quota = await consumeQuota(session.user.id, plan, id, id)
-    if (quota.verificationRequired) return <VerifyProfileEmail />
-    if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
+  // A lookup requires a signed-in account so that it counts against the monthly quota.
+  if (!session?.user) {
+    redirect('/sign-in?callbackUrl=' + encodeURIComponent('/terminal/' + encodeURIComponent(id)))
   }
+
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', id, id)
+  if (quota.verificationRequired) return <VerifyProfileEmail />
+  if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
 
   const terminal = await getTerminal(id)
 

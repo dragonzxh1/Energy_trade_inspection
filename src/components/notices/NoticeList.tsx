@@ -15,6 +15,7 @@ export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: 
   const [applied, setApplied] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [signIn, setSignIn] = useState(false)
   const { kind, filter, page, total, available, hosts, rows, limit } = data
   const storage = kind === 'storage', fuel = kind === 'fuel'
   const pages = Math.ceil(total / limit)
@@ -42,10 +43,12 @@ export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: 
     const term = host ?? value.trim()
     setQuery(term)
     setError('')
+    setSignIn(false)
     setBusy(true)
     try {
       const res = await fetch('/api/blacklist',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({kind,filter,value:term,page})})
+      if (res.status === 401) { setSignIn(true); return }
       if (!res.ok) throw new Error()
       setData(await res.json())
       setApplied(term)
@@ -70,6 +73,7 @@ export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: 
         onClick={()=>load(query,k,1)}>{filters[k]}</button>)}
     </div>}
     {error && <p role="alert" className={s.alert}>{error}</p>}
+    {signIn && <p role="alert" className={s.alert}><Link href="/sign-in">{t('Sign in to search notices','请先登录再查询警示')}</Link></p>}
     <div aria-busy={busy} hidden={!!error} onClickCapture={event=>{
       if (event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return
       const link = event.target.closest('a')

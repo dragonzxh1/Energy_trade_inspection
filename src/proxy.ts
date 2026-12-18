@@ -28,15 +28,15 @@ type RateLimit = { requests: number; windowMs: number }
  * Requests to these paths without a valid session receive 401.
  *
  * Excluded (public or special-auth):
- *   /api/search       — public entity search
- *   /api/entity/**    — public entity detail
  *   /api/flags        — anonymous risk flag submission
  *   /api/stripe/**    — Stripe webhook (signature-verified)
  *   /api/auth/**      — NextAuth callbacks (must remain public)
  *   /api/cron/**      — scheduled jobs (Bearer token auth)
  *   /api/admin/**     — admin route authentication, including server jobs
- *   /api/ais/**       — public vessel data
- *   /api/intelligence/domain/** — public domain data and optional plan checks
+ *   /api/intelligence/domain/** — paid plan check inside the route
+ *
+ * Query endpoints require a session so that every lookup counts against the
+ * signed-in account's monthly quota.
  */
 function isProtectedRoute(pathname: string): boolean {
   return (
@@ -47,7 +47,12 @@ function isProtectedRoute(pathname: string): boolean {
     pathname.startsWith('/api/intelligence/terminal/') ||
     pathname.startsWith('/api/watchlist') ||
     pathname === '/api/quota' ||
-    pathname.startsWith('/api/report/')
+    pathname.startsWith('/api/report/') ||
+    pathname === '/api/search' ||
+    pathname.startsWith('/api/entity/') ||
+    pathname.startsWith('/api/ais/') ||
+    pathname === '/api/industry-check' ||
+    pathname === '/api/blacklist'
   )
 }
 

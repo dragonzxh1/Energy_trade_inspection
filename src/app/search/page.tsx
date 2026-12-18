@@ -1,6 +1,9 @@
 ﻿import { Suspense } from 'react'
+import { redirect } from 'next/navigation'
 import { getSanctionsSnapshot } from '@/lib/server/sanctions-snapshot'
 import { auth } from '@/auth'
+import { consumeQuota } from '@/lib/server/quota'
+import VerifyProfileEmail from '@/components/entity/VerifyProfileEmail'
 import { checkPublicNotices, publicResult } from '@/lib/server/fraud-check'
 import { inputHost, displayHost, looksLikeContact } from '@/lib/verification'
 import { normalizeEntityName } from '@/lib/server/normalize'
@@ -362,6 +365,37 @@ function normalizeToSearchResult(row: BrowseRow): SearchResult {
   }
 }
 
+function SearchQuotaExceeded({ resetDate }: { resetDate: string }) {
+  const reset = new Date(resetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+  return (
+    <>
+      <Header />
+      <main style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-8) var(--space-4)' }}>
+        <div style={{ maxWidth: '420px', textAlign: 'center' }}>
+          <p style={{ fontSize: '32px', marginBottom: 'var(--space-5)' }}>!</p>
+          <h1 style={{ color: 'var(--text-primary)', fontSize: '18px', fontWeight: 600, marginBottom: 'var(--space-3)' }}>
+            Monthly query limit reached
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '22px', marginBottom: 'var(--space-6)' }}>
+            Your monthly query quota is used up. It resets on {reset}. Upgrade for more queries.
+          </p>
+          <Link
+            href="/pricing"
+            style={{
+              display: 'inline-block',
+              backgroundColor: 'var(--accent-primary)', color: 'var(--text-on-accent)',
+              padding: 'var(--space-3) var(--space-6)', borderRadius: '8px',
+              fontSize: '14px', fontWeight: 500, textDecoration: 'none',
+            }}
+          >
+            Upgrade plan
+          </Link>
+        </div>
+      </main>
+    </>
+  )
+}
+
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = await searchParams
   const raw = typeof params.q === 'string' ? params.q.trim() : ''
@@ -375,6 +409,22 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const domainMode = email || params.mode === 'domain'
   const invalidHost = !detectedDomain && !!raw && (domainMode || contact)
   const nameSearch = hasQuery && !detectedDomain && !invalidHost
+
+  // A query requires a signed-in account so that it counts against the monthly quota.
+  const session = await auth()
+  if (!session?.user) {
+    const backParams = new URLSearchParams()
+    if (raw) backParams.set('q', raw)
+    if (type) backParams.set('type', type)
+    if (domainMode) backParams.set('mode', email ? 'email' : 'domain')
+    redirect('/sign-in?callbackUrl=' + encodeURIComponent('/search' + (backParams.size ? '?' + backParams.toString() : '')))
+  }
+  if (hasQuery || domainMode) {
+    const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, query || undefined)
+    if (quota.verificationRequired) return <VerifyProfileEmail />
+    if (quota.blocked) return <SearchQuotaExceeded resetDate={quota.resetDate} />
+  }
+
   const [searchResults, browseResult, industry, sanctionHits] = await Promise.all([
     nameSearch ? search(query,type) : [],
     raw || domainMode ? { rows: [], total: 0 } as BrowseResult : getBrowseList(type),
