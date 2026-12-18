@@ -3,9 +3,10 @@
 .guide a { color: var(--accent-primary); text-underline-offset: 4px; }
 .guide a:hover { text-decoration: underline; }
 .grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(300px,1fr); align-items: start; gap: 5%; }
-.guide h1, .guide h2, .guide strong { font-family: inherit; color: var(--text-primary); }
+.guide h1, .guide h2, .guide h3, .guide strong { font-family: inherit; color: var(--text-primary); }
 .guide h1 { margin: 16px 0; font-size: clamp(32px,4vw,50px); line-height: 1.14; letter-spacing: -0.035em; }
 .guide h2 { font-size: 22px; margin: 32px 0 14px; }
+.guide h3 { font-size: 17px; margin: 22px 0 6px; line-height: 1.4; }
 .guide p { margin: 10px 0; }
 .guide small { color: var(--text-secondary); font-family: ui-monospace, monospace; font-size: 13px; }
 .lead { font-size: 18px; }

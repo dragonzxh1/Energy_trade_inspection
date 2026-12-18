@@ -9,12 +9,21 @@ interface CheckoutButtonProps {
   children: React.ReactNode
 }
 
+// When online checkout is not open, the button still has to lead somewhere a buyer
+// can act on. An inert control reads as a discontinued product, which is worse for
+// both a buyer and a retrieval engine than a clear request path.
 export default function CheckoutButton({ plan, available, highlighted, children }: CheckoutButtonProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleClick() {
-    if (loading || !available) return
+    if (loading) return
+    if (!available) {
+      window.location.assign('mailto:sales@energytradeinspection.com?subject=' +
+        encodeURIComponent(`ETI Verify — ${plan === 'starter' ? 'Starter' : 'Professional'} plan request`) +
+        '&body=' + encodeURIComponent(`I would like to start the ${plan === 'starter' ? 'Starter' : 'Professional'} plan.\n\nCompany:\nTrading volume:\n`))
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -45,18 +54,18 @@ export default function CheckoutButton({ plan, available, highlighted, children 
       <button
         type="button"
         onClick={handleClick}
-        disabled={!available || loading}
+        disabled={loading}
         style={{
           display: 'block', width: '100%', textAlign: 'center',
           padding: 'var(--space-3) var(--space-4)', borderRadius: '8px',
           fontSize: '14px', fontWeight: 500, fontFamily: 'inherit',
-          cursor: !available || loading ? 'not-allowed' : 'pointer',
-          backgroundColor: highlighted && available ? 'var(--accent-primary)' : 'transparent',
-          color: !available ? 'var(--text-secondary)' : highlighted ? '#fff' : 'var(--accent-primary)',
-          border: '1px solid ' + (available ? 'var(--accent-primary)' : 'var(--border-subtle)'),
+          cursor: loading ? 'wait' : 'pointer',
+          backgroundColor: highlighted ? 'var(--accent-primary)' : 'transparent',
+          color: highlighted ? '#fff' : 'var(--accent-primary)',
+          border: '1px solid var(--accent-primary)',
         }}
       >
-        {!available ? 'Checkout unavailable' : loading ? 'Opening checkout…' : children}
+        {loading ? 'Opening checkout…' : children}
       </button>
       {error && <p role="alert" style={{ fontSize: 13, lineHeight: 1.5 }}>{error}</p>}
     </>

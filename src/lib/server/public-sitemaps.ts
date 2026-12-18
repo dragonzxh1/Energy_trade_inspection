@@ -64,6 +64,10 @@ export async function sitemapIndex() {
 export async function sitemapPart(file: string) {
   if (file === 'pages.xml') {
     const pages: Entry[] = ['/', '/pricing', '/search'].map(path => ({ path }))
+    for (const path of ['/about', '/contact', '/terms', '/privacy']) {
+      pages.push({ path, modified: '2026-12-18', guide: path })
+      pages.push({ path: '/zh' + path, modified: '2026-12-18', guide: path })
+    }
     for (const guide of ['/guides', ...guides.map(item => item.path)]) {
       for (const prefix of ['', '/zh']) pages.push({ path: prefix + guide, modified: guideReviewDate(guide), guide })
     }

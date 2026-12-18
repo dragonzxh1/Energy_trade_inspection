@@ -3,11 +3,59 @@ import Link from 'next/link'
 import { billingConfig } from '@/lib/server/account'
 import Header from '@/components/layout/Header'
 import CheckoutButton from '@/components/pricing/CheckoutButton'
+import { site, jsonLd } from '@/lib/public-site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
   title: 'Pricing — Energy Trade Inspection',
   description: 'Free includes 5 sanction checks per month. Starter includes 100 queries per month and PDF export. Professional includes unlimited queries.',
+}
+
+// A buyer comparing screening tools, and a retrieval engine answering "what does it
+// cost", both need the plans and prices stated as data rather than as a table image.
+const PRICING_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Product',
+      '@id': site + '/pricing#product',
+      name: 'ETI Verify',
+      description: 'Counterparty and trade screening for energy traders. Screens companies, vessels and terminals against OFAC, EU FSF and UN sanctions lists, industry warnings and registry records.',
+      brand: { '@type': 'Brand', name: 'ETI Verify' },
+      category: 'Compliance software',
+      offers: [
+        { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: '5 sanction checks per month.' },
+        { '@type': 'Offer', name: 'Starter', price: '99', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: '100 queries per month, full profiles, PDF export.' },
+        { '@type': 'Offer', name: 'Professional', price: '299', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: 'Unlimited queries, AIS data, legal and enforcement records, port history, contract analysis.' },
+        { '@type': 'Offer', name: 'Enterprise', priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', valueAddedTaxIncluded: false }, url: site + '/contact', availability: 'https://schema.org/InStock', description: 'Full platform with API, bulk screening, active monitoring, SSO and private deployment.' },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What sanction lists do you screen against?',
+          acceptedAnswer: { '@type': 'Answer', text: 'All plans screen against OFAC (SDN + non-SDN), the EU Financial Sanctions Framework, and the UN consolidated lists, in a single query.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'How much does ETI Verify cost?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Free is $0 with 5 sanction checks per month. Starter is $99 per month with 100 queries. Professional is $299 per month with unlimited queries, AIS data, legal records and contract analysis. Enterprise is quoted on request.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'How does monthly billing work?',
+          acceptedAnswer: { '@type': 'Answer', text: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars, and an active subscription can be managed from your account.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I export results?',
+          acceptedAnswer: { '@type': 'Answer', text: 'PDF report export is included in Starter and above. Enterprise customers can access raw data via API for downstream integration.' },
+        },
+      ],
+    },
+  ],
 }
 
 const check = (
@@ -44,6 +92,7 @@ export default function PricingPage() {
   return (
     <>
       <Header />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(PRICING_SCHEMA) }} />
 
       <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-12) var(--space-4)' }}>
         {/* Hero */}
@@ -61,9 +110,9 @@ export default function PricingPage() {
             Start free. Upgrade as your screening volume grows. All plans include
             sanction screening across OFAC, EU FSF, and UN consolidated lists.
           </p>
-          {!config?.live && (
+          {config && !config.live && (
             <p role="status" style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: 'var(--space-4)' }}>
-              {config ? 'Sandbox checkout. Test cards only.' : 'Online checkout is currently unavailable. You can still use the free plan.'}
+              Sandbox checkout. Test cards only.
             </p>
           )}
         </div>
@@ -166,6 +215,10 @@ export default function PricingPage() {
               a: 'All plans screen against OFAC (SDN + non-SDN), EU Financial Sanctions Framework, and UN consolidated lists — in a single query.',
             },
             {
+              q: 'How much does ETI Verify cost?',
+              a: 'Free is $0 with 5 sanction checks per month. Starter is $99 per month with 100 queries and PDF export. Professional is $299 per month with unlimited queries, AIS data, legal records and contract analysis. Enterprise is quoted on request.',
+            },
+            {
               q: 'How does monthly billing work?',
               a: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars. Manage an active subscription from your account.',
             },
@@ -179,6 +232,19 @@ export default function PricingPage() {
               <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '20px' }}>{a}</p>
             </div>
           ))}
+        </div>
+
+        <div style={{
+          borderTop: '1px solid var(--border-subtle)',
+          paddingTop: 'var(--space-8)',
+          display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4) var(--space-6)',
+          fontSize: '13px', color: 'var(--text-secondary)',
+        }}>
+          <Link href="/about" style={{ color: 'var(--accent-primary)' }}>About ETI Verify</Link>
+          <Link href="/contact" style={{ color: 'var(--accent-primary)' }}>Contact</Link>
+          <Link href="/terms" style={{ color: 'var(--accent-primary)' }}>Terms of use</Link>
+          <Link href="/privacy" style={{ color: 'var(--accent-primary)' }}>Privacy</Link>
+          <Link href="/guides" style={{ color: 'var(--accent-primary)' }}>Verification guides</Link>
         </div>
       </div>
     </>

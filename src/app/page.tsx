@@ -919,6 +919,10 @@ export default function HomePage() {
                     ['/guides/how-we-verify', 'How we verify'],
                     ['/zh/guides', '中文能源贸易防骗指南'],
                     ['/case', 'Enforcement cases'],
+                    ['/about', 'About ETI Verify'],
+                    ['/contact', 'Contact'],
+                    ['/terms', 'Terms of use'],
+                    ['/privacy', 'Privacy'],
                   ].map(([href, label]) => (
                     <li key={href}><Link style={{ fontSize: '13px', color: 'var(--text-secondary)' }} href={href}>{label}</Link></li>
                   ))}

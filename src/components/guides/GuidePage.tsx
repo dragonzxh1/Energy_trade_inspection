@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Header from '@/components/layout/Header'
 import { guides, issuerNotices, references, guideReviewDate, priorityGuides } from '@/lib/guides'
+import { guideFaqs } from '@/lib/guide-faq'
 import { site, jsonLd } from '@/lib/public-site'
 import { evidenceChecks } from './evidence-checks'
 import EnergyChecks from './EnergyChecks'
@@ -60,15 +61,43 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
   const notice = issuerNotices[path]
   const sources: (keyof typeof references)[] = [...new Set(check ? [check.source, ...guide.sources] : guide.sources)]
   if (notice && !sources.includes(notice.source)) sources.push(notice.source)
+  // The page already states these answers in prose. Repeating them as a question list
+  // lets a retrieval engine lift the same claim without reading around the page.
+  const faq: { question: string; answer: string }[] = [
+    ...(guideFaqs[path]?.[lang] ?? []),
+    ...(check ? [{ question: check[lang][0], answer: check[lang][1] }] : []),
+  ]
+  const citations = [...new Set([
+    ...sources.map(key => references[key][1]),
+    ...examples.flatMap(example => example.sources.map(source => source.href)),
+  ])]
   const schema = {
-    '@context': 'https://schema.org', '@type': 'Article', headline: title, description: answer,
-    mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
-    author: { '@type': 'Organization', name: 'ETI Verify', url: site },
-    isPartOf: { '@type': 'CollectionPage', url: site + prefix + '/guides' },
-    citation: [...new Set([
-      ...sources.map(key => references[key][1]),
-      ...examples.flatMap(example => example.sources.map(source => source.href)),
-    ])],
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article', headline: title, description: answer,
+        mainEntityOfPage: site + prefix + path, dateModified: reviewed, inLanguage: zh ? 'zh-Hans' : 'en',
+        author: { '@type': 'Organization', name: 'ETI Verify', url: site },
+        isPartOf: { '@type': 'CollectionPage', url: site + prefix + '/guides' },
+        citation: citations,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faq.map(item => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: site + prefix + '/' },
+          { '@type': 'ListItem', position: 2, name: zh ? '能源贸易核验指南' : 'Oil trade guides', item: site + prefix + '/guides' },
+          { '@type': 'ListItem', position: 3, name: title, item: site + prefix + path },
+        ],
+      },
+    ],
   }
   return <>
     <Header />
@@ -125,6 +154,13 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
         ))}
       </section>}
       <EnergyChecks path={path} zh={zh} />
+      {faq.length > 0 && <section className={styles.evidence} id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">{zh ? '常见问题' : 'Frequently asked questions'}</h2>
+        {faq.map(item => <div key={item.question}>
+          <h3>{item.question}</h3>
+          <p>{item.answer}</p>
+        </div>)}
+      </section>}
       {path === '/guides/tank-storage-spoofing-2026-12' && <StorageStudy zh={zh} />}
       {path === '/check/tank-storage-blacklist' && <p><a href={prefix + '/guides/tank-storage-spoofing-2026-12'}>
         {zh ? '查看 1,422 个域名的统计方法与两个冒名案例' : 'See how we counted 1,422 hosts and verified two impersonation examples'} →
