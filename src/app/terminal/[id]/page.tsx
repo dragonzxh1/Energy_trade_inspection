@@ -355,13 +355,14 @@ export default async function TerminalPage({ params }: PageProps) {
     redirect('/sign-in?callbackUrl=' + encodeURIComponent('/terminal/' + encodeURIComponent(id)))
   }
 
-  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', id, id)
-  if (quota.verificationRequired) return <VerifyProfileEmail />
-  if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
-
   const terminal = await getTerminal(id)
 
   if (!terminal) notFound()
+
+  // Count the lookup only after the terminal exists, so a mistyped id costs nothing.
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', id, id)
+  if (quota.verificationRequired) return <VerifyProfileEmail />
+  if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
 
   const tier       = getScoreTier(terminal.authenticityScore)
   const appUrl     = site

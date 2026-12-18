@@ -1,6 +1,7 @@
 import { listNotices } from '@/lib/server/notice-catalog'
 import { inputHost } from '@/lib/verification'
 import { auth } from '@/auth'
+import { consumeQuota } from '@/lib/server/quota'
 
 const reply = (data: unknown, status = 200) => Response.json(data, {
   status, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' },
@@ -18,6 +19,9 @@ export async function POST(request: Request) {
     || value.length > 253 || value.includes('@') || (/[:/?#]/.test(value) && !inputHost(value))) {
     return reply({ error: 'invalid' }, 400)
   }
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, value.trim() || kind)
+  if (quota.verificationRequired) return reply({ error: 'Email verification required.' }, 403)
+  if (quota.blocked) return reply({ error: 'Monthly query limit reached.' }, 429)
   try {
     return reply(await listNotices(kind,filter,value.trim(),page))
   } catch {

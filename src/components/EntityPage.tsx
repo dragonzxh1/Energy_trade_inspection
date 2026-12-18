@@ -19,8 +19,8 @@ export default function EntityPage({ kind, zh = false, title, lead, body, extra 
   return (
     <>
       <Header />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(entitySchema(kind)) }} />
-      <main style={{
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(entitySchema(kind, zh)) }} />
+      <main lang={zh ? 'zh-Hans' : 'en'} style={{
         maxWidth: '820px', margin: '0 auto', padding: '96px var(--space-4) 80px',
         color: 'var(--text-secondary)', lineHeight: 1.75,
       }}>

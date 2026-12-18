@@ -20,20 +20,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   }
   const { id } = await params
 
-  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', id, id)
-  if (quota.verificationRequired) {
-    return NextResponse.json<ApiResponse<null>>(
-      { data: null, statusCode: 403, error: 'Email verification required.' },
-      { status: 403 }
-    )
-  }
-  if (quota.blocked) {
-    return NextResponse.json<ApiResponse<null>>(
-      { data: null, statusCode: 429, error: 'Monthly query limit reached.' },
-      { status: 429 }
-    )
-  }
-
   try {
     const entity = await getEntityByKey(id)
 
@@ -41,6 +27,21 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json<ApiResponse<null>>(
         { data: null, statusCode: 404, error: 'Entity not found' },
         { status: 404 }
+      )
+    }
+
+    // Count the lookup only after the entity exists, so a bad id costs nothing.
+    const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', id, id)
+    if (quota.verificationRequired) {
+      return NextResponse.json<ApiResponse<null>>(
+        { data: null, statusCode: 403, error: 'Email verification required.' },
+        { status: 403 }
+      )
+    }
+    if (quota.blocked) {
+      return NextResponse.json<ApiResponse<null>>(
+        { data: null, statusCode: 429, error: 'Monthly query limit reached.' },
+        { status: 429 }
       )
     }
 

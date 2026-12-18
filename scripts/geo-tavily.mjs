@@ -15,7 +15,7 @@ const ledger = root+'/tavily/'+month
 const dir = ledger+'/'+day
 const config = root+'/confirmed-free.json'
 const questions = await readFile(new URL('../data/energy-evidence/discovery.json',import.meta.url),'utf8')
-const key = parseEnv(await readFile('.env.local','utf8')).TAVILY_API_KEY?.trim()
+let key = ''
 
 async function request(body) {
   const res = await fetch('https://api.tavily.com/'+(body?'search':'usage'),{
@@ -33,6 +33,7 @@ function totals(snapshot) {
 }
 
 async function run(cmd) {
+  try { key = parseEnv(await readFile('.env.local','utf8')).TAVILY_API_KEY?.trim() ?? '' } catch { key = '' }
   if (!/^tvly-[a-zA-Z0-9_-]+$/.test(key)) throw Error('Missing primary key')
   if (!['confirm-paygo-off','pilot','daily','usage'].includes(cmd)) throw Error('Unknown command')
   await mkdir(dir,{recursive:true})

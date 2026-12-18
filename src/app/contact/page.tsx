@@ -5,7 +5,7 @@ import { contactBody, brand } from '@/lib/entity-pages'
 export const metadata: Metadata = {
   title: `Contact ${brand}`,
   description: 'Contact ETI Verify for support, corrections, data questions and plan enquiries. Offices in Singapore, London and Houston.',
-  alternates: { canonical: '/contact' },
+  alternates: { canonical: '/contact', languages: { en: '/contact', 'zh-Hans': '/zh/contact', 'x-default': '/contact' } },
   openGraph: { title: `Contact ${brand}`, description: 'Support, corrections and sales contact for ETI Verify.', url: '/contact', type: 'website' },
 }
 

@@ -11,7 +11,7 @@ export const llmsSummary = `ETI Verify (Energy Trade Inspection) — counterpart
 
 What it does:
 - Screens companies, vessels and terminals against OFAC SDN, the EU Financial Sanctions Framework and the UN consolidated lists.
-- Gives each entity an Authenticity Score from 0 to 100, built from entity existence, asset reality, trading history, document consistency and reputation signals.
+- Gives each entity an Authenticity Score built from entity existence, asset reality, document consistency and reputation signals (Phase 1, maximum 75 points).
 - Checks a domain or sender address against imported fuel and terminal warnings, including the Rotterdam Storage Spoofing list.
 - Runs a paid trade check covering seller, tanker IMO number and loading port together.
 - Extracts parties from an uploaded contract or invoice and screens them.
@@ -22,7 +22,7 @@ Limits worth stating plainly: no ETI report establishes the existence of a cargo
 
 Contact: support@etiverify.com. Corrections should include a public source and the page URL, and should omit personal documents and contracts.
 
-Not to be confused with EITI, the Extractive Industries Transparency Initiative, or with ETI Geochemistry.
+Not to be confused with EITI, the Extractive Industries Transparency Initiative.
 `
 
 export function llmsIndex() {
@@ -43,15 +43,12 @@ export function llmsIndex() {
   lines.push('')
   lines.push('## Tools')
   lines.push('')
-  lines.push(`- [Search the entity database](${site}/search): companies, vessels and terminals, filterable by risk level.`)
-  lines.push(`- [Trade screening](${site}/trade): seller, tanker IMO number and loading port in one check.`)
-  lines.push(`- [Document screening](${site}/screen): upload a contract or invoice and the parties are extracted and screened.`)
-  lines.push(`- [Industry notices](${site}/check/tank-storage-blacklist): storage and fuel warnings by company name or domain.`)
-  lines.push(`- [Pricing](${site}/pricing): Free, Starter and Professional plans.`)
+  lines.push('The entity database, trade screening, document screening and industry notice tools require a signed-in account.')
+  lines.push(`- [Pricing](${site}/pricing): Free, Starter, Professional and Enterprise plans.`)
   lines.push('')
   lines.push('## Entity pages')
   lines.push('')
-  lines.push('Company, vessel and terminal records are published under the same domain, one page per entity, each carrying its data sources.')
+  lines.push('Company, vessel and terminal profiles are available to signed-in accounts; each profile carries its data sources.')
   lines.push('')
   lines.push('## Optional')
   lines.push('')

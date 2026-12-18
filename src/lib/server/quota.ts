@@ -87,29 +87,51 @@ export async function consumeQuota(
     return { used: 0, limit: UNLIMITED_QUOTA, remaining: UNLIMITED_QUOTA, blocked: false, resetDate: end }
   }
 
-  // Upsert usage row
+  // Upsert usage row; a request at or above the limit leaves the counter unchanged.
   const { rows } = await db.query<{ query_count: number }>(
     `INSERT INTO user_query_usage (user_id, period_start, period_end, query_count, quota_limit)
      VALUES ($1, $2, $3, 1, $4)
      ON CONFLICT (user_id, period_start) DO UPDATE
        SET query_count = user_query_usage.query_count + 1,
            last_query_at = NOW()
+       WHERE user_query_usage.query_count < $4
      RETURNING query_count`,
     [userId, start, end, limit]
   )
 
-  const used = rows[0]?.query_count ?? 1
+  let used: number
+  let blocked: boolean
+  if (rows[0]) {
+    used = rows[0].query_count
+    blocked = false
+  } else {
+    // The guard kept the count unchanged: the limit was already reached.
+    const { rows: current } = await db.query<{ query_count: number }>(
+      `SELECT query_count FROM user_query_usage WHERE user_id = $1 AND period_start = $2`,
+      [userId, start]
+    )
+    used = current[0]?.query_count ?? limit
+    blocked = true
+  }
   // Update last_active_at on the users table (non-blocking — failure does not affect quota)
   await db.query(
     'UPDATE users SET last_active_at = NOW() WHERE id = $1',
     [userId]
   ).catch(() => {})
   const remaining = Math.max(0, limit - used)
-  const blocked = used > limit  // Over limit after increment
 
   await logQuery(userId, entityId, queryText, blocked ? 'blocked' : 'full')
 
   return { used, limit, remaining, blocked, resetDate: end }
+}
+
+/** True for an email/password account whose address has not been verified yet. */
+export async function verificationRequired(userId: string): Promise<boolean> {
+  const { rows } = await db.query<{ password_hash: string | null; emailVerified: Date | null }>(
+    `SELECT password_hash, "emailVerified" FROM users WHERE id = $1`,
+    [userId]
+  )
+  return Boolean(rows[0]?.password_hash && !rows[0]?.emailVerified)
 }
 
 async function logQuery(

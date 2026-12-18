@@ -8,10 +8,10 @@ export default async function Layout({ params, children }: {
   children: React.ReactNode
 }) {
   const [{ id }, session] = await Promise.all([params, auth()])
+  const entity = await publicEntityForPage(id)
+  if (entity?.type !== 'terminal') notFound()
   if (!session?.user) {
     redirect('/sign-in?callbackUrl=' + encodeURIComponent('/terminal/' + encodeURIComponent(id)))
   }
-  const entity = await publicEntityForPage(id)
-  if (entity?.type !== 'terminal') notFound()
   return children
 }

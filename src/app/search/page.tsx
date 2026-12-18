@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation'
 import { getSanctionsSnapshot } from '@/lib/server/sanctions-snapshot'
 import { auth } from '@/auth'
-import { consumeQuota } from '@/lib/server/quota'
+import { consumeQuota, verificationRequired } from '@/lib/server/quota'
 import VerifyProfileEmail from '@/components/entity/VerifyProfileEmail'
 import { checkPublicNotices, publicResult } from '@/lib/server/fraud-check'
 import { inputHost, displayHost, looksLikeContact } from '@/lib/verification'
@@ -19,7 +19,7 @@ import { searchEntities, similarCompanyNamesForHost, getBrowseEntities, searchSa
 import { checkDomain, type DomainCheckResult } from '@/lib/server/domain-check'
 
 interface PageProps {
-  searchParams: Promise<{ q?: string; type?: string; sort?: string; mode?: string }>
+  searchParams: Promise<{ q?: string; type?: string; sort?: string; mode?: string; f?: string }>
 }
 
 // Search results are dynamic, so ISR is disabled.
@@ -283,7 +283,7 @@ function NoResultsState({ query, type }: { query: string; type: string }) {
       {type && type !== 'all' && (
         <div style={{ marginTop: 'var(--space-4)' }}>
           <Link
-            href={`/search?q=${encodeURIComponent(query)}`}
+            href={`/search?q=${encodeURIComponent(query)}&f=1`}
             style={{ color: 'var(--accent-primary)', fontSize: '13px' }}
           >
             Search all entity types →
@@ -319,8 +319,8 @@ function TypeFilterTabs({ current, query }: { current: string; query: string }) 
       {(['all', 'company', 'vessel', 'terminal'] as TypeTab[]).map((t) => {
         const isActive = current === t || (t === 'all' && !current)
         const href = t === 'all'
-          ? `/search${qParam ? `?${qParam.slice(1)}` : ''}`
-          : `/search?type=${t}${qParam}`
+          ? `/search?f=1${qParam}`
+          : `/search?type=${t}&f=1${qParam}`
         return (
           <Link
             key={t}
@@ -419,10 +419,17 @@ export default async function SearchPage({ searchParams }: PageProps) {
     if (domainMode) backParams.set('mode', email ? 'email' : 'domain')
     redirect('/sign-in?callbackUrl=' + encodeURIComponent('/search' + (backParams.size ? '?' + backParams.toString() : '')))
   }
-  if (hasQuery || domainMode) {
-    const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, query || undefined)
-    if (quota.verificationRequired) return <VerifyProfileEmail />
-    if (quota.blocked) return <SearchQuotaExceeded resetDate={quota.resetDate} />
+  if (nameSearch || detectedDomain) {
+    // Switching the entity-type tab keeps the same query; it does not cost another lookup.
+    if (params.f !== '1') {
+      const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, query || undefined)
+      if (quota.verificationRequired) return <VerifyProfileEmail />
+      if (quota.blocked) return <SearchQuotaExceeded resetDate={quota.resetDate} />
+    } else if (await verificationRequired(session.user.id)) {
+      return <VerifyProfileEmail />
+    }
+  } else if (await verificationRequired(session.user.id)) {
+    return <VerifyProfileEmail />
   }
 
   const [searchResults, browseResult, industry, sanctionHits] = await Promise.all([

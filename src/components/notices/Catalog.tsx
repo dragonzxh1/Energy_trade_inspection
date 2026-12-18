@@ -1,7 +1,8 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import Link from 'next/link'
+import { auth } from '@/auth'
 import Header from '@/components/layout/Header'
 import { references } from '@/lib/guides'
 import { site } from '@/lib/public-site'
@@ -51,6 +52,10 @@ async function resolvePage(slug: string[], zh: boolean) {
 }
 
 export async function noticeMetadata(props: PageProps, zh: boolean): Promise<Metadata> {
+  const session = await auth()
+  if (!session?.user) {
+    return { title: titles.storage[zh ? 1 : 0], robots: { index: false, follow: false } }
+  }
   const {kind, detail, key, route} = await resolvePage((await props.params).slug,zh)
   const lang = zh ? 1 : 0
   const path = zh ? route.slice(3) : route
@@ -67,7 +72,12 @@ export async function noticeMetadata(props: PageProps, zh: boolean): Promise<Met
 
 export async function Catalog(props: PageProps & { zh: boolean }) {
   const { zh } = props
-  const { kind, detail, key, route } = await resolvePage((await props.params).slug,zh)
+  const slug = (await props.params).slug
+  const session = await auth()
+  if (!session?.user) {
+    redirect('/sign-in?callbackUrl=' + encodeURIComponent((zh ? '/zh' : '') + '/blacklist/' + slug.map(encodeURIComponent).join('/')))
+  }
+  const { kind, detail, key, route } = await resolvePage(slug,zh)
   const lang = zh ? 1 : 0
   const t = (en: string, cn: string) => zh ? cn : en
   const prefix = zh ? '/zh' : ''

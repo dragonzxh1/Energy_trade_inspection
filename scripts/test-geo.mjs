@@ -14,8 +14,11 @@ const fixtureHash = randomUUID().replaceAll('-','').slice(0,24)
 const fixtureIds = [`storagespoofing:blacklist:${fixtureHash}`, `storagespoofing:whitelist:${fixtureHash}`,
   `fuelscamalert:blacklist:${fixtureHash}`, `storagespoofing:whitelist:${fixtureHash}:real.invalid`]
 const site = 'https://etiverify.com'
+const token = randomUUID()
+const fixtureUser = 'eti-geo-fixture'
+const auth = { cookie: 'authjs.session-token=' + token }
 const get = async (path, status = 200) => {
-  const response = await fetch(new URL(path,base), {redirect:'manual'})
+  const response = await fetch(new URL(path,base), {redirect:'manual', headers: auth})
   assert.equal(response.status, status, path)
   return response.text()
 }
@@ -29,7 +32,7 @@ const locs = async path => {
 }
 const check = async value => {
   const response = await fetch(new URL('/api/industry-check', base), {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({value}),
+    method:'POST', headers:{'Content-Type':'application/json', ...auth}, body:JSON.stringify({value}),
   })
   assert.match(response.headers.get('cache-control'),/no-store/)
   const data = await response.json()
@@ -92,6 +95,10 @@ function verifyEvidence($, path, routes) {
 
 await db.connect()
 try {
+  await db.query(`INSERT INTO users(id,email,plan,"emailVerified") VALUES($1,'geo-fixture@eti.invalid','enterprise',now())
+    ON CONFLICT (id) DO UPDATE SET plan='enterprise',"emailVerified"=now()`,[fixtureUser])
+  await db.query('DELETE FROM sessions WHERE "userId"=$1',[fixtureUser])
+  await db.query(`INSERT INTO sessions("sessionToken","userId",expires) VALUES($1,$2,now()+interval '2 hours')`,[token,fixtureUser])
   await db.query(`INSERT INTO entities(id,entity_type,name,normalized_name,slug,country,jurisdiction_flag,
       sanction_status,authenticity_score,risk_level,score_breakdown_json,last_verified)
     SELECT $1::text||i,'company','Geo Test','geo test',$1::text||i,'sg','sg','not_listed',65,'medium','{}',now()
@@ -114,10 +121,8 @@ try {
   assert.doesNotMatch(real('meta[name=robots]').attr('content') ?? '', /noindex/)
   const index = await locs('/sitemap.xml')
   const pages = await locs('/sitemaps/pages.xml')
-  assert.ok(index.includes('/sitemaps/company-2.xml'))
-  const all = (await Promise.all(index.filter(p=>p.includes('/company-')).map(locs))).flat()
-  assert.equal(new Set(all.filter(p=>p.includes(key))).size,10001)
-  assert.ok(!all.some(p=>p.includes('demo-')))
+  // Company, vessel and terminal profiles now require a signed-in session.
+  assert.ok(!index.some(p=>/^\/sitemaps\/(company|vessel|terminal)-/.test(p)))
   const cases = await locs('/sitemaps/case-1.xml')
   assert.deepEqual(cases.filter(p=>p.includes(key)), ['/case/'+key+'1'])
   await get('/case/'+key+'2',404)
@@ -128,7 +133,7 @@ try {
   assert.doesNotMatch(article('body').text(),/Civil Penalty/)
   assert.equal(JSON.parse(article('script[type="application/ld+json"]').first().text())['@type'],'Article')
   await get('/sitemaps/unknown-1.xml',404)
-  console.log('Passed: 10,001 company URLs, public case, private and draft exclusion, unknown section')
+  console.log('Passed: sitemap excludes gated entity profiles, public case, private and draft exclusion, unknown section')
   const routes = pages.filter(p=>/^\/(zh\/)?(guides|check)\//.test(p))
   assert.equal(routes.length,28)
   assert.equal(new Set(routes).size,28)
@@ -219,5 +224,7 @@ try {
   await db.query('DELETE FROM entities WHERE id LIKE $1',[key+'%'])
   await db.query('DELETE FROM seo_content WHERE slug LIKE $1',[key+'%'])
   await db.query('DELETE FROM fraud_alerts WHERE id IN ($1,$2,$3,$4)',fixtureIds)
+  await db.query('DELETE FROM sessions WHERE "sessionToken"=$1',[token]).catch(()=>{})
+  await db.query('DELETE FROM users WHERE id=$1',[fixtureUser]).catch(()=>{})
   await db.end()
 }

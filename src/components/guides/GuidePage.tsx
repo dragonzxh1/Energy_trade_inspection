@@ -63,10 +63,11 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
   if (notice && !sources.includes(notice.source)) sources.push(notice.source)
   // The page already states these answers in prose. Repeating them as a question list
   // lets a retrieval engine lift the same claim without reading around the page.
+  // The evidence check comes first; a guide FAQ that repeats its question is dropped.
   const faq: { question: string; answer: string }[] = [
-    ...(guideFaqs[path]?.[lang] ?? []),
     ...(check ? [{ question: check[lang][0], answer: check[lang][1] }] : []),
-  ]
+    ...(guideFaqs[path]?.[lang] ?? []),
+  ].filter((item, index, all) => all.findIndex(other => other.question === item.question) === index)
   const citations = [...new Set([
     ...sources.map(key => references[key][1]),
     ...examples.flatMap(example => example.sources.map(source => source.href)),
@@ -92,7 +93,7 @@ export async function GuidePage({ path, zh }: { path: string, zh: boolean }) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: site + prefix + '/' },
+          { '@type': 'ListItem', position: 1, name: zh ? '首页' : 'Home', item: site + '/' },
           { '@type': 'ListItem', position: 2, name: zh ? '能源贸易核验指南' : 'Oil trade guides', item: site + prefix + '/guides' },
           { '@type': 'ListItem', position: 3, name: title, item: site + prefix + path },
         ],

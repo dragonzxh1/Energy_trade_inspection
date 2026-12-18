@@ -13,6 +13,27 @@ export const metadata: Metadata = {
 
 // A buyer comparing screening tools, and a retrieval engine answering "what does it
 // cost", both need the plans and prices stated as data rather than as a table image.
+// One question list feeds both the visible FAQ and the FAQPage schema so they cannot
+// drift apart.
+const PRICING_FAQ = [
+  {
+    q: 'What sanction lists do you screen against?',
+    a: 'All plans screen against OFAC (SDN + non-SDN), EU Financial Sanctions Framework, and UN consolidated lists — in a single query.',
+  },
+  {
+    q: 'How much does ETI Verify cost?',
+    a: 'Free is $0 with 5 sanction checks per month. Starter is $99 per month with 100 queries and PDF export. Professional is $299 per month with unlimited queries, AIS data, legal records and contract analysis. Enterprise is quoted on request.',
+  },
+  {
+    q: 'How does monthly billing work?',
+    a: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars. Manage an active subscription from your account.',
+  },
+  {
+    q: 'Can I export results?',
+    a: 'PDF report export is included in Starter and above. API access is included in Professional and Enterprise.',
+  },
+]
+
 const PRICING_SCHEMA = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -27,33 +48,15 @@ const PRICING_SCHEMA = {
         { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: '5 sanction checks per month.' },
         { '@type': 'Offer', name: 'Starter', price: '99', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: '100 queries per month, full profiles, PDF export.' },
         { '@type': 'Offer', name: 'Professional', price: '299', priceCurrency: 'USD', url: site + '/pricing', availability: 'https://schema.org/InStock', description: 'Unlimited queries, AIS data, legal and enforcement records, port history, contract analysis.' },
-        { '@type': 'Offer', name: 'Enterprise', priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', valueAddedTaxIncluded: false }, url: site + '/contact', availability: 'https://schema.org/InStock', description: 'Full platform with API, bulk screening, active monitoring, SSO and private deployment.' },
       ],
     },
     {
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What sanction lists do you screen against?',
-          acceptedAnswer: { '@type': 'Answer', text: 'All plans screen against OFAC (SDN + non-SDN), the EU Financial Sanctions Framework, and the UN consolidated lists, in a single query.' },
-        },
-        {
-          '@type': 'Question',
-          name: 'How much does ETI Verify cost?',
-          acceptedAnswer: { '@type': 'Answer', text: 'Free is $0 with 5 sanction checks per month. Starter is $99 per month with 100 queries. Professional is $299 per month with unlimited queries, AIS data, legal records and contract analysis. Enterprise is quoted on request.' },
-        },
-        {
-          '@type': 'Question',
-          name: 'How does monthly billing work?',
-          acceptedAnswer: { '@type': 'Answer', text: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars, and an active subscription can be managed from your account.' },
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I export results?',
-          acceptedAnswer: { '@type': 'Answer', text: 'PDF report export is included in Starter and above. Enterprise customers can access raw data via API for downstream integration.' },
-        },
-      ],
+      mainEntity: PRICING_FAQ.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
     },
   ],
 }
@@ -209,24 +212,7 @@ export default function PricingPage() {
             gap: 'var(--space-8)',
           }}
         >
-          {[
-            {
-              q: 'What sanction lists do you screen against?',
-              a: 'All plans screen against OFAC (SDN + non-SDN), EU Financial Sanctions Framework, and UN consolidated lists — in a single query.',
-            },
-            {
-              q: 'How much does ETI Verify cost?',
-              a: 'Free is $0 with 5 sanction checks per month. Starter is $99 per month with 100 queries and PDF export. Professional is $299 per month with unlimited queries, AIS data, legal records and contract analysis. Enterprise is quoted on request.',
-            },
-            {
-              q: 'How does monthly billing work?',
-              a: 'The Free plan requires no card. Starter and Professional are monthly subscriptions in US dollars. Manage an active subscription from your account.',
-            },
-            {
-              q: 'Can I export results?',
-              a: 'PDF report export is included in Starter and above. Enterprise customers can access raw data via API for downstream integration.',
-            },
-          ].map(({ q, a }) => (
+          {PRICING_FAQ.map(({ q, a }) => (
             <div key={q}>
               <p style={{ color: 'var(--text-primary)', fontSize: '14px', fontWeight: 500, marginBottom: 'var(--space-2)' }}>{q}</p>
               <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '20px' }}>{a}</p>

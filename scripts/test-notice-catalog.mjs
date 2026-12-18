@@ -1,6 +1,6 @@
 // Run against the imported local geo database only. This test makes no writes.
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { load } from 'cheerio'
 import pg from 'pg'
 
@@ -18,9 +18,13 @@ const examples = ['alpha-terminals.com','alpheusshippingbv.com']
 const byHost = {storage: 'suspicious_domain', directory: 'official_url', fuel: null}
 const started = Date.now()
 
+const token = randomUUID()
+const fixtureUser = 'eti-catalog-fixture'
+const auth = { cookie: 'authjs.session-token=' + token }
 async function http(path,body,status=200) {
   const res = await fetch(new URL(path,base), {redirect:'manual',signal:AbortSignal.timeout(45000),
-    ...(body && {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})})
+    headers:{...auth, ...(body && {'Content-Type':'application/json'})},
+    ...(body && {method:'POST',body:JSON.stringify(body)})})
   if (res.status === 429) {
     const retry = Number(res.headers.get('retry-after'))
     assert.ok(retry>0 && retry<=60)
@@ -58,11 +62,16 @@ function verifyPage(html,path,index=true) {
 
 try {
   await db.connect()
+  await db.query(`INSERT INTO users(id,email,plan,"emailVerified") VALUES($1,'catalog-fixture@eti.invalid','enterprise',now())
+    ON CONFLICT (id) DO UPDATE SET plan='enterprise',"emailVerified"=now()`,[fixtureUser])
+  await db.query('DELETE FROM sessions WHERE "userId"=$1',[fixtureUser])
+  await db.query(`INSERT INTO sessions("sessionToken","userId",expires) VALUES($1,$2,now()+interval '2 hours')`,[token,fixtureUser])
   await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
   const map = load(await http('/sitemaps/pages.xml'),{xml:true})
   const indexed = map('loc').toArray().map(n=>map(n).text()).filter(v=>v.includes('/blacklist/')).sort()
   const publicPaths = [...Object.values(paths), ...examples.map(host=>storage+'/'+host)]
-  assert.deepEqual(indexed,publicPaths.flatMap(p=>[site+p,site+'/zh'+p]).sort())
+  // The industry-notice catalogs require a signed-in session, so their URLs left the public sitemap.
+  assert.deepEqual(indexed,[])
   for (const prefix of ['','/zh']) {
     for (const path of publicPaths) {
       const $ = verifyPage(await http(prefix+path),prefix+path)
@@ -158,5 +167,8 @@ try {
   console.log('A01/C01 · article examples agree across list, form and search, directories, exact subdomains, email rejection, unknown routes')
   console.log('Catalog checks passed in',Date.now()-started,'ms')
 } finally {
+  await db.query('ROLLBACK').catch(()=>{})
+  await db.query('DELETE FROM sessions WHERE "sessionToken"=$1',[token]).catch(()=>{})
+  await db.query('DELETE FROM users WHERE id=$1',[fixtureUser]).catch(()=>{})
   await db.end()
 }

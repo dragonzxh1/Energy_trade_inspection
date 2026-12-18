@@ -23,10 +23,12 @@
 |---|---|---|---|
 | [SDN](https://data.opensanctions.org/artifacts/us_ofac_sdn/20261210201005-bnr/index.json) | 20581–20616 | 3 | 5% / 1% |
 | [Consolidated](https://data.opensanctions.org/artifacts/us_ofac_cons/20261210203505-epn/index.json) | 716 | 1 | 5% / 1% |
-| [EU FSF](https://data.opensanctions.org/artifacts/eu_fsf/20261210205705-eel/index.json) | 6333–6339 | 152（约 2.4%） | 5% / 5% |
+| [EU FSF](https://data.opensanctions.org/artifacts/eu_fsf/20261210205705-eel/index.json) | 6333–6339 | 152（约 2.4%） | 30% / 5% |
 | [UN](https://data.opensanctions.org/artifacts/un_sc_sanctions/20261210200105-cpq/index.json) | 1002 | 2 | 5% / 1% |
 
 来源数量变化、来源移出分别保留 5 条和 2 条的小样本容差。仍校验候选与聚合清单总数（1% 或 2 条容差）、各来源覆盖（至少独立索引目标数的 80%）及整表拟删除比例（5% 或 2 条容差）。80% 为合并去重与独立导出时间差预留的覆盖下限，现有五版本统计不足以量化长期误拒率。首次升级从正式表读实际成员和数量。空库首装仍须通过全部来源和阳性对照检查。
+
+2026-12-18 复核：EU FSF 的 `20261216185840-knx` 版一次新增 Council Implementing Regulation (EU) 2026/2281（2026-10-12）的 1,569 条（826 企业、743 个人），使该来源计数从 6,332 增至 7,881（+24.5%），超过当时的 5% 上限而被拒绝。核对 OJ L 2026/02281 与本条引用后，把 EU FSF 的单批数量变化上限调到 30%，移出上限保持 5%。
 
 每个来源还分别统计可筛查成员数和上批可筛查成员的退出量。成员需要归属于该来源，名称和制裁内容都包含非空白字符，主体类型在交易查询支持范围内。条目仍在原来源但制裁内容清空、或类型变为不可查，也计入退出。按 ID 和来源对比能够检测到新增命中掩盖旧成员失效的情况。首次升级从正式表获取基线，拒绝后保留上次有效数据，后续接受日志储存 `screenableCount` 和 `screenableRemoved`。
 

@@ -40,9 +40,14 @@ const code=await readFile(new URL('geo-crawler-log.py',import.meta.url),'utf8')
 const cfg=JSON.stringify({start,end,ranges})
 // Supply CIDRs as data, never executable source. The remote process does not persist anything.
 const input='import io, sys, base64\nsys.stdin=io.StringIO(base64.b64decode("'+Buffer.from(cfg).toString('base64')+'").decode())\n'+code
+// The production SSH target can be overridden with ETI_GEO_LOG_HOST.
+const logHost=process.env.ETI_GEO_LOG_HOST||'ubuntu@43.157.213.212'
 const result=spawnSync('ssh',['-o','BatchMode=yes','-o','ConnectTimeout=12','-o','StrictHostKeyChecking=yes',
-  'ubuntu@43.157.213.212','python3 -B -'],{input,encoding:'utf8',windowsHide:true,timeout:90000})
-if(result.status!==0)throw Error('ETI log read failed, no zero inferred')
+  logHost,'python3 -B -'],{input,encoding:'utf8',windowsHide:true,timeout:90000})
+if(result.status!==0){
+  const why=result.error?.code ?? ('status '+result.status+(result.signal?' '+result.signal:''))
+  throw Error('ETI log read failed, no zero inferred ('+why+')')
+}
 const stats=JSON.parse(result.stdout)
 if (Date.parse(stats.start)!==Date.parse(start) || Date.parse(stats.endExclusive)!==Date.parse(end)) throw Error('Unexpected log window')
 const complete=Date.parse(stats.firstLog)<=Date.parse(start)&&Date.parse(stats.lastLog)>=Date.parse(end)

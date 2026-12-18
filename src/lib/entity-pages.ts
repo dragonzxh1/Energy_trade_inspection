@@ -20,8 +20,8 @@ export const aboutBody = {
     'The service was built around a single problem. In physical oil trades, the counterparty is usually known only by a trading name and an email domain, and a scam can copy either one. A screening tool is only worth the price of a call if it separates a name match from an identity match, and if it tells you which source each conclusion came from.',
     'What ETI Verify checks',
     'Sanctions screening covers OFAC SDN including non-SDN entries, the EU Financial Sanctions Framework and the UN consolidated lists, in a single query.',
-    'The Authenticity Score is a 0 to 100 composite built from entity existence, asset reality, trading history, document consistency and community reputation signals.',
-    'The industry notice check compares a company name or a domain against imported fuel and terminal warnings, including the Rotterdam storage spoofing list published by the port authorities.',
+    'The Authenticity Score is a composite built from entity existence, asset reality, document consistency and community reputation signals. In Phase 1 it sums to a maximum of 75 points; a trading-history component is planned but not yet scored.',
+    'The industry notice check compares a company name or a domain against imported fuel and terminal warnings, including the Rotterdam Storage Spoofing list.',
     'Trade screening covers the seller, the tanker IMO number and the loading port together, and follows a renamed vessel by its IMO number.',
     'Document screening extracts the parties from an uploaded contract or invoice and screens each of them.',
     'How it is built',
@@ -36,8 +36,8 @@ export const aboutBody = {
     '这个产品围绕一个具体问题建成。在实物石油交易中，交易对手通常只有一个商号和一个邮箱域名，骗局可以照抄其中任何一个。只有当筛查工具能把「名称命中」与「主体确认」区分开、并说明每条结论来自哪份资料时，它才值一次电话的价钱。',
     'ETI Verify 核查什么',
     '制裁筛查在一次查询中覆盖 OFAC SDN（含非 SDN 名单）、欧盟金融制裁框架（FSF）和联合国综合名单。',
-    '真实性评分（Authenticity Score）为 0 到 100 的综合分，由主体是否真实存在、资产是否属实、交易历史、单据一致性与业内声誉信号构成。',
-    '行业警示查询把公司名称或域名与已导入的燃料、码头警示对照，其中包括鹿特丹港务机构发布的仓储冒名名单。',
+    '真实性评分（Authenticity Score）由主体是否真实存在、资产是否属实、单据一致性与业内声誉信号构成。第一阶段满分为 75 分；交易历史维度已在计划中，尚未计入。',
+    '行业警示查询把公司名称或域名与已导入的燃料、码头警示对照，其中包括鹿特丹的 Storage Spoofing 仓储冒名名单。',
     '交易联查把卖方、油轮 IMO 编号和装货港放在一份报告里核查，油轮更名后按 IMO 编号追溯。',
     '单据筛查从上传的合同或发票中提取交易主体并逐一筛查。',
     '数据如何构建',
@@ -90,7 +90,7 @@ export const privacyBody = {
     'ETI Verify stores the account details needed to run the service: your email address, your plan and your query usage.',
     'When you screen a document, the uploaded file and the names extracted from it are processed to produce the result. Uploaded documents are not published.',
     'Payment details are handled by the payment provider. ETI Verify does not store card numbers.',
-    'Analytics record which public pages are viewed. They are not linked to your identity.',
+    'Analytics record which public pages are viewed. The record includes your IP address, a SHA-256 hash of it, and a country looked up from that IP through ip-api.com. It is not linked to your account or query history.',
     'Queries made for screening are logged with the account, because an audit trail is part of what a screening service is for.',
     'To request deletion of your account and data, email support. Records that support an active subscription or an open correction are retained for as long as they are needed.',
     'Do not send identity documents, contracts or payment details by email.',
@@ -99,7 +99,7 @@ export const privacyBody = {
     'ETI Verify 仅保存运行服务所必需的账号信息：邮箱地址、套餐和查询用量。',
     '筛查单据时，上传文件及从中提取的名称会经处理以生成结果。上传的单据不会公开。',
     '支付信息由支付服务商处理。ETI Verify 不存储银行卡号。',
-    '分析数据记录公开页面的访问情况，不与您的身份关联。',
+    '分析数据记录公开页面的访问情况，记录包含您的 IP 地址、其 SHA-256 哈希，以及经由 ip-api.com 按该 IP 查询到的国家。该记录不与您的账号或查询历史关联。',
     '用于筛查的查询会连同账号记录在案，因为审计轨迹本就是筛查服务的一部分。',
     '如需删除账号与数据，请发送邮件至 support@etiverify.com。用于支持有效订阅或未结纠错的记录，将在必要时保留。',
     '请勿通过邮件发送证件、合同或支付信息。',
@@ -124,8 +124,12 @@ export const sourceList = [
   { key: 'kmg' as const },
 ]
 
-export function entitySchema(kind: 'about' | 'contact' | 'terms' | 'privacy') {
-  const path = kind === 'about' ? '/about' : kind === 'contact' ? '/contact' : kind === 'terms' ? '/terms' : '/privacy'
+export function entitySchema(kind: 'about' | 'contact' | 'terms' | 'privacy', zh = false) {
+  const base = kind === 'about' ? '/about' : kind === 'contact' ? '/contact' : kind === 'terms' ? '/terms' : '/privacy'
+  const path = (zh ? '/zh' : '') + base
+  const pageName = zh
+    ? kind === 'about' ? `关于 ${brand}` : kind === 'contact' ? `联系 ${brand}` : kind === 'terms' ? `使用条款 — ${brand}` : `隐私 — ${brand}`
+    : kind === 'about' ? `About ${brand}` : kind === 'contact' ? `Contact ${brand}` : kind === 'terms' ? `Terms of use — ${brand}` : `Privacy — ${brand}`
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -151,24 +155,25 @@ export function entitySchema(kind: 'about' | 'contact' | 'terms' | 'privacy') {
           email,
           availableLanguage: ['en', 'zh-Hans'],
         }],
-        address: {
+        address: offices.split(' · ').map(city => ({
           '@type': 'PostalAddress',
-          addressLocality: offices,
-        },
+          addressLocality: city,
+        })),
       },
       {
         '@type': 'WebSite',
         '@id': site + '/#website',
         name: brand,
         url: site,
-        inLanguage: 'en',
+        inLanguage: ['en', 'zh-Hans'],
         publisher: { '@id': site + '/#publisher' },
       },
       {
         '@type': kind === 'about' ? 'AboutPage' : 'WebPage',
         '@id': site + path + '#page',
         url: site + path,
-        name: kind === 'about' ? `About ${brand}` : kind === 'contact' ? `Contact ${brand}` : kind === 'terms' ? `Terms of use — ${brand}` : `Privacy — ${brand}`,
+        name: pageName,
+        inLanguage: zh ? 'zh-Hans' : 'en',
         isPartOf: { '@id': site + '/#website' },
         about: { '@id': site + '/#publisher' },
       },

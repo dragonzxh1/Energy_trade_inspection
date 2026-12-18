@@ -28,8 +28,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: AI_CRAWLERS,
         allow: '/',
         // A named group overrides the wildcard rule, so the private paths are
-        // repeated here. Guide pages, case pages, llms.txt and the entity pages
-        // stay open; account and API surfaces do not.
+        // repeated here. Guide pages, case pages and llms.txt stay open; the
+        // entity profiles, search and account surfaces do not.
         disallow: [
           '/api/',
           '/account',
@@ -51,6 +51,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${APP_URL}/sitemap.xml`,
-    host: APP_URL,
+    host: 'etiverify.com',
   }
 }

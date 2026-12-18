@@ -5,7 +5,7 @@ import { privacyBody, brand } from '@/lib/entity-pages'
 export const metadata: Metadata = {
   title: `Privacy — ${brand}`,
   description: 'What ETI Verify stores, how screening data is processed and how to request deletion.',
-  alternates: { canonical: '/privacy' },
+  alternates: { canonical: '/privacy', languages: { en: '/privacy', 'zh-Hans': '/zh/privacy', 'x-default': '/privacy' } },
   openGraph: { title: `Privacy — ${brand}`, description: 'What ETI Verify stores and how to request deletion.', url: '/privacy', type: 'website' },
 }
 

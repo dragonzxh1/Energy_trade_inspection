@@ -745,13 +745,14 @@ export default async function CompanyPage({ params }: PageProps) {
     redirect('/sign-in?callbackUrl=' + encodeURIComponent('/company/' + encodeURIComponent(slug)))
   }
 
-  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', slug, slug)
-  if (quota.verificationRequired) return <VerifyProfileEmail />
-  if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
-
   const company = await getCompany(slug)
 
   if (!company) notFound()
+
+  // Count the lookup only after the profile exists, so a mistyped slug costs nothing.
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', slug, slug)
+  if (quota.verificationRequired) return <VerifyProfileEmail />
+  if (quota.blocked) return <QuotaExceededPage resetDate={quota.resetDate} />
 
   const tier    = getScoreTier(company.authenticityScore)
   const appUrl  = site

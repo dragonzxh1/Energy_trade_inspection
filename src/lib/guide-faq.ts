@@ -55,10 +55,6 @@ export const guideFaqs: Partial<Record<string, { en: FaqPair[]; zh: FaqPair[] }>
         question: 'How do I verify an EN590 supplier before the first order?',
         answer: 'Ask the supplier’s headquarters to confirm the quotation number, the salesperson and the delivery site. Request evidence for this lot and cross-check stock location, grade and availability with the named custodian. Compare the beneficiary with the seller in the contract, and resolve any third-party collection arrangement before paying a deposit.',
       },
-      {
-        question: 'Does a tank storage receipt verify an EN590 allocation?',
-        answer: 'No. A receipt alone cannot confirm that the supplier can release the offered quantity of diesel to you. Ask which receipt reference, grade, quantity and release date the operator can confirm. If it only confirms the tank exists, the allocation is unverified, and the seller’s authority has to be checked separately.',
-      },
     ],
     zh: [
       {
@@ -68,10 +64,6 @@ export const guideFaqs: Partial<Record<string, { en: FaqPair[]; zh: FaqPair[] }>
       {
         question: '首次下单前如何核验 EN590 供应商？',
         answer: '向供应商总部确认报价编号、销售人员和交付地点。索取本批次的货物依据，向保管方核对地点、等级和可用量。对照合同卖方和收款户名，如涉及第三方代收，先核实授权再考虑定金。',
-      },
-      {
-        question: '油库收据能证明 EN590 配额吗？',
-        answer: '不能。单凭收据无法确认供应商有权向你交付报价数量的柴油。应询问库方能确认哪些项目，包括收据编号、油品等级、数量和放货日期。若只能确认罐体存在，配额仍未核实，卖方授权还需单独核查。',
       },
     ],
   },
@@ -109,7 +101,7 @@ export const guideFaqs: Partial<Record<string, { en: FaqPair[]; zh: FaqPair[] }>
     en: [
       {
         question: 'What is tank storage spoofing?',
-        answer: 'Tank storage spoofing is a fake operator site that collects a dip test or tank extension fee for a booking that does not exist. ETI Verify compares the domain you submit against Storage Spoofing warnings and the operator directory, and reports a conflict when the same host appears in both with different URL paths.',
+        answer: 'Tank storage spoofing is a fake operator site that collects a dip test or tank extension fee for a booking that does not exist. ETI Verify compares the domain you submit against Storage Spoofing warnings and the operator directory and flags a conflict when the same host appears in both. Compare the full URL yourself before relying on either record.',
       },
       {
         question: 'How do I check a Rotterdam tank farm website?',
@@ -123,7 +115,7 @@ export const guideFaqs: Partial<Record<string, { en: FaqPair[]; zh: FaqPair[] }>
     zh: [
       {
         question: '什么是油罐仓储冒名？',
-        answer: '油罐仓储冒名是指假运营商网站为一笔并不存在的订舱收取验罐费或延罐费。ETI Verify 会把你提交的域名与 Storage Spoofing 警示和运营商目录对照，同一主机名同时出现在两处但网址路径不同时会提示冲突。',
+        answer: '油罐仓储冒名是指假运营商网站为一笔并不存在的订舱收取验罐费或延罐费。ETI Verify 会把你提交的域名与 Storage Spoofing 警示和运营商目录对照，同一主机名同时出现在两处时会提示冲突。请自行比对完整网址，再判断该以哪条记录为准。',
       },
       {
         question: '如何核查鹿特丹油库网站？',
@@ -185,61 +177,11 @@ export const guideFaqs: Partial<Record<string, { en: FaqPair[]; zh: FaqPair[] }>
         question: 'Is there a fuel supplier blacklist for checking a Jet A-1 seller?',
         answer: 'ETI Verify checks imported fuel and storage warnings by company name or domain. A search with no match leaves two questions open: who authorised the seller, and who will deliver the Jet A-1 at the agreed location.',
       },
-      {
-        question: 'Can a tank receipt confirm delivery into an aircraft?',
-        answer: 'No. A storage reference does not confirm that a particular airport provider accepted a fuelling order. IATA’s model agreement distinguishes location agreements and into-plane delivery, and it does not certify any seller.',
-      },
     ],
     zh: [
       {
         question: '如何查 Jet A-1 航空煤油供应商黑名单？',
         answer: 'ETI Verify 可按公司名或域名查询已收录的燃料与仓储行业警示。即使未命中，也要核实卖方授权，以及约定地点由谁交付 Jet A-1 航空煤油。',
-      },
-      {
-        question: '油库收据能证明机场加注已落实吗？',
-        answer: '不能。即便能核实仓储记录，也无法由此确认机场供油方已接受加注订单。国际航协（IATA）示范协议分别涉及交付地点约定和飞机加注，本身不认证供应商。',
-      },
-    ],
-  },
-  '/guides/fake-sgs-report': {
-    en: [
-      {
-        question: 'How do I verify an SGS report in an oil trade?',
-        answer: 'Use the SGS form to submit the original document if you have permission, and record the issuer’s response. Compare the sampling date, lot and location with the seller’s offer. A seller forwarding its own confirmation email leaves the issuer check open.',
-      },
-    ],
-    zh: [
-      {
-        question: '石油交易中的 SGS 检验报告去哪里核实？',
-        answer: '经授权后，通过 SGS 官方核验表提交原件。保留签发方的答复，并将取样日期、批次和地点与报价逐项核对。卖方自行转发的确认邮件仍需独立核实。',
-      },
-    ],
-  },
-  '/guides/fake-proof-of-product': {
-    en: [
-      {
-        question: 'Does an authentic SGS report prove the seller owns this diesel?',
-        answer: 'No. Verify the report with SGS, match the inspected lot to the offer, and ask the rights holder to confirm the seller’s authority. Record each answer separately: the report can be confirmed while the cargo link and the authority to sell are still unresolved.',
-      },
-    ],
-    zh: [
-      {
-        question: '真实的 SGS 报告能证明卖家拥有这批柴油吗？',
-        answer: '不能。向 SGS 核实报告，向保管人核对批次，再向权利人核实卖方的销售授权，分别记录结果。报告已确认时，货物对应关系和销售授权仍可能未核实。',
-      },
-    ],
-  },
-  '/guides/fake-bill-of-lading': {
-    en: [
-      {
-        question: 'Can a matching tanker voyage verify a bill of lading?',
-        answer: 'A matching voyage supports the vessel timeline. The carrier or issuing agent still needs to confirm the bill number, ports, cargo description and date. The ICC International Maritime Bureau has investigated suspected false bills, so an IMO match alone does not close the document check.',
-      },
-    ],
-    zh: [
-      {
-        question: '油轮航次吻合，能确认提单是真的吗？',
-        answer: '航次吻合只能支持船期信息。提单号、港口、货物描述和签发日期仍需承运人或签发代理核实。国际商会国际海事局曾调查疑似虚假提单，IMO 编号吻合并不等于单据核验完成。',
       },
     ],
   },

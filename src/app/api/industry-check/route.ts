@@ -2,6 +2,7 @@ import { bareHost } from '@/lib/verification'
 import { checkPublicNotices, publicResult } from '@/lib/server/fraud-check'
 import { normalizeEntityName } from '@/lib/server/normalize'
 import { auth } from '@/auth'
+import { consumeQuota } from '@/lib/server/quota'
 
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' } })
@@ -19,6 +20,9 @@ export async function POST(request: Request) {
   if (!domain && (normalizeEntityName(value, true).length < 3 || /\.[a-z]{2,}$/i.test(value))) {
     return reply({ status: 'invalid' }, 400)
   }
+  const quota = await consumeQuota(session.user.id, session.user.plan ?? 'free', undefined, value)
+  if (quota.verificationRequired) return reply({ status: 'verify', error: 'Email verification required.' }, 403)
+  if (quota.blocked) return reply({ status: 'blocked', error: 'Monthly query limit reached.' }, 429)
   try {
     const result = await checkPublicNotices(domain ? '' : value, domain ?? undefined)
     const matches = [...new Set(result.alerts.map(r => r.source === 'fuelscamalert' ? 'fuel'

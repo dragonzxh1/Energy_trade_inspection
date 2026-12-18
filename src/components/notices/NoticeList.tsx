@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { catalogPath, inputHost, noticePath, type CatalogPage, type NoticeFilter } from '@/lib/verification'
 import { FeedStatus, NoticeEvidence } from './NoticeEvidence'
 import s from './notices.module.css'
@@ -10,6 +11,7 @@ import s from './notices.module.css'
 let returnTo: { path: string; term: string; filter: NoticeFilter; page: number; y: number; until: number } | null = null
 
 export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: boolean }) {
+  const pathname = usePathname()
   const [data, setData] = useState(initial)
   const [query, setQuery] = useState('')
   const [applied, setApplied] = useState('')
@@ -49,6 +51,8 @@ export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: 
       const res = await fetch('/api/blacklist',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({kind,filter,value:term,page})})
       if (res.status === 401) { setSignIn(true); return }
+      if (res.status === 403) { setError(t('Verify your email to search notices.','请先验证邮箱再查询警示。')); return }
+      if (res.status === 429) { setError(t('Monthly query limit reached. Upgrade for more queries.','本月查询次数已用完，请升级套餐。')); return }
       if (!res.ok) throw new Error()
       setData(await res.json())
       setApplied(term)
@@ -73,7 +77,7 @@ export default function NoticeList({ initial, zh }: { initial: CatalogPage, zh: 
         onClick={()=>load(query,k,1)}>{filters[k]}</button>)}
     </div>}
     {error && <p role="alert" className={s.alert}>{error}</p>}
-    {signIn && <p role="alert" className={s.alert}><Link href="/sign-in">{t('Sign in to search notices','请先登录再查询警示')}</Link></p>}
+    {signIn && <p role="alert" className={s.alert}><Link href={'/sign-in?callbackUrl=' + encodeURIComponent(pathname)}>{t('Sign in to search notices','请先登录再查询警示')}</Link></p>}
     <div aria-busy={busy} hidden={!!error} onClickCapture={event=>{
       if (event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return
       const link = event.target.closest('a')

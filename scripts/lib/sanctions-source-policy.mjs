@@ -28,9 +28,11 @@ export function parseSdnControlImos(value = process.env.OPENSANCTIONS_SDN_CONTRO
 }
 
 // Source-specific review thresholds for a single delivery (absolute floors 5 / 2).
+// EU FSF count change is 30%: Council Implementing Regulation (EU) 2026/2281
+// (2026-10-12) added 1,569 listings at once (+24.5%), reviewed 2026-12-18.
 export const SOURCE_LIMITS = {
   us_ofac_sdn:     { countChange: 0.05, removals: 0.01, screenableShare: 0.930 },
   us_ofac_cons:    { countChange: 0.05, removals: 0.01, screenableShare: 0.675 },
-  eu_fsf:          { countChange: 0.05, removals: 0.05, screenableShare: 1 },
+  eu_fsf:          { countChange: 0.30, removals: 0.05, screenableShare: 1 },
   un_sc_sanctions: { countChange: 0.05, removals: 0.01, screenableShare: 1 },
 }

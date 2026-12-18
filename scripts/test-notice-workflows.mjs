@@ -53,7 +53,7 @@ const read = async (route,body,plan='enterprise',status=200,retry=true)=>{
 }
 const json = async (...args)=>(await read(...args)).json()
 const html = async (...args)=>(await read(...args)).text()
-const check = async value=>json('/api/industry-check',{value},'guest')
+const check = async value=>json('/api/industry-check',{value},'enterprise')
 const mapped = async ()=> (await json('/api/watchlist/trades')).items.find(t=>t.seller_name===seller)
 const refresh = async ()=> { await json('/api/watchlist/trades/refresh',{}); return mapped() }
 const pdf = async (route,match,ref) => {
@@ -77,9 +77,9 @@ async function seed() {
   assert.equal((await check('never-seen.invalid')).status,'incomplete')
   assert.equal((await check('xylotank.invalid')).records.length,0)
   assert.notEqual((await check('xylotank.invalid')).status,'domain_match')
-  assert.equal((await json('/api/blacklist',noQuery,'guest')).total,0)
-  await read(path+'xylotank.invalid',null,'guest',404)
-  await read(path+'notice/'+hash('coverage-a'),null,'guest',404)
+  assert.equal((await json('/api/blacklist',noQuery,'enterprise')).total,0)
+  await read(path+'xylotank.invalid',null,'enterprise',404)
+  await read(path+'notice/'+hash('coverage-a'),null,'enterprise',404)
   console.log('A05 · empty public catalog and internal-only domain cannot create public claims')
   const passwordHash = process.env.ETI_LOCAL_FIXTURE_PASSWORD ? await bcrypt.hash(process.env.ETI_LOCAL_FIXTURE_PASSWORD,12) : null
   for(const [plan,token] of Object.entries(sessions)) {
@@ -149,16 +149,16 @@ async function coverage() {
       assert.match(text,/Meridianquay/)
     }
   } finally { await sql('ALTER TABLE eti_fixture_coverage_unavailable RENAME TO fraud_sync_log') }
-  const clean = load(await html('/search?q='+encodeURIComponent('https://www.'+host+':8443/terms?q=secret-case-32'),null,'guest'))
+  const clean = load(await html('/search?q='+encodeURIComponent('https://www.'+host+':8443/terms?q=secret-case-32'),null,'enterprise'))
   assert.ok(clean('main a[href="'+path+host+'"]').length)
   assert.ok(clean('[data-company-names] a[href="/company/notice-similar"]').length)
   assert.match(clean('[data-company-names]').text(),/does not establish website ownership/)
   assert.equal(clean('[data-result] a[href="/company/notice-similar"]').length,0)
   assert.ok(!clean('a').toArray().some(el=>String(clean(el).attr('href')).includes('secret-case-32')))
-  const bad = load(await html('/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'guest'))
+  const bad = load(await html('/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'enterprise'))
   assert.match(bad('main').text(),/Enter a valid domain/)
   assert.ok(!bad('a').toArray().some(el=>String(bad(el).attr('href')).includes('secret-case-32')))
-  const response=await read('/api/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'guest')
+  const response=await read('/api/search?q='+encodeURIComponent('https://user:secret-case-32@'+host+'/test'),null,'enterprise')
   assert.match(response.headers.get('cache-control'),/no-store/)
   const blocked=await response.json()
   assert.deepEqual(blocked.results,[])
@@ -195,7 +195,8 @@ async function profiles() {
     }
   }
   for(const [route,link] of [[company,'owner-eti.invalid'],[ship,host],[terminal,'terminal-eti.invalid']]) {
-    for (const plan of ['guest','free']) {
+    await read(route,null,'guest',307)
+    for (const plan of ['free']) {
       const locked = await html(route,null,plan)
       assert.ok(!locked.includes(path+link) && !locked.includes('officer-eti.invalid'),route+' exposed evidence while locked')
     }
@@ -232,12 +233,13 @@ async function profiles() {
     await sql(`INSERT INTO sanctions_entries(id,schema,name,search_text,sanctions,dataset)
       VALUES ($1,'Company','Oceansquare','oceansquare',$2,$3)`,[uid+id,listing.sanctions,dataset])
   }
-  const $search=load(await html('/search?q=Oceansquare',null,'guest'))
+  const $search=load(await html('/search?q=Oceansquare',null,'enterprise'))
   assert.match($search('main details').text(),/Review candidate/)
   assert.ok($search('main details').text().includes(uid+'candidate'))
   assert.ok(!$search('main details').text().includes(uid+'excluded'))
   assert.ok($search('main a[href="/company/notice-owner"]').length)
-  assert.ok($search('a[href^="/sign-in?"]').toArray().some(a=>decodeURIComponent($search(a).attr('href')).endsWith('/search?q=Oceansquare')))
+  const guestSearch=await read('/search?q=Oceansquare',null,'guest',307)
+  assert.ok(decodeURIComponent(guestSearch.headers.get('location')||'').includes('callbackUrl=/search?q=Oceansquare'))
   const $imo=load(await html('/search?q=9569671&type=vessel'))
   assert.match($imo('main details').text(),/Record\s*·\s*dino/)
   const $absent=load(await html('/search?q=NoSuchCounterpartyX'))
@@ -416,7 +418,7 @@ async function monitoring() {
     assert.match(await html(path+host),/temporarily unavailable/)
     assert.match(await html('/blacklist/storage'),/temporarily unavailable/)
     assert.equal((await check(host)).status,'incomplete')
-    await read('/api/blacklist',noQuery,'guest',503)
+    await read('/api/blacklist',noQuery,'enterprise',503)
   } finally { await sql('ALTER TABLE eti_fixture_unavailable RENAME TO fraud_alerts') }
   await sql(`WITH old AS (DELETE FROM fraud_alerts WHERE id=$1 RETURNING *)
     INSERT INTO fraud_alert_withdrawals(source,previous_record) SELECT source,to_jsonb(old) FROM old`,[noticeId(20)])
